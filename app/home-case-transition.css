@@ -1,0 +1,17 @@
+/* Two complete surfaces meet edge-to-edge. No opacity mask, blank interstitial,
+   shared-image snapshot or page layout animation. Layers: home 0, case 1. */
+.ys-page-stack{position:relative;isolation:isolate;min-height:100dvh;background:#111}
+.ys-home-plane{position:relative;z-index:0;transform:translateY(0)}
+.ys-page-stack.has-case .ys-home-plane{display:none;position:fixed;inset:0;transform:translateY(-100dvh);visibility:hidden;pointer-events:none}
+.ys-case-plane{position:relative;z-index:1;background:#fff;min-height:100dvh}
+.ys-page-stack[data-state="ENTERING_PROJECT"],.ys-page-stack[data-state="EXITING_PROJECT"]{height:100dvh;overflow:hidden}
+.ys-page-stack[data-state="ENTERING_PROJECT"] .ys-home-plane{display:block;visibility:visible;animation:ys-home-up 640ms cubic-bezier(.76,0,.24,1) both;will-change:transform}
+.ys-page-stack[data-state="ENTERING_PROJECT"] .ys-case-plane{position:fixed;inset:0;overflow:hidden;animation:ys-case-up 640ms cubic-bezier(.76,0,.24,1) both;will-change:transform}
+.ys-page-stack[data-state="EXITING_PROJECT"] .ys-home-plane{display:block;visibility:visible;animation:ys-home-down 580ms cubic-bezier(.76,0,.24,1) both;will-change:transform}
+.ys-page-stack[data-state="EXITING_PROJECT"] .ys-case-plane{position:fixed;inset:0;overflow:hidden;animation:ys-case-down 580ms cubic-bezier(.76,0,.24,1) both;will-change:transform}
+.ys-page-stack[data-state="EXITING_PROJECT"] .ys-case-content{transform:translateY(calc(-1 * var(--case-exit-scroll,0px)))}
+@keyframes ys-home-up{from{transform:translateY(0)}to{transform:translateY(-100dvh)}}
+@keyframes ys-case-up{from{transform:translateY(100dvh)}to{transform:translateY(0)}}
+@keyframes ys-home-down{from{transform:translateY(-100dvh)}to{transform:translateY(0)}}
+@keyframes ys-case-down{from{transform:translateY(0)}to{transform:translateY(100dvh)}}
+@media(prefers-reduced-motion:reduce){.ys-page-stack[data-state] .ys-home-plane,.ys-page-stack[data-state] .ys-case-plane{animation-duration:1ms}}

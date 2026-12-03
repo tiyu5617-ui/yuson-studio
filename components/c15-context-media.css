@@ -1,0 +1,15 @@
+/* Supporting C15 media only; the shared gallery and case layout are unchanged. */
+.c15-context {padding:16px 0 48px}
+.c15-context-heading {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:28px}
+.c15-context-heading h2 {font-size:14px;font-weight:500;line-height:1.5}
+.c15-context-film {margin:0 0 var(--gallery-spacing)}
+.c15-context-film video {display:block;width:100%;height:auto;max-height:70svh;aspect-ratio:1920/984;object-fit:contain;border-radius:var(--case-media-radius)}
+.c15-context-film figcaption {margin-top:14px;color:var(--muted);font-size:11px;line-height:1.6}
+.c15-context-film p {padding:32px 0}
+.c15-context .gallery-section:last-child {padding-bottom:0}
+@media(max-width:760px) {
+  .c15-context {padding-bottom:36px}
+  .c15-context-heading {margin-bottom:20px}
+  .c15-context-film {margin-bottom:32px}
+  .c15-context .gallery-section {padding-bottom:32px}
+}

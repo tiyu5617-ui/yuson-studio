@@ -1,0 +1,62 @@
+.c15-story-hero {
+  --c15-hero-height: clamp(420px, 62svh, 650px);
+  display: grid;
+  place-items: center;
+  min-height: var(--c15-hero-height);
+  background: radial-gradient(ellipse at 49% 51%, #303031, #232324 49%, #171718);
+}
+.c15-story.case-album #overview .case-hero {
+  width: min(82vw, 880px, calc(var(--c15-hero-height) * 1.36));
+  transform: none;
+}
+.c15-story-hero img {
+  mask-image: linear-gradient(to right, transparent, #000 16% 96%, transparent),
+    linear-gradient(to bottom, transparent, #000 12% 88%, transparent);
+  mask-composite: intersect;
+}
+
+.c15-album-spread { margin-block-start: var(--album-spread); }
+.c15-album-subspread { margin-block-start: clamp(18px, 2.2vw, 32px); }
+.c15-album-row {
+  display: grid;
+  grid-template-columns: var(--c15-plate-columns);
+  gap: var(--album-gap);
+  align-items: start;
+}
+.c15-album-row + .c15-album-row,
+.c15-film-spread { margin-block-start: var(--album-gap); }
+.c15-album-row.c15-dock-spread + .c15-docking-states,
+.c15-album-row + .c15-album-row.c15-reference-spread {
+  margin-block-start: clamp(18px, 2.2vw, 32px);
+}
+.c15-film-spread { --case-media-ratio: 16 / 9; }
+.c15-film-spread .project-case-video { background: #101015; }
+
+.c15-story .c15-process-note {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--album-gap);
+  align-items: baseline;
+}
+.c15-process-note > h2 { grid-column: span 3; }
+.c15-process-note > div { grid-column: span 7; }
+.c15-story .c15-prototype-spread [data-multi=true] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--album-gap);
+}
+.c15-field-film { --case-media-ratio: 1920 / 984; }
+.c15-field-spread { margin-block-start: var(--album-gap); }
+.c15-story .c15-field-note { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--album-gap); }
+.c15-story .c15-field-note p { margin: 0; }
+.c15-story .c15-project-facts dl { margin-block-start: 7px; }
+.c15-project-facts dl > div { display: flex; gap: 0 10px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .c15-story-hero { --c15-hero-height: clamp(250px, 76vw, 420px); }
+  .c15-story.case-album #overview .case-hero { width: 100%; }
+  .c15-story .c15-process-note { display: block; }
+  .c15-story .c15-field-note { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 520px) {
+  .c15-album-row:is(.c15-reference-spread, .c15-field-spread) { grid-template-columns: minmax(0, 1fr); }
+}

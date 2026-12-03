@@ -1,0 +1,107 @@
+.moca-hero {
+  display: grid;
+  place-items: center;
+  min-height: clamp(420px, 62svh, 650px);
+  background: var(--case-paper);
+}
+.moca-story .moca-hero-frame { width: min(690px, 87vw); padding-block: 18px; }
+.moca-hero img { width: 100%; height: auto; }
+.moca-story { --moca-group-gap: clamp(18px, 2vw, 30px); }
+.moca-spread { margin-block-start: var(--album-spread); }
+.moca-story .case-album-index nav { display: flex; flex-wrap: wrap; justify-content: end; column-gap: 12px; }
+
+.moca-story :is(.moca-study, .moca-study-support, .moca-pair, .moca-storage, .moca-storage-pair, .moca-workflow) {
+  display: grid;
+  gap: var(--album-gap);
+  min-width: 0;
+}
+/* Match each tall plate to the two native image heights and the gutter beside it. */
+.moca-study {
+  grid-template-columns: minmax(0, calc((100% - var(--album-gap) / 4) * .426667)) minmax(0, 1fr);
+}
+.moca-storage {
+  grid-template-columns: minmax(0, calc((100% - var(--album-gap) * .625073) * .769265)) minmax(0, 1fr);
+}
+.moca-story :is(.moca-study, .moca-storage) { align-items: start; }
+.moca-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.moca-story :is(.moca-wearable, .moca-module-detail) img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.moca-story #story-sensor .moca-module-detail { width: 100%; }
+.moca-story :is(.moca-module-form, .moca-motion-context) .project-case-image img {
+  width: 100%;
+  height: auto;
+}
+.moca-story .moca-module-form + .moca-pair { margin-block-start: var(--album-gap); }
+.moca-workflow { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
+.moca-workflow .moca-assembly { --case-media-ratio: 4 / 3; margin: 0; }
+.moca-assembly .project-case-video { background: #191919; }
+.moca-assembly .project-case-video > :is(img, video) { object-fit: cover; }
+.moca-assembly .project-case-video-error { color: var(--case-ink); }
+.moca-story .moca-workflow > .moca-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+.moca-story .moca-motion-feature .project-case-image img {
+  width: 100%;
+  height: auto;
+}
+.moca-motion-records,
+.moca-motion-context { margin-block-start: var(--moca-group-gap); }
+.moca-story .moca-motion-context > figure:only-child { grid-column: 1 / -1; }
+.moca-story .moca-motion-context > figure:not(:only-child) .project-case-image img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.moca-story .moca-motion-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--album-gap);
+}
+.moca-story .moca-motion-clip { margin: 0; min-width: 0; }
+.moca-story .moca-motion-preview { aspect-ratio: 426 / 240; background: #171717; }
+.moca-story .moca-motion-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.moca-story .moca-motion-clip figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--album-muted);
+  font-size: 11px;
+}
+.moca-story .moca-motion-clip button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.moca-story .moca-motion-clip button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.moca-story .moca-motion-clip svg { width: 13px; height: 13px; }
+
+.moca-story .moca-caption {
+  margin: var(--album-caption-gap) 0 0;
+  color: var(--album-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.moca-story .moca-note p { max-width: 72ch; line-height: 1.65; }
+.moca-source-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.moca-source-links a { text-decoration: underline; text-underline-offset: 3px; }
+.moca-story .moca-facts { display: grid; gap: 4px; margin-block-start: 14px; }
+.moca-facts > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.moca-story .moca-credits-note { max-width: 68ch; margin-block-start: 10px; }
+.moca-story .moca-neighbors { display: flex; flex-wrap: wrap; gap: 0 17px; justify-content: end; }
+
+@media (max-width: 760px) {
+  .moca-hero { min-height: clamp(250px, 76vw, 420px); }
+  .moca-story .moca-hero-frame { width: min(87vw, 520px); }
+  .moca-story :is(.moca-study, .moca-storage, .moca-workflow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .moca-study-support,
+  .moca-storage-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .moca-story .moca-motion-grid { grid-template-columns: minmax(0, 1fr); }
+  .moca-story .moca-neighbors { justify-content: start; }
+}

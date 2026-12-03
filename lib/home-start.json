@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "page": {
+    "id": "home",
+    "name": "首页",
+    "layout": {
+      "left": "max(16px, 5vw)",
+      "right": "max(16px, 5vw)",
+      "gap": "3px",
+      "rowGap": "3px",
+      "bottom": "clamp(40px, 7vw, 112px)"
+    }
+  },
+  "sections": [
+    {
+      "id": "masthead",
+      "name": "首页介绍",
+      "type": "section",
+      "layout": {
+        "top": "clamp(16px, calc(15svh - 98px), 82px)",
+        "bottom": "clamp(44px, 9.15svh, 112px)",
+        "flow": "center"
+      },
+      "overrides": {
+        "mobile": {
+          "top": "36px",
+          "bottom": "36px",
+          "rowGap": "14px"
+        }
+      },
+      "items": [
+        {
+          "id": "title",
+          "type": "text",
+          "name": "Yuson.",
+          "heading": "h1",
+          "copy": {
+            "zh": "Yuson.",
+            "en": "Yuson."
+          },
+          "layout": {
+            "column": 1,
+            "span": 2,
+            "size": "clamp(58px, 7.15vw, 132px)",
+            "weight": 600,
+            "leading": 0.98,
+            "tracking": "-.065em"
+          },
+          "overrides": {
+            "mobile": {
+              "span": 4
+            }
+          }
+        },
+        {
+          "id": "intro",
+          "type": "text",
+          "name": "个人介绍",
+          "copy": {
+            "zh": "工业设计师，目前在深圳工作。这里收录了我的一些设计作品、过程片段，以及个人感兴趣的视觉记录。",
+            "en": "I’m an industrial designer working in Shenzhen. This site brings together some of my design projects, excerpts from my process, and visual records of things that interest me."
+          },
+          "layout": {
+            "column": 3,
+            "span": 2,
+            "width": "clamp(195px, 18vw, 278px)",
+            "top": "18px",
+            "size": "clamp(11px, .85vw, 14px)",
+            "leading": 1.45
+          },
+          "overrides": {
+            "mobile": {
+              "column": 1,
+              "span": 4,
+              "width": "34ch",
+              "top": "0",
+              "size": "13px"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "selection-heading",
+      "name": "精选作品标题与入口",
+      "type": "section",
+      "layout": {
+        "bottom": "clamp(15px, 2.4svh, 30px)",
+        "flow": "baseline"
+      },
+      "items": [
+        {
+          "id": "selected",
+          "name": "精选作品",
+          "type": "text",
+          "heading": "h2",
+          "copy": {
+            "zh": "精选作品",
+            "en": "Selected works"
+          },
+          "layout": {
+            "column": 1,
+            "span": 2,
+            "size": "clamp(20px, 2.25vw, 34px)",
+            "weight": 400,
+            "tracking": "-.045em"
+          }
+        },
+        {
+          "id": "all-work",
+          "name": "全部作品入口",
+          "type": "text",
+          "workLink": true,
+          "copy": {
+            "zh": "全部作品",
+            "en": "All work"
+          },
+          "layout": {
+            "column": 3,
+            "span": 2,
+            "size": "14px",
+            "align": "right"
+          },
+          "overrides": {
+            "mobile": {
+              "size": "13px"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "selection-media",
+      "name": "精选作品图片",
+      "type": "section",
+      "layout": {},
+      "items": [
+        {
+          "id": "preview-1",
+          "name": "VISOO 眼镜佩戴侧影",
+          "type": "image",
+          "src": "/projects/visoo/render-selection/wearing-form.webp",
+          "copy": {
+            "zh": "VISOO 眼镜佩戴侧影",
+            "en": "VISOO eyewear in profile"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 53,
+            "y": 45
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        },
+        {
+          "id": "preview-2",
+          "name": "手持白色 MOVA 电动牙刷的人像",
+          "type": "image",
+          "src": "/projects/mova-display/mova-08-portrait.webp",
+          "copy": {
+            "zh": "手持白色 MOVA 电动牙刷的人像",
+            "en": "Portrait with a white MOVA electric toothbrush"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 70,
+            "y": 50
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        },
+        {
+          "id": "preview-3",
+          "name": "DAISCH MOCA 传感模块的纹理",
+          "type": "image",
+          "src": "/projects/moca/moca-01.webp",
+          "copy": {
+            "zh": "DAISCH MOCA 传感模块的纹理",
+            "en": "Textured DAISCH MOCA sensor modules"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 46,
+            "y": 52
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        },
+        {
+          "id": "preview-4",
+          "name": "折叠状态的红色 Carebene 助行车",
+          "type": "image",
+          "src": "/projects/carebene/studio-folded.webp",
+          "copy": {
+            "zh": "折叠状态的红色 Carebene 助行车",
+            "en": "Folded red Carebene rollator"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 50,
+            "y": 70
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        },
+        {
+          "id": "preview-5",
+          "name": "VISOO 透光镜架与记录模块的接合处",
+          "type": "image",
+          "src": "/projects/visoo/render-selection/connection-detail.webp",
+          "copy": {
+            "zh": "VISOO 透光镜架与记录模块的接合处",
+            "en": "Translucent frame and module junction on VISOO"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 54,
+            "y": 50
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        },
+        {
+          "id": "preview-6",
+          "name": "六枚环形排列的 DAISCH MOCA 传感器",
+          "type": "image",
+          "src": "/projects/moca/moca-02.webp",
+          "copy": {
+            "zh": "六枚环形排列的 DAISCH MOCA 传感器",
+            "en": "Six DAISCH MOCA sensors arranged in a ring"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 50,
+            "y": 50
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        },
+        {
+          "id": "preview-7",
+          "name": "安装在小型三脚架上的 VISOO 相机模块",
+          "type": "image",
+          "src": "/projects/visoo/render-selection/tripod-form.webp",
+          "copy": {
+            "zh": "安装在小型三脚架上的 VISOO 相机模块",
+            "en": "VISOO camera unit mounted on a small tripod"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 50,
+            "y": 54
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        },
+        {
+          "id": "preview-8",
+          "name": "Qinliy 饮水机的水流与不锈钢表面",
+          "type": "image",
+          "src": "/projects/qinliy/steel-water-film-still.webp",
+          "copy": {
+            "zh": "Qinliy 饮水机的水流与不锈钢表面",
+            "en": "Water and stainless steel surfaces in the Qinliy fountain"
+          },
+          "layout": {
+            "span": 1,
+            "ratio": "1.02",
+            "fit": "cover",
+            "x": 56,
+            "y": 52
+          },
+          "overrides": {
+            "tablet": {
+              "span": 2
+            },
+            "mobile": {
+              "span": 2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

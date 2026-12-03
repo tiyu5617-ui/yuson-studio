@@ -1,0 +1,118 @@
+.mova-hero {
+  --mova-hero-height: clamp(350px, 51svh, 485px);
+  display: grid;
+  place-items: center;
+  min-height: clamp(420px, 62svh, 650px);
+  padding-block: 16px;
+  background: #f4f4f3;
+  color: #191b1a;
+}
+.mova-hero-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--album-gap);
+  width: min(calc(100% - 36px), calc(var(--mova-hero-height) * 1.12));
+}
+.mova-story .mova-hero .mova-hero-products { grid-area: 1 / 1; }
+.mova-hero #gallery-0-0 { --mova-visible-fraction: .826; }
+.mova-hero #gallery-0-1 { --mova-visible-fraction: .837; }
+.mova-hero-products .project-case-image {
+  height: calc(var(--mova-hero-height) + 24px);
+  overflow: clip;
+  isolation: isolate;
+  background: #f4f4f3;
+}
+.mova-hero-products .project-case-image img {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: auto;
+  max-width: none;
+  height: calc(var(--mova-hero-height) / var(--mova-visible-fraction));
+  transform: translate(-50%, -50%);
+  mix-blend-mode: multiply;
+}
+.mova-story .mova-hero figcaption { color: #585d59; text-align: center; }
+
+.mova-story { --mova-group-gap: clamp(16px, 1.75vw, 26px); }
+.mova-spread { margin-block-start: var(--album-spread); }
+.mova-media-row { margin-block-start: var(--album-gap); }
+.mova-story :is(.mova-pair, .mova-detector, .mova-experience, .mova-experience-companion, .mova-packaging) {
+  display: grid;
+  gap: var(--album-gap);
+  min-width: 0;
+}
+.mova-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mova-story .mova-model-note {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: var(--album-gap);
+  margin-bottom: 16px;
+}
+.mova-story .mova-model-note h2 { margin: 0; }
+/* Crop the sides of the studio backgrounds, leaving brush heads and bases in frame. */
+.mova-story :is(#mova-vision-full, #mova-neo-full) img {
+  aspect-ratio: var(--mova-full-frame);
+  object-fit: cover;
+  object-position: center;
+}
+.mova-story #mova-vision-full { --mova-full-frame: 4 / 3; }
+.mova-story #mova-neo-full { --mova-full-frame: 3 / 2; }
+
+/* The column weights are the two source aspect ratios, giving a common image height. */
+.mova-story .mova-vision-details {
+  grid-template-columns: minmax(0, 1.77706fr) minmax(0, 2.43655fr);
+}
+.mova-story #story-neo .mova-neo-details {
+  width: 100%;
+  grid-template-columns: minmax(0, 1.6075fr) minmax(0, 1.77706fr);
+}
+
+.mova-detector {
+  grid-template-columns: minmax(0, 1.51515fr) minmax(0, 1.07143fr);
+  margin-block-start: var(--mova-group-gap);
+}
+.mova-detector .project-case-image img {
+  width: 100%;
+}
+.mova-detector #mova-vision-plaque-detector img {
+  aspect-ratio: 15 / 14;
+  object-fit: cover;
+  object-position: 49% center;
+}
+.mova-detector .case-album-note { margin-top: 4px; }
+
+.mova-experience {
+  /* Match the portrait to the combined heights of the two original photographs. */
+  grid-template-columns: minmax(0, calc((100% - var(--album-gap) * .294193) * .568417)) minmax(0, 1fr);
+  align-items: start;
+}
+.mova-story .mova-experience-caption {
+  margin-inline-start: calc((100% - var(--album-gap) * .294193) * .568417 + var(--album-gap));
+}
+
+.mova-packaging { grid-template-columns: minmax(0, 1.23014fr) minmax(0, 1.67364fr); }
+
+.mova-credits h3 { margin: 0 0 6px; color: var(--case-ink); font-size: 12px; font-weight: 400; }
+.mova-story .mova-facts { display: grid; gap: 4px; }
+.mova-facts > div { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr); gap: var(--album-gap); }
+.mova-source { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .mova-hero { --mova-hero-height: clamp(240px, 66vw, 360px); min-height: clamp(250px, 76vw, 420px); }
+  .mova-hero-products .project-case-image { height: calc(var(--mova-hero-height) + 20px); }
+  .mova-story .mova-model-note { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 12px; }
+  .mova-story :is(.mova-detector, .mova-experience, .mova-credits) { grid-template-columns: minmax(0, 1fr); }
+  .mova-story #mova-vision-full { --mova-full-frame: 7 / 6; }
+  .mova-story #mova-neo-full { --mova-full-frame: 4 / 3; }
+  .mova-story .mova-experience > figure img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 47% center; }
+  .mova-experience-companion { grid-template-columns: minmax(0, 1.33333fr) minmax(0, 1.49966fr); }
+  .mova-story .mova-experience-caption { margin-inline-start: 0; }
+  .mova-detector #mova-vision-plaque-detector img { aspect-ratio: 6 / 5; }
+  .mova-story .mova-credits { row-gap: 18px; }
+}
+@media (max-width: 520px) {
+  .mova-story .mova-vision-details,
+  .mova-story #story-neo .mova-neo-details,
+  .mova-packaging { grid-template-columns: minmax(0, 1fr); }
+}

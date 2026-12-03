@@ -1,0 +1,69 @@
+.navos-album-hero {
+  display: grid;
+  place-items: center;
+  min-height: clamp(420px, 62svh, 650px);
+  background: var(--case-card);
+}
+.navos-album-hero .case-hero { width: min(82vw, 880px); padding-block: 12px; }
+.navos-album-spread { margin-block-start: var(--album-spread); }
+.navos-album-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--album-gap);
+}
+.navos-album-overview > figure:first-child { grid-column: 1 / -1; }
+.navos-album-renders > figure:is(:first-child, :last-child) { grid-column: 1 / -1; }
+.navos-album-renders + .navos-album-grid { margin-block-start: var(--album-gap); }
+.navos-album-controls {
+  /* The large 16:9 frame matches the height of both smaller frames plus their gutter. */
+  grid-template-columns: minmax(0, calc((100% - var(--album-gap) / 9) * 2 / 3)) minmax(0, 1fr);
+}
+.navos-album-controls > figure:first-child { grid-row: span 2; }
+.navos-album-controls + .case-album-caption + .navos-album-controls {
+  margin-block-start: clamp(20px, 2.5vw, 36px);
+}
+
+.navos-album-film .case-story-section { margin: 0; }
+.navos-image-story .navos-album-film .case-story-heading {
+  margin-top: var(--album-caption-gap);
+  color: var(--album-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.navos-image-story .navos-album-film .case-story-heading h2 {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+.navos-image-story .navos-album-film .case-story-lead p { margin: 3px 0 0; }
+.navos-image-story .navos-album-film .project-case-media-grid { max-width: none; }
+
+.navos-image-archive { color: var(--album-muted); font-size: 12px; }
+.navos-image-archive + .navos-image-archive { margin-block-start: 4px; }
+.navos-image-archive summary {
+  width: fit-content;
+  padding-block: 9px;
+  cursor: pointer;
+}
+.navos-image-archive .navos-album-grid { margin-block-start: var(--album-gap); }
+
+@media (max-width: 760px) {
+  .navos-album-hero { min-height: clamp(250px, 76vw, 420px); }
+  .navos-album-hero .case-hero { width: 100%; }
+  .navos-image-archive summary { padding-block: 13px; }
+}
+@media (max-width: 520px) {
+  .navos-album-renders { grid-template-columns: minmax(0, 1fr); }
+  .navos-album-renders .project-case-image { aspect-ratio: 4 / 3; }
+  .navos-album-renders .project-case-image img {
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--navos-mobile-focus, 50%) 50%;
+  }
+  #navos-studio-stick-red { --navos-mobile-focus: 31%; }
+  #navos-studio-throttle-dial { --navos-mobile-focus: 18%; }
+  #navos-studio-stick-in-hand { --navos-mobile-focus: 70%; }
+  .navos-album-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .navos-album-controls > figure:first-child { grid-column: 1 / -1; grid-row: auto; }
+}

@@ -1,0 +1,209 @@
+/* Index-only composition. Existing project and information pages keep their layout.
+   DESIGN_VARIANCE: 6; MOTION_INTENSITY: 3; VISUAL_DENSITY: 3.
+   One 12-column grid, one 16px gutter, 10px media corners, and an 8px spacing scale. */
+.ys-modular-index {
+  --index-margin: clamp(20px, 2.5vw, 48px);
+  --index-gutter: 16px;
+  --index-section-space: clamp(72px, 7.5vw, 120px);
+  --index-content-width: min(calc(100cqw - 2 * var(--index-margin)), 1536px);
+  --index-media-radius: 10px;
+  color: #171717;
+  font-synthesis: none;
+  container-type: inline-size;
+}
+
+.ys-modular-frame,
+.ys-modular-index > .ys-header {
+  width: var(--index-content-width);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.ys-modular-index > .ys-header {
+  min-height: 72px;
+  padding: 0;
+  align-items: center;
+}
+
+.ys-modular-index > .ys-header nav { align-items: center; gap: 28px; }
+.ys-modular-index > .ys-header nav a,
+.ys-modular-index > .ys-header .language-toggle { padding-block: 12px; }
+.ys-modular-index > .ys-header .language-toggle { border: 0; background: none; cursor: pointer; }
+
+.ys-modular-intro {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--index-gutter);
+  align-items: start;
+  padding-block: clamp(40px, 4vw, 64px) clamp(40px, 3.5vw, 56px);
+}
+
+.ys-modular-role {
+  grid-column: 1 / 4;
+  margin: 7px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #666;
+}
+
+.ys-modular-intro h1 {
+  grid-column: 5 / 13;
+  max-width: 28ch;
+  margin: 0;
+  font-size: clamp(25px, 2.45vw, 38px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -.035em;
+  color: #666;
+  text-wrap: pretty;
+}
+.ys-keep-together { white-space: nowrap; }
+
+.ys-modular-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin-bottom: 20px;
+  color: #666;
+}
+.ys-modular-section-heading h2,
+.ys-modular-section-heading > span {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.ys-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 24px var(--index-gutter);
+  height: clamp(360px, 55dvh, 650px);
+}
+
+.ys-feature-project {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.ys-feature-project--primary { grid-column: 1 / 9; grid-row: 1 / 3; }
+.ys-feature-project--secondary { grid-column: 9 / 13; }
+
+.ys-feature-media {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--index-media-radius);
+  background: #f1f2f2;
+}
+.ys-feature-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center;
+}
+.ys-feature-project--primary .ys-feature-media { background: #e9edec; }
+.ys-feature-project--primary .ys-feature-media img { object-fit: cover; }
+.ys-feature-project--secondary:last-child .ys-feature-media { background: #f3f4f4; }
+.ys-feature-project--secondary:last-child .ys-feature-media img { object-fit: contain; background: transparent; mix-blend-mode: multiply; }
+
+.ys-feature-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 16px;
+  padding-top: 12px;
+  line-height: 1.4;
+}
+.ys-feature-caption strong { font-size: 14px; font-weight: 600; }
+.ys-feature-year { font-size: 12px; color: #666; }
+.ys-feature-category { grid-column: 1 / -1; font-size: 12px; color: #666; }
+
+.ys-modular-index .ys-modular-archive {
+  max-width: 1632px;
+  margin: var(--index-section-space) auto 0;
+  padding: 0;
+}
+.ys-modular-index .ys-rail { padding-block: 8px 24px; }
+.ys-modular-index .ys-rail-track { gap: 10px; padding-inline: var(--index-margin); }
+.ys-modular-index .ys-rail-set > button {
+  flex-basis: calc((var(--index-content-width) - 40px) / 5);
+  width: calc((var(--index-content-width) - 40px) / 5);
+}
+.ys-modular-index .ys-card-meta { padding-top: 12px; gap: 5px 12px; }
+.ys-modular-index .ys-card-meta strong { overflow-wrap: anywhere; }
+.ys-modular-index .ys-card-meta > span:last-child { color: #666; }
+
+.ys-modular-footer {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 32px var(--index-gutter);
+  align-items: start;
+  padding-block: var(--index-section-space) 40px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ys-modular-footer-brand { grid-column: 1 / 4; font-size: 14px; font-weight: 600; }
+.ys-modular-footer p { grid-column: 5 / 10; max-width: 36ch; margin: 0; color: #666; }
+.ys-modular-footer > a:not(.ys-modular-footer-contact) { grid-column: 12; justify-self: end; white-space: nowrap; }
+.ys-modular-footer-contact { grid-column: 5 / 13; width: fit-content; }
+
+html[lang^="zh"] .ys-modular-intro h1 {
+  max-width: 27em;
+  font-size: clamp(24px, 2.3vw, 35px);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1099px) and (min-width: 701px) {
+  .ys-modular-intro h1 { grid-column: 4 / 13; }
+  .ys-feature-grid { height: 540px; }
+  .ys-feature-project--primary { grid-column: 1 / 8; }
+  .ys-feature-project--secondary { grid-column: 8 / 13; }
+  .ys-modular-index .ys-rail-set > button {
+    flex-basis: calc((var(--index-content-width) - 30px) / 4);
+    width: calc((var(--index-content-width) - 30px) / 4);
+  }
+}
+
+@media (max-width: 700px) {
+  .ys-modular-index { --index-margin: 20px; --index-gutter: 12px; --index-section-space: 64px; }
+  .ys-modular-index > .ys-header { min-height: 64px; gap: 16px; }
+  .ys-modular-index > .ys-header nav { gap: clamp(10px, 3vw, 16px); }
+  .ys-modular-index > .ys-header nav a,
+  .ys-modular-index > .ys-header .language-toggle { font-size: 12px; }
+  .ys-modular-intro { grid-template-columns: 1fr; gap: 24px; padding-block: 36px 48px; }
+  .ys-modular-role,
+  .ys-modular-intro h1 { grid-column: 1; }
+  .ys-modular-role { margin: 0; }
+  .ys-modular-intro h1 { max-width: 29ch; font-size: 27px; line-height: 1.3; }
+  html[lang^="zh"] .ys-modular-intro h1 { font-size: 25px; line-height: 1.55; }
+  .ys-modular-section-heading { margin-bottom: 16px; }
+  .ys-feature-grid { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto; gap: 28px 12px; }
+  .ys-feature-project { grid-template-rows: auto auto; align-self: start; align-content: start; }
+  .ys-feature-media { width: 100%; }
+  .ys-feature-project--primary { grid-column: 1 / -1; grid-row: auto; }
+  .ys-feature-project--secondary { grid-column: auto; }
+  .ys-feature-project--primary .ys-feature-media { aspect-ratio: 4 / 3; }
+  .ys-feature-project--secondary .ys-feature-media { aspect-ratio: 4 / 3; }
+  .ys-feature-project--primary .ys-feature-media img { object-fit: cover; }
+  .ys-feature-caption { padding-top: 10px; gap: 4px 8px; }
+  .ys-feature-caption strong { font-size: 13px; }
+  .ys-feature-year { font-size: 11px; }
+  .ys-feature-category { font-size: 11px; }
+  .ys-modular-index .ys-rail-track { padding-inline: var(--index-margin); }
+  .ys-modular-index .ys-rail-set > button { flex-basis: min(72vw, 320px); width: min(72vw, 320px); }
+  .ys-modular-footer { grid-template-columns: 1fr auto; gap: 24px; padding-bottom: 32px; }
+  .ys-modular-footer-brand { grid-column: 1; }
+  .ys-modular-footer p { grid-column: 1 / -1; grid-row: 2; }
+  .ys-modular-footer > a:not(.ys-modular-footer-contact) { grid-column: 2; grid-row: 1; }
+  .ys-modular-footer-contact { grid-column: 1 / -1; }
+}

@@ -1,0 +1,111 @@
+.qinliy-hero {
+  color: #25211e;
+  background: #e0dad8;
+}
+.qinliy-hero-stage {
+  --qinliy-photo-height: clamp(420px, 62svh, 650px);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#b9afa7, #c1b7af 20%, #d3cdc6 40%, #e5e2df 60%, #e1dcd9 80%, #e0dad8);
+}
+.qinliy-hero-photo { width: min(100%, calc(var(--qinliy-photo-height) * 1946 / 2000)); }
+.qinliy-hero-photo .project-case-image { aspect-ratio: 1946 / 2000; }
+.qinliy-hero-photo .project-case-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
+}
+
+.qinliy-spread { margin-block-start: var(--album-spread); }
+.qinliy-plates {
+  --plate-ratio: 4 / 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--album-gap);
+}
+.qinliy-plates + .qinliy-plates { margin-block-start: var(--album-gap); }
+.qinliy-plates > figure { min-width: 0; }
+.qinliy-plates .project-case-image {
+  width: 100%;
+  aspect-ratio: var(--plate-ratio);
+  overflow: clip;
+}
+.qinliy-plates .project-case-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.qinliy-feature-first > figure:first-child { grid-column: 1 / -1; --plate-ratio: 16 / 9; }
+.qinliy-room {
+  grid-template-columns: minmax(0, 1fr);
+  --plate-ratio: 1463 / 600;
+}
+/* The column weights follow the source ratios so unlike plates end at the same baseline. */
+.qinliy-product-spread {
+  grid-template-columns: minmax(0, 1.390268fr) minmax(0, .666667fr);
+  --plate-ratio: 2800 / 2014;
+}
+.qinliy-product-spread #qinliy-11 { --plate-ratio: 2 / 3; }
+
+.qinliy-water-plates {
+  grid-template-columns: minmax(0, 1.390268fr) minmax(0, 1.777778fr);
+  --plate-ratio: 16 / 9;
+}
+.qinliy-water-plates #hero { --plate-ratio: 2800 / 2014; }
+.qinliy-operation-plates {
+  grid-template-columns: minmax(0, .721786fr) minmax(0, .723888fr);
+  --plate-ratio: 2021 / 2800;
+}
+.qinliy-operation-plates > figure:first-child { --plate-ratio: 2800 / 1867; }
+.qinliy-operation-plates #qinliy-09 { --plate-ratio: 2800 / 3868; }
+.qinliy-control-plates { --plate-ratio: 1867 / 2800; }
+.qinliy-material-plate {
+  grid-template-columns: minmax(0, 1.244444fr) minmax(0, 1.777778fr);
+  --plate-ratio: 16 / 9;
+}
+.qinliy-material-plate #qinliy-10 { --plate-ratio: 2800 / 2250; }
+.qinliy-story .qinliy-structure-pair {
+  grid-template-columns: minmax(0, .919539fr) minmax(0, .973fr);
+  width: 100%;
+  --plate-ratio: 1946 / 2000;
+}
+.qinliy-structure-pair #qinliy-17 { --plate-ratio: 2113 / 2298; }
+.qinliy-plates + :is(.qinliy-material-plate, .qinliy-structure-pair, .qinliy-home-plates) {
+  margin-block-start: clamp(17px, 2vw, 29px);
+}
+
+.qinliy-home-lead { grid-template-columns: minmax(0, 1fr); --plate-ratio: 1575 / 1038; }
+.qinliy-home-plates { --plate-ratio: 16 / 9; }
+.qinliy-home-closing { grid-template-columns: minmax(0, 1.777778fr) minmax(0, 1.547826fr); }
+.qinliy-home-closing #qinliy-16 { --plate-ratio: 1602 / 1035; }
+.qinliy-film .project-case-video { --case-media-ratio: 16 / 9; }
+
+.qinliy-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px var(--album-gap);
+  margin-block-start: 9px;
+}
+.case-album .qinliy-notes p + p { margin-block-start: 0; }
+.qinliy-story .case-album-colophon dl > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.qinliy-caption {
+  margin: 9px 0 0;
+  color: var(--album-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.qinliy-source-copy { margin-block-start: 12px; }
+.qinliy-source-copy summary { width: fit-content; cursor: pointer; }
+.qinliy-source-copy[open] summary { margin-block-end: 6px; }
+.qinliy-source-copy a { overflow-wrap: anywhere; }
+.qinliy-source-copy [lang="en"] { max-width: 68ch; }
+.qinliy-source-copy [lang="en"] > p + p { margin-block-start: .75em; }
+
+@media (max-width: 760px) {
+  .qinliy-hero-stage { --qinliy-photo-height: min(100vw, 420px); }
+  .qinliy-notes { grid-template-columns: minmax(0, 1fr); }
+}

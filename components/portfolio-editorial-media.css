@@ -1,0 +1,111 @@
+/* Case media use three widths, with the existing heading grid and body measure. */
+.project-case {
+  --editorial-visual-width: 1320px;
+  --editorial-medium-width: 1060px;
+  --editorial-support-width: 900px;
+  --editorial-media-gap: clamp(6px, .7vw, 10px);
+  --portfolio-margin: clamp(24px, 5vw, 72px);
+}
+.project-case .portfolio-story {
+  --portfolio-gap: var(--editorial-media-gap);
+}
+.project-case .editorial-media-note {
+  max-width: 54ch;
+  margin: 9px 0 12px;
+  color: var(--portfolio-muted, var(--case-muted));
+  font-size: 12px;
+  line-height: 1.55;
+}
+.project-case :is(.origo-grid-details, .origo-grid-functional, .qinliy-detail-plates, .qinliy-structure-pair,
+  .c15-story-details-pair, .navos-image-detail .navos-image-grid, .moca-module-detail, .mova-neo-details) {
+  width: min(100%, var(--editorial-medium-width));
+  margin-inline: auto;
+}
+.project-case :is(.carebene-process-board, .c15-story-study-pair) {
+  width: min(100%, var(--editorial-support-width));
+  margin-inline: auto;
+}
+
+/* Keep the original media for the viewer. Adjust only the in-page framing. */
+.carebene-story .carebene-hero .project-case-image { overflow: clip; }
+.carebene-story .carebene-hero .project-case-image img { transform: scale(1.12); }
+.qinliy-story .qinliy-intro-pair { --plate-ratio: 3 / 2; }
+.qinliy-story .qinliy-intro-pair #gallery-1 img { transform: scale(1.045); transform-origin: 50% 58%; }
+.qinliy-story .qinliy-detail-plates { --plate-ratio: 1; }
+.origo-story .origo-grid-development .project-case-image img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.origo-story #origo-closed-silver img { object-position: center 52%; }
+.hyperpet-story .hyperpet-form .project-case-image { overflow: clip; }
+.hyperpet-story .hyperpet-form img { transform: scale(1.14); transform-origin: 50% 62%; }
+.navos-image-story .navos-image-grid { column-gap: var(--editorial-media-gap); }
+
+@media (min-width: 761px) {
+  .moca-story .moca-hero-frame { width: min(720px, 87vw); }
+  .c15-story .c15-story-hero .case-hero { width: min(94%, calc(var(--c15-hero-height) * 1.03)); }
+  .hyperpet-story .hyperpet-form #hyperpet-04 { grid-column: span 7; }
+  .hyperpet-story .hyperpet-form #hyperpet-07 { grid-column: span 5; }
+  .hyperpet-story .hyperpet-form #hyperpet-04 .project-case-image { aspect-ratio: 28 / 25; }
+  .hyperpet-story .hyperpet-form #hyperpet-04 img { object-fit: cover; object-position: 50% 60%; }
+  .origo-story .origo-grid-functional > figure:first-child { grid-column: 1 / -1; }
+  .origo-story .origo-grid-functional > figure:not(:first-child) { grid-column: span 6; }
+  .origo-story .origo-grid-functional > figure:first-child img {
+    aspect-ratio: 16 / 9;
+    object-position: center 58%;
+  }
+}
+@media (max-width: 760px) {
+  .project-case { --portfolio-margin: 20px; }
+  .origo-story .origo-grid-development > figure { grid-column: 1 / -1; }
+}
+
+/* Opening spreads use the existing project identity as the anchor. */
+.project-case :is(.c15-hero-identity, .mova-identity) h1 {
+  font-size: clamp(38px, 5.5vw, 88px); line-height: .98; letter-spacing: -.065em;
+}
+.c15-story-copy { width: min(100%, 560px); }
+.c15-story-copy h2 { font-size: clamp(22px, 2.3vw, 34px); }
+.c15-story-copy p { font-size: 15px; }
+@media (min-width: 761px) {
+  .c15-story :is(#story-final-design,#story-film,#story-experience) > .c15-story-inner,
+  .mova-story :is(#story-vision,#story-neo,#story-packaging) > .portfolio-story-inner {
+    display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.5fr);
+    column-gap: clamp(32px,4vw,72px); align-items: start;
+  }
+  .c15-story :is(#story-final-design,#story-film,#story-experience) .c15-story-inner > *,
+  .mova-story :is(#story-vision,#story-neo,#story-packaging) .portfolio-story-inner > * { grid-column: 2; }
+  .c15-story :is(#story-final-design,#story-film,#story-experience) .c15-story-inner > :first-child,
+  .mova-story :is(#story-vision,#story-neo,#story-packaging) .portfolio-story-inner > header {
+    grid-column: 1; grid-row: 1 / span 2; display: block;
+  }
+  :is(#story-final-design,#story-film,#story-experience,#story-vision,#story-neo,#story-packaging)
+  :is(.c15-story-label,.portfolio-story-label) { margin-bottom: 16px; }
+  .project-case .c15-story-hero .case-hero { width: min(75%,calc(var(--c15-hero-height) * 1.5)); transform: translateX(10%); }
+  .c15-story #story-details .c15-story-details-pair { width: 100%; align-items: center; }
+  .c15-story #story-details .c15-story-details-pair > figure:first-child { grid-column: span 7; }
+  .c15-story #story-details .c15-story-details-pair > figure:last-child { grid-column: span 5; }
+  .mova-hero > .portfolio-story-inner { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; }
+  .mova-hero .mova-identity { grid-area: 1 / 1; max-width: 8em; font-size: clamp(38px,5vw,80px); margin: 0; }
+  .mova-hero .mova-hero-products { grid-area: 1 / 2; }
+  .mova-story .mova-hero { --mova-product-height: clamp(400px,60svh,650px); }
+}
+@media (max-width: 760px) {
+  .mova-hero .portfolio-story-inner { display: flex; flex-direction: column-reverse; gap: 20px; }
+  .mova-hero .mova-identity { align-self: start; margin: 0; }
+  .mova-story .mova-hero { --mova-product-height: clamp(280px,43svh,420px); }
+  .mova-story .mova-vision-support { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .mova-story .mova-vision-support > figure { grid-column: auto; }
+  .mova-story .mova-vision-support > figure:first-child { grid-column: 1 / -1; }
+  .project-case .c15-story-hero .case-hero { width: 100%; transform: none; }
+  .c15-story #story-details .c15-story-details-pair { grid-template-columns: 1fr; gap: 8px; }
+  .c15-story #story-details .c15-story-details-pair > figure { grid-column: 1; }
+  .c15-story #story-details .c15-story-details-pair > figure:last-child { width: 80%; justify-self: end; }
+}
+
+/* Reframe the neutral side margins of the full-length brush photographs. */
+.mova-story .mova-featured .project-case-image { aspect-ratio: 3 / 2; overflow: clip; }
+.mova-story .mova-featured .project-case-image img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 760px) {
+  .mova-story .mova-featured .project-case-image { aspect-ratio: 5 / 4; }
+}

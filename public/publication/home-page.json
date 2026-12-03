@@ -1,0 +1,183 @@
+{
+  "document": {
+    "version": 1,
+    "page": {
+      "id": "home",
+      "name": "首页",
+      "layout": {}
+    },
+    "sections": [
+      {
+        "id": "home-projects",
+        "name": "作品封面叠放",
+        "type": "section",
+        "presentation": "stack",
+        "layout": {},
+        "items": [
+          {
+            "id": "rail-visoo",
+            "type": "image",
+            "name": "VISOO",
+            "projectId": "visoo",
+            "src": "/projects/visoo/visoo-hero.webp",
+            "copy": {
+              "en": "VISOO",
+              "zh": "VISOO"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-eufy-c15",
+            "type": "image",
+            "name": "eufy C15",
+            "projectId": "eufy-c15",
+            "src": "/projects/c15/c15-landscape-hero.webp",
+            "copy": {
+              "en": "eufy C15",
+              "zh": "eufy C15"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-navos-fx20",
+            "type": "image",
+            "name": "NAVOS FX20",
+            "projectId": "navos-fx20",
+            "src": "/projects/node/node-hero.webp",
+            "copy": {
+              "en": "NAVOS FX20",
+              "zh": "NAVOS FX20"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-moca",
+            "type": "image",
+            "name": "DAISCH MOCA",
+            "projectId": "moca",
+            "src": "/projects/moca/moca-suit-three-view.webp",
+            "copy": {
+              "en": "DAISCH MOCA",
+              "zh": "DAISCH MOCA"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 45,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-qinliy",
+            "type": "image",
+            "name": "Qinliy",
+            "projectId": "qinliy",
+            "src": "/projects/qinliy/qinliy-01.webp",
+            "copy": {
+              "en": "Qinliy",
+              "zh": "Qinliy"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-origo",
+            "type": "image",
+            "name": "iGame Origo",
+            "projectId": "origo",
+            "src": "/projects/origo/colorful-laptop-01.webp",
+            "copy": {
+              "en": "iGame Origo",
+              "zh": "iGame Origo"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-mova-fresh-20",
+            "type": "image",
+            "name": "MOVA Fresh 20 Series",
+            "projectId": "mova-fresh-20",
+            "src": "/projects/mova-vision.webp",
+            "copy": {
+              "en": "MOVA Fresh 20 Series",
+              "zh": "MOVA Fresh 20 Series"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-hyperpet",
+            "type": "image",
+            "name": "HyperPet",
+            "projectId": "hyperpet",
+            "src": "/projects/hyperpet.webp",
+            "copy": {
+              "en": "HyperPet",
+              "zh": "HyperPet"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          },
+          {
+            "id": "rail-carebene",
+            "type": "image",
+            "name": "Carebene",
+            "projectId": "carebene",
+            "src": "/projects/carebene/hero.webp",
+            "copy": {
+              "en": "Carebene",
+              "zh": "Carebene"
+            },
+            "layout": {
+              "ratio": "1",
+              "fit": "cover",
+              "x": 50,
+              "y": 50,
+              "cropZoom": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

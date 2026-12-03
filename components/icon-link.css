@@ -1,0 +1,28 @@
+.navigation-icon.identity-icon {
+  --identity-control:var(--control-size);
+  display:grid;
+  flex:0 0 var(--identity-control);
+  width:var(--identity-control);
+  min-width:var(--identity-control);
+  height:var(--identity-control);
+  min-height:var(--identity-control);
+  padding:0;
+  margin:0;
+  place-items:center;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:var(--control-radius);
+  background:var(--control-surface);
+  color:var(--ink);
+  text-decoration:none;
+}
+.navigation-icon.identity-icon>svg {width:17px;height:17px;stroke-width:1.6}
+.navigation-icon.identity-icon:active {transform:scale(.96)}
+.navigation-icon.identity-icon .icon-tooltip {max-width:min(300px,80vw);font-size:11px;letter-spacing:0;line-height:1.4;text-transform:none;white-space:normal;width:max-content;text-align:center;color:#fff}
+.navigation-icon.identity-icon[data-tooltip-align=start] .icon-tooltip {left:0;right:auto;transform:translateY(4px)}
+.navigation-icon.identity-icon[data-tooltip-align=end] .icon-tooltip {right:0;left:auto;transform:translateY(4px)}
+.navigation-icon.identity-icon[data-tooltip-align]:is(:hover,:focus-visible) .icon-tooltip {transform:none}
+.navigation-icon.identity-icon[data-tooltip-align=center]:is(:hover,:focus-visible) .icon-tooltip {transform:translate(-50%,0)}
+.navigation-icon.identity-icon:focus-visible {outline-offset:3px}
+@media(prefers-reduced-motion:reduce) {.navigation-icon.identity-icon {transition:none}}

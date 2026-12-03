@@ -1,0 +1,116 @@
+@font-face {
+  font-family:'Noto Sans SC';
+  src:url('/fonts/NotoSansSC-400-subset.ttf') format('truetype');
+  font-weight:400;
+  font-style:normal;
+  font-display:swap}
+
+@font-face {
+  font-family:'Noto Sans SC';
+  src:url('/fonts/NotoSansSC-500-subset.ttf') format('truetype');
+  font-weight:500;
+  font-style:normal;
+  font-display:swap}
+
+@font-face {
+  font-family:'Noto Sans SC';
+  src:url('/fonts/NotoSansSC-600-subset.ttf') format('truetype');
+  font-weight:600;
+  font-style:normal;
+  font-display:swap}
+
+@font-face {
+  font-family:'Inter';
+  src:url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap}
+
+:root {
+  color-scheme:light;
+  --paper:#fff;
+  --ink:#171717;
+  --muted:#666;
+  --quiet:#707070;
+  --line:#e5e5e5;
+  --surface:#f4f5f5;
+  --portfolio-paper:#f6f6f6;
+  --portfolio-ink:#1b1b1b;
+  --portfolio-secondary:#707070;
+  --control-surface:#fff;
+  --control-hover:#efefef;
+  --control-line:#dedede;
+  --fold-near:#ececec;
+  --fold-far:#f7f7f7;
+  --gutter:clamp(20px,3.35vw,64px);
+  --gap:clamp(14px,1.4vw,26px);
+  --control-size:44px;
+  --control-radius:12px;
+  --media-radius:clamp(8px,.85vw,14px);
+  --focus-ring:var(--portfolio-secondary);
+  --ease:cubic-bezier(.23,1,.32,1)}
+
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --paper:#000;
+  --ink:#ededed;
+  --muted:#aaa;
+  --quiet:#999;
+  --line:#303030;
+  --surface:#202020;
+  --portfolio-paper:#000;
+  --portfolio-ink:#ededed;
+  --portfolio-secondary:#aaa;
+  --control-surface:#232323;
+  --control-hover:#303030;
+  --control-line:#3c3c3c;
+  --fold-near:#262626;
+  --fold-far:#151515}
+
+* {
+  box-sizing:border-box}
+html {
+  scroll-behavior:auto;
+  scrollbar-gutter:stable;
+  scroll-padding-top:120px}
+body {
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter','Noto Sans SC',Arial,sans-serif;
+  font-optical-sizing:auto;
+  font-synthesis:none;
+  -webkit-font-smoothing:antialiased}
+button,input {
+  font:inherit}
+button {
+  cursor:pointer;
+  color:inherit;
+  border:0;
+  background:none;
+  padding:0}
+a {
+  color:inherit;
+  text-decoration:none}
+button,a {
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation}
+img,video {
+  display:block;
+  max-width:100%}
+h1,h2,h3,p,figure,dl,dd {
+  margin:0}
+::selection {
+  background:#dbe2e5;
+  color:#171717}
+:focus-visible {
+  outline:2px solid var(--focus-ring);
+  outline-offset:5px}
+h1[tabindex='-1']:focus{outline:none}
+button:disabled {
+  cursor:wait}
+html:lang(zh-CN) {
+  line-break:strict}
+html:lang(zh-CN) p {
+  line-height:1.75;
+  letter-spacing:0}

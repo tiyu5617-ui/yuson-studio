@@ -1,0 +1,153 @@
+.carebene-story { --carebene-hero-ground: #e4e4e4; }
+
+.carebene-hero {
+  display: grid;
+  min-height: clamp(420px, 62svh, 650px);
+  place-items: center;
+  background: var(--carebene-hero-ground);
+}
+.carebene-hero .case-hero { width: min(100%, 1120px); }
+.carebene-story .carebene-hero .project-case-image img {
+  width: 100%;
+  height: auto;
+  transform: none;
+  mask-image: linear-gradient(90deg, transparent, #000 16% 84%, transparent);
+}
+
+.carebene-spread + .carebene-spread { margin-block-start: var(--album-spread); }
+.carebene-gallery {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--album-gap);
+  container-type: inline-size;
+}
+.carebene-gallery > figure { grid-column: span 6; min-width: 0; }
+.carebene-gallery .project-case-image { overflow: clip; }
+.carebene-gallery .project-case-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.carebene-gallery figcaption,
+.carebene-caption {
+  margin: 9px 0 0;
+  color: var(--album-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.carebene-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px var(--album-gap);
+  margin-block-start: 9px;
+}
+.case-album .carebene-notes p + p { margin-block-start: 0; }
+.carebene-facts > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+
+.carebene-story #folding .project-case-image { aspect-ratio: 4 / 3; }
+.carebene-story #folding img {
+  object-fit: cover;
+  object-position: 50% 53%;
+}
+
+.carebene-story #details .carebene-gallery { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+.carebene-story #carebene-studio-grip { grid-area: 1 / 1 / 3 / 11; min-height: 0; contain: size; }
+.carebene-story #carebene-seat { grid-area: 1 / 11 / 2 / 25; }
+.carebene-story #carebene-rear { grid-area: 2 / 11 / 3 / 18; }
+.carebene-story #carebene-fold-lock { grid-area: 2 / 18 / 3 / 25; }
+.carebene-story #carebene-studio-grip :is(.project-case-media-grid, .project-case-image) { height: 100%; }
+.carebene-story #carebene-studio-grip img { object-fit: cover; object-position: center 55%; }
+.carebene-story :is(#carebene-seat, #carebene-rear, #carebene-fold-lock) .project-case-image { aspect-ratio: 16 / 9; }
+
+.carebene-fold-process { margin-block-end: clamp(22px, 2.2vw, 34px); }
+.carebene-fold-strip > figure { grid-column: span 4; }
+.carebene-fold-strip .project-case-image { aspect-ratio: 1071 / 850; }
+.carebene-story #carebene-scene-overhead,
+.carebene-story #carebene-dimensions,
+.carebene-story #carebene-selected-concept { grid-column: 1 / -1; }
+.carebene-story #carebene-dimensions .project-case-image {
+  aspect-ratio: 1920 / 833;
+  background: #f0f0ef;
+}
+.carebene-story #carebene-dimensions .project-case-image {
+  aspect-ratio: 1920 / 833;
+  background: #f0f0ef;
+}
+
+.carebene-story #scenarios > .carebene-gallery {
+  grid-template-columns: minmax(0, .749479fr) minmax(0, 1.333333fr);
+}
+.carebene-story #scenarios > .carebene-gallery > figure:not(:first-child) { grid-column: auto; }
+.carebene-story #carebene-photo-trunk .project-case-image { aspect-ratio: 1439 / 1920; }
+.carebene-story #carebene-photo-overhead .project-case-image { aspect-ratio: 4 / 3; }
+
+.carebene-story :is(#carebene-photo-outdoor, #carebene-photo-seated) .project-case-image { aspect-ratio: 9 / 16; }
+.carebene-story #carebene-photo-home-use { grid-column: span 4; }
+.carebene-story #carebene-photo-home-storage { grid-column: span 8; }
+.carebene-story :is(#carebene-photo-home-use, #carebene-photo-home-storage) .project-case-image { height: 50cqw; }
+.carebene-story #carebene-photo-home-use img { object-fit: cover; object-position: 54% 57%; }
+.carebene-story #carebene-photo-home-storage img { object-fit: cover; object-position: 62% 52%; }
+
+.carebene-process-spreads {
+  display: grid;
+  gap: clamp(15px, 2vw, 28px);
+}
+/* Sketch pairs use the files' proportions to hold a common image height. */
+.carebene-sketch-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.917546fr) minmax(0, 3.361345fr);
+  gap: var(--album-gap);
+}
+.carebene-sketch-pair:nth-child(2) { grid-template-columns: minmax(0, 1.811594fr) minmax(0, 1.187879fr); }
+.carebene-sketch-pair:nth-child(3) { grid-template-columns: minmax(0, 2.673797fr) minmax(0, 5.420054fr); }
+.carebene-story #final-refinement .carebene-sketch-archive .carebene-gallery {
+  grid-template-columns: minmax(0, 1.777778fr) minmax(0, .801653fr);
+}
+.carebene-story #final-refinement .carebene-sketch-archive .carebene-gallery > figure { grid-column: auto; }
+.carebene-story #carebene-frame-side .project-case-image { aspect-ratio: 16 / 9; }
+.carebene-story #carebene-studio-folded .project-case-image { aspect-ratio: 970 / 1210; }
+
+.carebene-sketch-archive {
+  margin-block-start: 14px;
+  color: var(--album-muted);
+  font-size: 12px;
+}
+.carebene-sketch-archive summary { width: fit-content; cursor: pointer; }
+.carebene-sketch-boards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.140684fr) minmax(0, 2.835539fr);
+  gap: var(--album-gap);
+  margin-block-start: var(--album-gap);
+}
+.carebene-sketch-boards figure { margin: 0; }
+.carebene-sketch-boards a { display: block; }
+.carebene-sketch-boards img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.carebene-sketch-boards span { display: block; margin-top: 8px; }
+.carebene-reference-link { display: inline-block; margin-top: 12px; }
+.carebene-sketch-archive > .carebene-gallery { margin-top: var(--album-gap); }
+
+@media (max-width: 760px) {
+  .carebene-hero { min-height: clamp(250px, 76vw, 420px); }
+  .carebene-hero .project-case-image { aspect-ratio: 4 / 3; }
+  .carebene-story .carebene-hero .project-case-image img { height: 100%; object-fit: cover; }
+  .carebene-notes { grid-template-columns: minmax(0, 1fr); }
+  .carebene-story #details .carebene-gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .carebene-story :is(#carebene-studio-grip, #carebene-seat, #carebene-rear, #carebene-fold-lock) {
+    grid-area: auto;
+    grid-column: span 6;
+  }
+  .carebene-story #carebene-studio-grip { contain: none; }
+  .carebene-story #carebene-studio-grip .project-case-media-grid { height: auto; }
+  .carebene-story #carebene-studio-grip .project-case-image,
+  .carebene-story #carebene-seat .project-case-image { height: auto; aspect-ratio: 1; }
+  .carebene-story #carebene-seat img { object-fit: cover; object-position: 52% 57%; }
+  .carebene-story :is(.carebene-sketch-pair, .carebene-sketch-boards),
+  .carebene-story #final-refinement .carebene-sketch-archive .carebene-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
