@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { withBasePath } from '@/lib/base-path';
 import type { Item, Locale } from '@/lib/home-layout';
 import { localizedProject } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
@@ -151,7 +152,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
       }}>
       {layers.map(({ item, depth }) => {
         const path = depth === 0 && !editing ? link(item) : undefined;
-        const cutout = !editing && item.src ? projectCutouts[item.src] : undefined;
+        const cutout = !editing && item.src ? projectCutouts[withBasePath(item.src)] : undefined;
         const mova = item.projectId === 'mova-fresh-20';
         return <div key={item.id} className="home-stack-card" data-depth={depth} data-cutout={cutout ? item.projectId : undefined}
           data-entering={depth === 0 && position.direction === -1 ? 'back' : undefined}

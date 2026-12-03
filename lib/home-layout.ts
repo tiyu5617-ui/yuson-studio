@@ -1,6 +1,6 @@
 import initial from './home-start.json' with { type: 'json' };
 import railStart from './home-rail-start.json' with { type: 'json' };
-import { isPagesBuild, withBasePath } from './base-path.ts';
+import { isPagesBuild, stripBasePath, withBasePath } from './base-path.ts';
 
 export type Device = 'desktop' | 'tablet' | 'mobile';
 export type Locale = 'zh' | 'en';
@@ -42,7 +42,8 @@ export function asHomeStack(document: HomeDocument): HomeDocument {
       layout: {},
       items: section.items.map(item => item.type !== 'image' ? item : {
         ...item,
-        src: item.src === '/projects/c15/c15-02.webp' ? '/projects/c15/c15-landscape-hero.webp' : item.src,
+        src: item.src === stripBasePath('/projects/c15/c15-02.webp')
+          ? stripBasePath('/projects/c15/c15-landscape-hero.webp') : item.src,
         layout: { ...item.layout, ratio: '1', cropZoom: 1 },
       }),
     }),
