@@ -149,8 +149,8 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   color: var(--stack-ink, #171717);
 }
 .home-stack-stage[data-editorial] {
-  --home-copy-ink: var(--stack-ink, #171717);
-  --home-copy-muted: color-mix(in srgb, var(--home-copy-ink) 88%, transparent);
+  --home-copy-ink: #172d30;
+  --home-copy-muted: #112329;
   --home-stack-gutter: var(--reference-gutter, 16px);
   color: var(--home-copy-ink);
   min-block-size: max(425px, calc(100 * var(--home-vh) - var(--reference-header, 84px)));
@@ -288,7 +288,8 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
 }
 .home-stack-card[data-cutout="mova-fresh-20"] .home-stack-cutout {
   inset: 6% 0;
-  grid-template-columns: minmax(0, 50%) minmax(0, 14.5%);
+  grid-template-columns: minmax(0, 11.1%) minmax(0, 14.5%);
+  grid-template-rows: minmax(0, 1fr);
   justify-content: center;
   gap: 5%;
 }
@@ -379,6 +380,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
     padding: 0;
   }
   .home-stack-stage[data-editorial] .home-stack-info { grid-area: 2 / 2; align-self: end; }
+  .home-stack-stage[data-editorial] .home-stack-info > .home-stack-kicker { color: #061419; }
   .home-stack-stage[data-editorial] .home-stack-side { grid-area: 3 / 2; align-self: start; }
 }
 @container (max-width: 760px) {
