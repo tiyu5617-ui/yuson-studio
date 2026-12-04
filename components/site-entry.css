@@ -54,18 +54,19 @@ html[lang="zh-CN"] .site-entry [lang="zh-CN"] { display: inline; }
 
 .site-entry-skip {
   position: absolute;
-  inset: auto max(15px, env(safe-area-inset-right)) max(15px, env(safe-area-inset-bottom)) auto;
+  inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto auto;
   display: none;
-  min-width: 44px;
+  min-width: 64px;
   min-height: 44px;
-  border: 0;
-  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 4px;
+  padding: 0 12px;
   background: transparent;
   color: inherit;
-  font: 11px/1.2 Geist, "Noto Sans SC", Arial, sans-serif;
+  font: 13px/1.2 Geist, "Noto Sans SC", Arial, sans-serif;
   cursor: pointer;
 }
-html[data-site-entry=loading] .site-entry:has(.site-entry-video[src]:not([data-finished])) .site-entry-skip { display: block; }
+html[data-site-entry=loading] .site-entry-skip { display: block; }
 .site-entry-skip:hover { text-decoration: underline; text-underline-offset: 3px; }
 .site-entry-skip:focus-visible { outline: 1px solid currentColor; }
 
@@ -81,9 +82,11 @@ html[data-site-entry=loading] .site-entry:has(.site-entry-video[src]:not([data-f
 }
 @keyframes site-entry-wait { to { transform: translateX(72%) scaleX(.28); } }
 
-html[data-site-entry=leaving] .site-entry { pointer-events: none; animation: site-entry-reveal 580ms var(--entry-ease) 60ms both; }
-html[data-site-entry=leaving] .site-entry-line::after { transform: none; animation: none; }
+html[data-site-entry=leaving] .site-entry { pointer-events: none; animation: site-entry-reveal 260ms var(--entry-ease) both; }
+html[data-site-entry=skipping] .site-entry { pointer-events: none; animation: site-entry-skip 160ms ease-out both; }
+html:is([data-site-entry=leaving], [data-site-entry=skipping]) .site-entry-line::after { transform: none; animation: none; }
 @keyframes site-entry-reveal { to { transform: translateY(-100%); visibility: hidden; } }
+@keyframes site-entry-skip { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
   .site-entry-video[src] { display: none; }

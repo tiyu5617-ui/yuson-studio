@@ -1,3 +1,5 @@
+import { stripBasePath } from './base-path';
+
 export type GalleryGroup = {
     layout: 'single' | 'pair' | 'triple' | 'portrait' | 'asymmetric';
     images: string[];
@@ -107,7 +109,10 @@ export const galleryPlans: Record<string, GalleryGroup[]> = {
     ]
 };
 export function displaySource(src: string) {
-    if (/^\/projects\/eufy-11-\d+\.png$/.test(src)) return src.replace('/projects/', '/projects/c15-display/').replace('.png', '.webp');
-    if (/^\/projects\/mova-\d+-.*\.png$/.test(src)) return src.replace('/projects/', '/projects/mova-display/').replace('.png', '.webp');
+    const match = /^\/projects\/(eufy-11-\d+|mova-\d+-[^/]+)\.png$/.exec(stripBasePath(src));
+    if (match) {
+        const folder = match[1].startsWith('mova-') ? 'mova-display' : 'c15-display';
+        return src.slice(0, -match[1].length - 4) + folder + '/' + match[1] + '.webp';
+    }
     return src;
 }

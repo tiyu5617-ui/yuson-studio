@@ -169,22 +169,22 @@ html:has(.project-case) { scrollbar-width: none; }
 }
 .project-case-expand {
   position: absolute;
-  inset-block-end: 11px;
-  inset-inline-end: 11px;
-  width: 14px;
-  height: 14px;
+  inset-block-end: 8px;
+  inset-inline-end: 8px;
+  box-sizing: border-box;
+  width: 27px;
+  height: 27px;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / .68);
+  border-radius: 6px;
+  background: rgb(18 26 25 / .72);
   color: #fff;
-  stroke-width: 1.45;
-  filter: drop-shadow(0 0 1px rgb(0 0 0 / .9));
-  opacity: .26;
+  stroke-width: 1.75;
   pointer-events: none;
 }
-.project-case-image:focus-visible .project-case-expand { opacity: 1; }
+.project-case-image:is(:focus-visible, :active) .project-case-expand { background: #182321; }
 @media (hover: hover) and (pointer: fine) {
-  .project-case-image:hover .project-case-expand { opacity: .88; }
-}
-@media (pointer: coarse) {
-  .project-case-expand { opacity: .52; }
+  .project-case-image:hover .project-case-expand { background: #182321; }
 }
 .project-case [data-monochrome=true] img { filter: grayscale(1); }
 .project-case-intro,

@@ -116,3 +116,34 @@
   .mova-story #story-neo .mova-neo-details,
   .mova-packaging { grid-template-columns: minmax(0, 1fr); }
 }
+@container (max-width: 760px) {
+  .case-viewer[data-project='mova-fresh-20'] [data-layout='cover'] .case-editorial-media {
+    align-self: center;
+    height: auto;
+    padding-inline: 12px;
+  }
+  .case-viewer[data-project='mova-fresh-20'] [data-layout='cover'] .mova-visual {
+    --brush-height: clamp(180px, 59cqw, 350px);
+    --source-brush-fraction: .826;
+    --brush-center: 50%;
+    height: auto;
+  }
+  .case-viewer[data-project='mova-fresh-20'] [data-layout='cover'] #gallery-0-1 {
+    --source-brush-fraction: .837;
+  }
+  .case-viewer[data-project='mova-fresh-20'] [data-layout='cover'] .project-case-image {
+    height: calc(var(--brush-height) + 24px);
+    isolation: isolate;
+    overflow: clip;
+  }
+  .case-viewer[data-project='mova-fresh-20'] [data-layout='cover'] .project-case-image img {
+    position: absolute;
+    inset: var(--brush-center) auto auto 50%;
+    transform: translate(-50%, -50%);
+    height: calc(var(--brush-height) / var(--source-brush-fraction));
+    width: auto;
+    max-width: none;
+    max-height: none;
+    mix-blend-mode: multiply;
+  }
+}

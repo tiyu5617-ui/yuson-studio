@@ -64,7 +64,7 @@ export function HomeStackProjectInfo({ title, project, outgoing, locale, index, 
       <ProjectNotes key={index} title={title} project={project}/>
       {outgoing && <ProjectNotes key={`outgoing-${outgoing.id}`} {...outgoing} leaving/>}
     </div>
-    {path && <a className="home-stack-text-link" href={path} onClick={event => open?.(event, path)}>
+    {path && <a className="home-stack-text-link" data-home-case-opener="notes" href={path} onClick={event => open?.(event, path)}>
       {zh ? '查看项目' : 'View project'}
     </a>}
   </section>;
@@ -79,7 +79,8 @@ export function HomeStackFooter({ total, current, locale, changed, next }: {
     <span className="home-stack-counter" aria-hidden="true"><span key={current} className={changed ? 'home-stack-number-change' : undefined}>{stackNumber(current + 1)}</span> / {stackNumber(total)}</span>
     {total > 1 && <button className="home-stack-explore home-stack-text-link" type="button" onClick={next}
       aria-label={zh ? '浏览下一件作品' : 'Browse next project'}>
-      {zh ? '滚动浏览' : 'Scroll to explore'}
+      <span className="home-stack-explore-wide">{zh ? '滚动浏览' : 'Scroll to explore'}</span>
+      <span className="home-stack-explore-compact">{zh ? '下一件作品' : 'Next project'}</span>
     </button>}
   </footer>;
 }

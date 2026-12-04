@@ -4,7 +4,7 @@ import { WorkProjectUpdates } from './work-project-updates';
 
 type IndexProject = { id: string; title: string; year: string; yearNote?: string };
 
-export function WorkCanvasOverlay({ zh, entries, selected, open, onToggle, onLocate, go, indexRef, updatesRef, mapRef, toggleRef,
+export function WorkCanvasOverlay({ zh, entries, selected, open, onToggle, onLocate, onShowMap, go, indexRef, updatesRef, mapRef, toggleRef,
   onMapDown, onMapMove, onMapEnd, onMapCancel, onMapKey }: {
   zh: boolean;
   entries: IndexProject[];
@@ -12,6 +12,7 @@ export function WorkCanvasOverlay({ zh, entries, selected, open, onToggle, onLoc
   open: boolean;
   onToggle: () => void;
   onLocate: (id: string) => void;
+  onShowMap: () => void;
   go: Navigate;
   indexRef: Ref<HTMLElement>;
   updatesRef: Ref<HTMLElement>;
@@ -36,7 +37,10 @@ export function WorkCanvasOverlay({ zh, entries, selected, open, onToggle, onLoc
     <div id="work-canvas-overlay-content" className="work-overlay-content">
       <nav className="work-project-index" ref={indexRef} aria-labelledby="work-project-index-label" data-selection={Boolean(selected)}>
         <div className="work-index-intro">
-          <h2 id="work-project-index-label">{indexLabel}</h2>
+          <div className="work-index-intro-heading">
+            <h2 id="work-project-index-label">{indexLabel}</h2>
+            <button className="work-index-show-map" type="button" onClick={onShowMap}>{overviewLabel}</button>
+          </div>
           <p className="work-index-title">{zh ? '精选作品' : 'Selected works.'}</p>
           <p>{zh ? '工业设计' : 'Industrial design'}{range && ` / ${range}`}</p>
           <p>{zh ? `共${entries.length}个项目` : `${number} ${entries.length === 1 ? 'Project' : 'Projects'}`}</p>

@@ -22,10 +22,8 @@
   border-bottom: 1px solid #dde1dc;
   background: linear-gradient(180deg, #fff, #f6f7f5);
   user-select: none;
-  touch-action: none;
 }
-.case-viewer-window:not([data-maximized]) .case-viewer-band { cursor: grab; }
-.case-viewer-window:not([data-maximized]) .case-viewer-band[data-dragging] { cursor: grabbing; }
+.case-viewer-band[data-dragging] { cursor: grabbing; }
 
 .case-viewer-identity { min-width: 0; }
 .case-viewer-identity h1 { font-size: 14px; font-weight: 550; line-height: 1.25; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -96,6 +94,7 @@
   align-items: flex-start;
   overflow: auto;
   overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 .case-viewer-rail::-webkit-scrollbar { display: none; }
@@ -103,6 +102,10 @@
   display: flex;
   flex: none;
   min-inline-size: 100cqw;
+}
+.case-viewer-chapter > * {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 .visoo-viewer-spread {
   --stage: calc(100cqh - var(--navigation-height));
@@ -341,6 +344,7 @@
 .visoo-viewer-colophon a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (hover: hover) and (pointer: fine) {
+  .case-viewer-window:not([data-maximized]) .case-viewer-band:not([data-dragging]) { cursor: grab; }
   .case-viewer-dial-track button:hover { opacity: 1 !important; }
 }
 

@@ -51,29 +51,29 @@
   display: grid;
   position: relative;
   place-items: center;
-  width: 22px;
+  width: 28px;
   min-height: 38px;
   color: #242a26;
+  touch-action: manipulation;
 }
 .case-window-controls button[data-control=minimize] { --control: #eab74e; }
 .case-window-controls button[data-control=maximize] { --control: #64bb76; }
 .case-window-controls button::before {
   content: "";
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: 18px;
+  height: 18px;
   border: 1px solid rgb(33 40 34 / .15);
   border-radius: 50%;
   background: var(--control);
 }
-.case-window-controls button span {
+.case-window-controls button svg {
   position: relative;
-  font-size: 10px;
-  line-height: 1;
-  font-weight: 600;
-  opacity: 0;
+  width: 11px;
+  height: 11px;
+  stroke-width: 2;
 }
-.case-window-controls button:focus-visible span { opacity: 1; }
+.case-window-controls button:active::before { filter: brightness(.78); }
 
 .case-window-restore {
   position: fixed;
@@ -95,13 +95,13 @@
 .case-window-restore span + span { color: #c6d4d4; font-size: 11px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .case-window-controls:hover button span { opacity: 1; }
+  .case-window-controls button:hover::before { box-shadow: 0 0 0 2px rgb(106 119 109 / .24); }
   .case-window-restore:hover { background: #253c42; }
 }
 
 @media (max-width: 760px) {
   .case-viewer-window { --window-top: max(46px, 6dvh); width: calc(100vw - 16px); height: calc(98dvh - var(--window-top)); }
-  .case-viewer-band .case-window-controls button { width: 34px; min-height: 44px; }
+  .case-viewer-band .case-window-controls button { width: 44px; min-height: 44px; }
   .case-window-restore { inset-block-end: max(66px, calc(env(safe-area-inset-bottom, 0px) + 60px)); }
 }
 @media (max-height: 470px) { .case-viewer-window { --window-top: 30px; } }

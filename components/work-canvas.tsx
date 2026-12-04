@@ -528,7 +528,8 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
     if (event.button !== 0 || pointers.current.size >= 2 || mapDrag.current) return;
     if (!pointers.current.size) suppressClick.current = false;
     const target = event.target as Element;
-    if (target.closest('a, button:not(.work-artboard-image)') && !space.current && !pointers.current.size) return;
+    const touch = event.pointerType === 'touch';
+    if (!touch && target.closest('a, button:not(.work-artboard-image)') && !space.current && !pointers.current.size) return;
     stopCamera();
     const point = localPoint(event);
     pointers.current.set(event.pointerId, point);
@@ -542,7 +543,7 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
       return;
     }
 
-    const project = space.current ? undefined : target.closest<HTMLElement>('[data-work-project]')?.dataset.workProject;
+    const project = touch || space.current ? undefined : target.closest<HTMLElement>('[data-work-project]')?.dataset.workProject;
     gesture.current = { kind: project ? 'project' : 'pan', id: event.pointerId, start: point, from: { ...(project ? layout.current.positions[project] : view.current) }, project, moved: false };
   }
 
@@ -561,7 +562,7 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
       return;
     }
     if (!active.moved) {
-      if (distance(point, active.start) < 4) return;
+      if (distance(point, active.start) < (event.pointerType === 'touch' ? 8 : 4)) return;
       active.moved = true;
       suppressClick.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -781,7 +782,7 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
       <h1 tabIndex={-1}>{zh ? '作品' : 'Work'}</h1>
       {mode === 'canvas' && <p id="work-canvas-help">
         <span className="work-canvas-help-pointer">{zh ? '拖动浏览 · 滚轮缩放 · 双击打开' : 'Drag to explore · Scroll to zoom · Double-click to open'}</span>
-        <span className="work-canvas-help-touch">{zh ? '拖动浏览 · 双指缩放' : 'Drag to explore · Pinch to zoom'}</span>
+        <span className="work-canvas-help-touch">{zh ? '拖动浏览 · 双指缩放 · 点按打开' : 'Drag to explore · Pinch to zoom · Tap to open'}</span>
         <span className="work-canvas-sr">{zh ? '方向键平移画布，聚焦图片后按 Shift 加方向键移动作品。' : 'Use arrow keys to pan. Focus an image and use Shift with the arrow keys to move its project.'}</span>
       </p>}
     </div>
@@ -790,7 +791,7 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
       onKeyDown={onCanvasKey} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
       onBlur={event => { if (event.target === event.currentTarget) delete event.currentTarget.dataset.pointerFocus; }}
       onPointerUp={onPointerEnd} onPointerCancel={event => onPointerEnd(event, true)}
-      onLostPointerCapture={event => onPointerEnd(event, true)}
+      onLostPointerCapture={event => { if (event.target === event.currentTarget) onPointerEnd(event, true); }}
       onPointerLeave={event => { if (!event.currentTarget.hasPointerCapture(event.pointerId)) onPointerEnd(event, true); }}
       onClickCapture={event => { if (event.detail && suppressClick.current) { event.preventDefault(); event.stopPropagation(); } }}
       onClick={event => { if (event.target === event.currentTarget) setSelected(null); }}>
@@ -803,7 +804,11 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
             ref={element => { if (element) nodes.current.set(id, element); else nodes.current.delete(id); }}>
             <button type="button" className="work-artboard-image" aria-label={title} aria-pressed={selected === id}
               onFocus={event => revealFocused(event.currentTarget)}
-              onClick={() => activateProject(id)}
+              onClick={event => {
+                if (event.nativeEvent instanceof globalThis.PointerEvent && event.nativeEvent.pointerType === 'touch') {
+                  openProject(id, event.currentTarget, { x: event.clientX, y: event.clientY });
+                } else activateProject(id);
+              }}
               onDoubleClick={event => {
                 if (!suppressClick.current) openProject(id, event.currentTarget, { x: event.clientX, y: event.clientY });
               }}>
@@ -830,6 +835,10 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
     </div>
     <WorkCanvasOverlay zh={zh} entries={entries} selected={selected} open={indexOpen} go={go}
       onToggle={() => setIndexOpen(open => !open)} onLocate={locateProject}
+      onShowMap={() => {
+        minimap.current?.focus({ preventScroll: true });
+        minimap.current?.scrollIntoView({ block: 'nearest' });
+      }}
       indexRef={indexPanel} updatesRef={updatesPanel} mapRef={minimap} toggleRef={indexToggle}
       onMapDown={onMapDown} onMapMove={onMapMove} onMapEnd={onMapEnd}
       onMapCancel={event => onMapEnd(event, true)} onMapKey={onMapKey}/>

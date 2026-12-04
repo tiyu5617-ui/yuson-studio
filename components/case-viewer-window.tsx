@@ -1,10 +1,12 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
+import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
+import { visibleViewerSpread } from './case-viewer-position';
 import './case-viewer-window.css';
 
 type Position = { x: number; y: number };
-type ReadingPosition = { spread: HTMLElement; fraction: number; top: number };
+type ReadingPosition = { spread: HTMLElement; fraction: number; top: number; spreadTop: number };
 type TitleBar = {
   controls: ReactNode;
   startDrag: (event: PointerEvent<HTMLElement>) => void;
@@ -16,19 +18,21 @@ const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function readPosition(rail: HTMLDivElement): ReadingPosition | null {
-  const spreads = Array.from(rail.children).flatMap(chapter => Array.from(chapter.children)) as HTMLElement[];
-  const spread = spreads.findLast(item => item.offsetLeft <= rail.scrollLeft + 1) ?? spreads[0];
+  const spread = visibleViewerSpread(rail);
   return spread ? {
     spread,
-    fraction: Math.max(0, rail.scrollLeft - spread.offsetLeft) / Math.max(spread.offsetWidth, 1),
+    fraction: Math.max(0, rail.scrollLeft - spread.offsetLeft) / Math.max(spread.offsetWidth - rail.clientWidth, 1),
     top: rail.scrollTop,
+    spreadTop: spread.scrollTop,
   } : null;
 }
 
 function restorePosition(rail: HTMLDivElement, position: ReadingPosition | null) {
   if (!position) return;
-  const { spread, fraction, top } = position;
-  rail.scrollTo({ left: spread.offsetLeft + spread.offsetWidth * fraction, top, behavior: 'instant' });
+  const { spread, fraction, top, spreadTop } = position;
+  const left = spread.offsetLeft + Math.max(0, spread.offsetWidth - rail.clientWidth) * fraction;
+  rail.scrollTo({ left, top, behavior: 'instant' });
+  spread.scrollTop = spreadTop;
 }
 
 function transformFrom(rect: DOMRect, target: DOMRect) {
@@ -110,7 +114,7 @@ export function CaseViewerWindow({ projectId, tone, title, zh, source, onClose, 
 
   function startDrag(event: PointerEvent<HTMLElement>) {
     const element = dialog.current;
-    if (!element || maximized || motion.current?.id === 'minimize' || event.button !== 0 ||
+    if (!element || maximized || motion.current?.id === 'minimize' || event.button !== 0 || event.pointerType === 'touch' ||
         !event.isPrimary || (event.target instanceof Element && event.target.closest('button, a'))) return;
     motion.current?.cancel();
     drag.current = {
@@ -193,13 +197,13 @@ export function CaseViewerWindow({ projectId, tone, title, zh, source, onClose, 
 
   const controls = <div className="case-window-controls">
     <button type="button" data-control="close" aria-label={label('Close window', '关闭窗口')} title={label('Close', '关闭')} onClick={onClose}>
-      <span aria-hidden="true">×</span>
+      <X aria-hidden="true"/>
     </button>
     <button type="button" data-control="minimize" aria-label={label('Minimize window', '最小化窗口')}
-      title={label('Minimize', '最小化')} onClick={minimize}><span aria-hidden="true">−</span></button>
-    <button type="button" data-control="maximize" aria-label={label('Maximize window', '最大化窗口')} aria-pressed={maximized}
+      title={label('Minimize', '最小化')} onClick={minimize}><Minus aria-hidden="true"/></button>
+    <button type="button" data-control="maximize" aria-label={maximized ? label('Restore window size', '还原窗口大小') : label('Maximize window', '最大化窗口')}
       title={maximized ? label('Restore size', '还原大小') : label('Maximize', '最大化')} onClick={toggleSize}>
-      <span aria-hidden="true">{maximized ? '−' : '+'}</span>
+      {maximized ? <Minimize2 aria-hidden="true"/> : <Maximize2 aria-hidden="true"/>}
     </button>
   </div>;
 

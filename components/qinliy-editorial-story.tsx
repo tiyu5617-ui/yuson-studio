@@ -73,27 +73,31 @@ export function QinliyEditorialStory({ title, year, language, pages, next, sourc
       </section>
 
       <section id="story-water" className="qinliy-spread" aria-label={zh ? '水流与过滤' : 'Water and filtration'}>
-        <div className="qinliy-plates qinliy-water-plates qinliy-feature-first">
-          {still('water-path-film-still', 'Stepped water path · Product film', '阶梯式水路剖视 · 产品影片画面')}
-          {image('hero', zh ? '从上方查看透明盖内侧' : 'Looking through the transparent lid')}
-          {still('filter-rinse-film-still', 'Rinsing the filter · Product film', '冲洗滤芯 · 产品影片画面')}
-        </div>
-        <div className="case-album-note qinliy-notes">
-          <p>{zh ? '透过上盖可以查看滤芯状态。打开上盖，即可取出滤芯清洗或更换。水沿阶梯式路径流下，设计目的在于降低流水声。'
-            : 'The clear lid makes the filter visible and opens for cleaning or replacement. The stepped water path is designed to reduce the sound of running water.'}</p>
-          <p>{zh ? '透明盖与滤芯维护。水路剖视和冲洗画面来自产品影片。' : 'Clear lid and filter maintenance. The cutaway and rinsing views are from the product film.'}</p>
+        <div data-viewer-group>
+          <div className="qinliy-plates qinliy-water-plates qinliy-feature-first">
+            {still('water-path-film-still', 'Stepped water path · Product film', '阶梯式水路剖视 · 产品影片画面')}
+            {image('hero', zh ? '从上方查看透明盖内侧' : 'Looking through the transparent lid')}
+            {still('filter-rinse-film-still', 'Rinsing the filter · Product film', '冲洗滤芯 · 产品影片画面')}
+          </div>
+          <div className="case-album-note qinliy-notes">
+            <p>{zh ? '透过上盖可以查看滤芯状态。打开上盖，即可取出滤芯清洗或更换。水沿阶梯式路径流下，设计目的在于降低流水声。'
+              : 'The clear lid makes the filter visible and opens for cleaning or replacement. The stepped water path is designed to reduce the sound of running water.'}</p>
+            <p>{zh ? '透明盖与滤芯维护。水路剖视和冲洗画面来自产品影片。' : 'Clear lid and filter maintenance. The cutaway and rinsing views are from the product film.'}</p>
+          </div>
         </div>
       </section>
 
       <section id="story-experience" className="qinliy-spread" aria-label={zh ? '换电与打开上盖' : 'Swapping the battery and opening the lid'}>
-        <div className="qinliy-plates qinliy-operation-plates qinliy-feature-first">
-          {image('gallery-2-0', zh ? '取出快拆电池控制模块' : 'Removing the quick-release battery controller')}
-          {image('gallery-3-2', zh ? '打开透明上盖' : 'Opening the transparent lid')}
-          {still('qinliy-09', 'Lifting the lid with both hands', '双手提起上盖')}
-        </div>
-        <div className="case-album-note qinliy-notes">
-          <p>{zh ? '电池控制模块可直接取出。需要充电时，可以换上另一块已充满电的电池模块。'
-            : 'The control module lifts out so a depleted battery can be swapped for a charged one.'}</p>
+        <div data-viewer-group>
+          <div className="qinliy-plates qinliy-operation-plates qinliy-feature-first">
+            {image('gallery-2-0', zh ? '取出快拆电池控制模块' : 'Removing the quick-release battery controller')}
+            {image('gallery-3-2', zh ? '打开透明上盖' : 'Opening the transparent lid')}
+            {still('qinliy-09', 'Lifting the lid with both hands', '双手提起上盖')}
+          </div>
+          <div className="case-album-note qinliy-notes">
+            <p>{zh ? '电池控制模块可直接取出。需要充电时，可以换上另一块已充满电的电池模块。'
+              : 'The control module lifts out so a depleted battery can be swapped for a charged one.'}</p>
+          </div>
         </div>
       </section>
 
@@ -102,16 +106,21 @@ export function QinliyEditorialStory({ title, year, language, pages, next, sourc
           {image('gallery-3-0', zh ? '操作顶部组件' : 'Handling the top component')}
           {image('gallery-3-1', zh ? '控制界面与机身的连接位置' : 'The control surface in place on the fountain')}
         </div>
-        <div className="qinliy-plates qinliy-material-plate">
-          {still('qinliy-10', 'Outlet and control panel', '出水口与控制面板')}
-          {still('steel-water-film-still', 'Steel basin, outlet and clear cover · Product film', '钢盆、出水口与透明盖 · 产品影片画面')}
+        <div data-viewer-group>
+          <div className="qinliy-plates qinliy-material-plate">
+            {still('qinliy-10', 'Outlet and control panel', '出水口与控制面板')}
+            {still('steel-water-film-still', 'Steel basin, outlet and clear cover · Product film', '钢盆、出水口与透明盖 · 产品影片画面')}
+          </div>
+          <p className="case-album-caption">{zh ? '钢盆及出水口特写来自产品影片。' : 'The basin and outlet close-up is from the product film.'}</p>
         </div>
-        <div className="qinliy-plates qinliy-structure-pair">
-          {still('qinliy-17', 'Internal cutaway', '内部结构透视')}
-          {still('qinliy-18', 'Exploded assembly', '部件分解与装配关系')}
-        </div>
-        <div className="case-album-note qinliy-notes">
-          <p>{zh ? '内部结构透视与装配分解。钢盆及出水口特写来自产品影片。' : 'Internal cutaway and exploded assembly. The basin and outlet close-up is from the product film.'}</p>
+        <div data-viewer-group>
+          <div className="qinliy-plates qinliy-structure-pair">
+            {still('qinliy-17', 'Internal cutaway', '内部结构透视')}
+            {still('qinliy-18', 'Exploded assembly', '部件分解与装配关系')}
+          </div>
+          <div className="case-album-note qinliy-notes">
+            <p>{zh ? '内部结构透视与装配分解。' : 'Internal cutaway and exploded assembly.'}</p>
+          </div>
         </div>
       </section>
 

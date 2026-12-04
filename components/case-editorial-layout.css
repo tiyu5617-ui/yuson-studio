@@ -95,7 +95,10 @@
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: var(--gap);
 }
-.case-editorial-spread[data-layout='sequence'] .carebene-fold-strip > figure { position: relative; }
+.case-editorial-spread[data-layout='sequence'] .carebene-fold-strip > figure {
+  position: relative;
+  min-width: 0;
+}
 .case-editorial-spread[data-layout='sequence'] .carebene-fold-strip > figure:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -175,21 +178,25 @@
 .case-viewer-window[data-tone='dark'] .case-editorial-spread:is([data-layout='cover'], [data-layout='film']) { background: #050606; }
 .case-viewer-window[data-tone='dark'] .case-editorial-spread[data-layout='archive'] { background: #191c1c; }
 
-@container (max-width: 700px) {
-  .case-editorial-spread {
-    align-content: safe center;
-    grid-template-columns: minmax(0, 1fr);
+@container (max-width: 760px) {
+  .case-editorial-spread:not([data-layout='cover']) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     padding: 14px;
   }
+  .case-editorial-spread:not([data-layout='cover']) > * { flex: none; }
   .case-editorial-spread[data-layout='cover'] { padding: 0; }
   .case-editorial-spread[data-layout='cover'] .case-editorial-media { align-items: center; }
-  .case-editorial-spread[data-note] { grid-template-columns: minmax(0, 1fr); }
-  .case-editorial-copy { max-height: none; overflow: visible; }
-  .case-editorial-spread[data-count='2'] .case-editorial-media,
-  .case-editorial-spread[data-count='3'] .case-editorial-media { grid-template: none; }
+  .case-editorial-copy { align-self: stretch; max-height: none; overflow: visible; }
+  .case-editorial-spread:not([data-layout='cover']) .case-editorial-media { grid-template: none; }
   .case-editorial-spread[data-count='3'] .case-editorial-visual:first-child { grid-row: auto; }
   .case-editorial-spread[data-count='3'] .case-editorial-visual:not(:first-child) :is(img,video),
   .case-editorial-visual :is(img,video) { max-height: 56cqh; }
+  .case-editorial-spread:not([data-layout='cover']) .case-editorial-visual :is(.project-case-image, .project-case-image img) { height: auto; }
+  .case-editorial-spread[data-layout='sequence'] .carebene-fold-strip { grid-template-columns: minmax(0, 1fr); }
+  .case-editorial-spread[data-layout='sequence'] .carebene-fold-strip > figure:not(:last-child)::after { display: none; }
   .case-editorial-spread[data-layout='photos'] { align-content: start; container-type: normal; }
   .case-photo-spread { grid-template-rows: auto; }
   .case-photo-spread--navos .case-photo-row:nth-child(n) { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }

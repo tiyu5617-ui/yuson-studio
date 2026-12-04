@@ -18,8 +18,10 @@ type Child = ReactElement<{
   'aria-label'?: string;
   'data-case-spread'?: string;
   'data-viewer-sequence'?: boolean;
+  'data-viewer-group'?: boolean;
 }>;
 type Media = { node: Child; kind: 'image' | 'film' | 'demos' | 'sequence'; ratio?: number };
+type EditorialGroup = { media: Media[]; copy: Child[]; together?: boolean };
 type Labels = Record<string, readonly [string, string]>;
 type ViewerDetails = Omit<Parameters<typeof CaseViewer>[0], 'chapters'>;
 
@@ -105,27 +107,33 @@ function mediaInside(node: Child): Media | undefined {
 }
 
 function readSection(section: Child) {
-  const media: Media[] = [];
-  const copy: Child[] = [];
+  let current: EditorialGroup = { media: [], copy: [] };
+  const groups = [current];
   function visit(nodes: ReactNode) {
     for (const node of elements(nodes)) {
       const { children, className, item } = node.props;
       if (['summary', 'h1'].includes(String(node.type))) continue;
-      if (node.props['data-viewer-sequence']) {
-        media.push({ node, kind: 'sequence' });
+      if (node.props['data-viewer-group']) {
+        current = { media: [], copy: [], together: true };
+        groups.push(current);
+        visit(children);
+        current = { media: [], copy: [] };
+        groups.push(current);
+      } else if (node.props['data-viewer-sequence']) {
+        current.media.push({ node, kind: 'sequence' });
       } else if (['figure', 'picture', 'img', 'video', 'a'].includes(String(node.type)) || node.type === CaseVideo || node.type === MocaFieldDemos || item) {
         const visual = mediaInside(node);
-        if (visual) media.push({ ...visual, node });
-        else copy.push(node);
+        if (visual) current.media.push({ ...visual, node });
+        else current.copy.push(node);
       } else if (className?.includes('case-album-note') || ['p', 'h2', 'h3', 'dl', 'ul', 'ol'].includes(String(node.type))) {
-        copy.push(node);
+        current.copy.push(node);
       } else {
         visit(children);
       }
     }
   }
   visit(section.props.children);
-  return { media, copy };
+  return groups.filter(({ media, copy }) => media.length || copy.length);
 }
 
 function pagesFor(media: Media[], process: boolean) {
@@ -168,12 +176,13 @@ export function CaseEditorialLayout({ children }: { children: ReactNode }) {
         {section}
       </div>;
     } else {
-      const { media, copy } = readSection(section);
-      const pages = cover && media.length <= 2 ? [media] : pagesFor(media, process);
-      if (!pages.length && !copy.length) return [];
-      content = (pages.length ? pages : [[]]).map((page, pageIndex) => {
+      const spreads = readSection(section).flatMap(({ media, copy, together }) => {
+        const pages = together || !media.length || (cover && media.length <= 2) ? [media] : pagesFor(media, process);
+        return pages.map((page, index) => ({ page, notes: !cover && index === 0 ? copy : [] }));
+      });
+      if (!spreads.length) return [];
+      content = spreads.map(({ page, notes }, pageIndex) => {
         const hasIntro = cover && pageIndex === 0 && Boolean(intro?.props.lead);
-        const notes = !cover && pageIndex === 0 ? copy : [];
         const kind = cover ? 'cover' : page[0]?.kind ?? 'text';
         return <div key={pageIndex} data-viewer-spread className="case-editorial-spread"
           data-layout={kind} data-count={page.length} data-note={notes.length > 0 || undefined}

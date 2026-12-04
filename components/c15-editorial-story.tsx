@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { CasePage } from '@/lib/case-presentation';
-import { c15BehanceSource, c15OriginalCopy as original } from '@/lib/c15-original-copy';
+import { c15BehanceSource, c15OriginalCopy as original, c15TranslatedCopy } from '@/lib/c15-original-copy';
 import { galleryImageSize } from '@/lib/gallery-media';
 import { displaySource } from '@/lib/project-layouts';
 import type { Language } from '@/lib/project-translations';
@@ -31,8 +31,8 @@ function plateColumns(ratios: number[]) {
 export function C15EditorialStory({ project, title, category, pages, language, previous, next, go, renderImage, renderVideo }: Props) {
   const zh = language === 'zh';
   const byId = new Map(pages.map(page => [page.id, page]));
-  const originalText = (part: 'overview' | 'navigation' | 'form' | 'use' | 'fieldOfView') =>
-    <p lang="en" data-c15-original={part}>{original[part]}</p>;
+  const storyText = (part: Exclude<keyof typeof c15TranslatedCopy, 'referenceLabels'>) =>
+    <p lang={zh ? 'zh-CN' : 'en'} data-c15-original={part}>{zh ? c15TranslatedCopy[part] : original[part]}</p>;
   const image = (page: CasePage, options?: { priority?: boolean; previewSrc?: string }, caption?: ReactNode) =>
     <figure key={page.id} id={page.id} className="case-story-item">
       {renderImage(page, options)}
@@ -55,7 +55,7 @@ export function C15EditorialStory({ project, title, category, pages, language, p
         }
       }}>
       {items.map(page => image(page, undefined, page.id === 'competitive-analysis'
-        ? <span lang="en">{original.referenceLabels.join(' / ')}</span> : undefined))}
+        ? <span>{(zh ? c15TranslatedCopy.referenceLabels : original.referenceLabels).join(' / ')}</span> : undefined))}
     </div>;
   };
   const dockingView = byId.get('gallery-6-1');
@@ -79,15 +79,14 @@ export function C15EditorialStory({ project, title, category, pages, language, p
     <div className="case-album-inner">
       <div id="gallery">
         <CaseAlbumIntro title={title} meta={`${category} · ${project.year}`}
-          lead={zh ? project.intro : originalText('overview')}>
+          lead={storyText('overview')}>
           <a href="#story-research">{zh ? '设计过程' : 'Design process'}</a>
           <a href="#sources">{zh ? '项目详情' : 'Project details'}</a>
         </CaseAlbumIntro>
         <section id="story-final-design" aria-label={zh ? '整机形态' : 'Product form'}>
           {row(['gallery-0-0', 'gallery-1-0'], 'c15-form-spread')}
           <div className="case-album-note">
-            {zh && originalText('overview')}
-            {originalText('form')}
+            {storyText('form')}
           </div>
         </section>
       </div>
@@ -121,11 +120,12 @@ export function C15EditorialStory({ project, title, category, pages, language, p
       </section>
 
       <section id="story-ecosystem" className="c15-album-spread" aria-label={zh ? '摄像头视场与充电系统' : 'Camera field of view and charging system'}>
-        {constraints && image(constraints, { previewSrc: constraints.group.images[0] === '/projects/c15/c15-research-04.png'
-          ? '/projects/c15/c15-09.webp' : undefined })}
-        <div className="case-album-note">
-          {originalText('fieldOfView')}
-          {zh && <p lang="zh-CN">{original.fieldOfViewZh}</p>}
+        <div data-viewer-group>
+          {constraints && image(constraints, { previewSrc: constraints.group.images[0] === '/projects/c15/c15-research-04.png'
+            ? '/projects/c15/c15-09.webp' : undefined })}
+          <div className="case-album-note">
+            {storyText('fieldOfView')}
+          </div>
         </div>
         <div className="c15-album-subspread">
           {row(['gallery-5-0', 'gallery-5-1'], 'c15-dock-spread')}
@@ -138,19 +138,21 @@ export function C15EditorialStory({ project, title, category, pages, language, p
           {renderVideo(officialFilm.src, '/projects/c15/official-use-poster.webp', officialFilm.label)}
           <figcaption className="case-album-caption">{zh ? '庭院割草演示 / eufy 官方短片' : 'Mowing demonstration / eufy official footage'}</figcaption>
         </figure>}
-        {row(['mowing-paths', 'garden-context'], 'c15-field-spread')}
-        <div className="case-album-note c15-field-note">
-          {originalText('navigation')}
-          {originalText('use')}
+        <div data-viewer-group>
+          {row(['mowing-paths', 'garden-context'], 'c15-field-spread')}
+          <div className="case-album-note c15-field-note">
+            {storyText('navigation')}
+            {storyText('use')}
+          </div>
         </div>
       </section>
 
       <footer id="sources" className="case-album-colophon case-album-footer-grid" aria-label={zh ? '项目详情' : 'Project details'}>
         <div className="c15-project-facts">
           {project.outcome && <p>{project.outcome}</p>}
-          <dl lang="en">
-            <div><dt>Category</dt><dd>{original.category} · {original.year}</dd></div>
-            <div><dt>Designer</dt><dd>{original.designers.join(' / ')}</dd></div>
+          <dl>
+            <div><dt>{zh ? '项目类型' : 'Category'}</dt><dd>{zh ? '智能清洁' : original.category} · {original.year}</dd></div>
+            <div><dt>{zh ? '设计团队' : 'Designers'}</dt><dd>{original.designers.join(' / ')}</dd></div>
           </dl>
         </div>
         <div>

@@ -55,7 +55,7 @@
   overflow: clip;
   perspective: 1800px;
   perspective-origin: 50% 50%;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor: grab;
 }
@@ -116,10 +116,11 @@
   padding: 0;
   list-style: none;
 }
+.spatial-archive-grid[hidden] { display: none; }
 .spatial-archive-grid button { display: grid; gap: 6px; width: 100%; padding: 0; border: 0; background: transparent; text-align: start; font: inherit; }
 .spatial-archive-grid img { display: block; width: 100%; height: auto; }
 .spatial-archive-grid button[aria-pressed=true] span { text-decoration: underline; text-underline-offset: 3px; }
-.spatial-archive-full { display: grid; place-items: center; min-block-size: clamp(400px, calc(100svh - var(--reference-header) - 158px), 1080px); padding: 22px max(21vw, var(--film-gutter)); }
+.spatial-archive-full { display: grid; place-items: center; min-block-size: clamp(400px, calc(100svh - var(--reference-header) - 158px), 1080px); padding: 22px max(21vw, var(--film-gutter)); touch-action: pan-y pinch-zoom; }
 .spatial-archive-full img { display: block; width: auto; height: auto; object-fit: contain; max-inline-size: 100%; max-block-size: max(260px, calc(100svh - var(--reference-header) - 205px)); }
 .spatial-archive-empty { padding: 35px var(--film-gutter); }
 

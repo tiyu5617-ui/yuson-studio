@@ -151,8 +151,8 @@ function HomeElement({ item, device, locale, controls, section, parentLocked, ea
   </div>;
 }
 
-export function HomeLayout({ doc, device, locale, controls, deviceHeight, workClick }:
-  { doc: HomeDocument; device: Device; locale: Locale; controls?: HomeCanvasControls; deviceHeight?: number;
+export function HomeLayout({ doc, device, locale, controls, deviceHeight, workClick, initialStackItem }:
+  { doc: HomeDocument; device: Device; locale: Locale; controls?: HomeCanvasControls; deviceHeight?: number; initialStackItem?: string;
     workClick?: (event: MouseEvent<HTMLAnchorElement>, route?: string) => void }) {
   const page = layerLayout(doc.page, device);
   const sections = inDeviceOrder(doc.sections, device).filter(section => controls || !section.hidden);
@@ -175,7 +175,7 @@ export function HomeLayout({ doc, device, locale, controls, deviceHeight, workCl
             onDrop={controls && !section.locked ? event => controls.drop(event, section.id) : undefined}
             style={viewportLengths({ minHeight: layout.height, '--home-stack-width': layout.width })}>
             <HomeProjectStack cards={cards} locale={locale} editing={Boolean(controls)} selected={controls?.selected}
-              select={controls?.select} open={workClick}
+              select={controls?.select} open={workClick} initialItem={initialStackItem}
               link={item => projects.some(project => project.id === item.projectId) ? `/project/${item.projectId}` : undefined}
               render={(item, active, depth) => {
                 const project = !controls && projects.find(project => project.id === item.projectId);

@@ -77,9 +77,8 @@ export function AboutPage({ language, navigate }: AboutPageProps) {
             </div>
             <figure className="about-visual">
                 <div id="about-visual-media" className="about-visual-media">
-                    {showAvatar ? <AvatarModel language={language}/> : (
-                        <img className="about-visual-portrait" src="/yuson-about-portrait.png" width={1356} height={2048} alt={language === 'en' ? 'Black-and-white portrait of YUSON' : '永聪的黑白肖像'}/>
-                    )}
+                    <img className="about-visual-portrait" src="/yuson-about-portrait.png" width={1356} height={2048} alt={language === 'en' ? 'Black-and-white portrait of YUSON' : '永聪的黑白肖像'}/>
+                    {showAvatar && <AvatarModel language={language}/>}
                 </div>
                 <figcaption>
                     <span>{language === 'en' ? 'YUSON' : '永聪 / YUSON'}</span>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { siteEntryTimeout, siteEntryVideoFinished } from '../lib/site-entry';
+import { siteEntrySkipExit, siteEntryTimeout, siteEntryVideoFinished } from '../lib/site-entry';
 
 const boot = `(() => {
   const path = location.pathname;
@@ -13,17 +13,19 @@ const boot = `(() => {
   } catch { return; }
   const navigation = performance.getEntriesByType('navigation')[0]?.type;
   if (navigation === 'reload' || navigation === 'back_forward') return;
+  const video = document.querySelector('.site-entry-video');
+  if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const home = new URL('..', new URL(video.dataset.src, location.href)).pathname;
+  if (path !== home && path + '/' !== home) return;
   const root = document.documentElement;
   root.dataset.siteEntry = 'loading';
   try { if (localStorage.getItem('yuson-language') === 'zh') root.lang = 'zh-CN'; } catch {}
   performance.mark('yuson-site-entry');
 
-  const video = document.querySelector('.site-entry-video');
-  setTimeout(() => {
-    if (root.dataset.siteEntry) video?.pause();
+  const deadline = setTimeout(() => {
+    if (root.dataset.siteEntry) video.pause();
     delete root.dataset.siteEntry;
   }, ${siteEntryTimeout});
-  if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const skip = document.querySelector('.site-entry-skip');
   const finishVideo = () => {
@@ -31,7 +33,21 @@ const boot = `(() => {
     video.pause();
     video.dispatchEvent(new Event(${JSON.stringify(siteEntryVideoFinished)}));
   };
-  skip?.addEventListener('click', finishVideo, { once: true });
+  skip?.addEventListener('click', event => {
+    root.dataset.siteEntrySkipped = '';
+    root.dataset.siteEntry = 'skipping';
+    if (event.detail === 0) root.dataset.siteEntryFocus = '';
+    finishVideo();
+    clearTimeout(deadline);
+    setTimeout(() => {
+      delete root.dataset.siteEntry;
+      if (root.dataset.siteEntryFocus === undefined) return;
+      const heading = document.querySelector('.reference-home h1');
+      if (!heading) return;
+      delete root.dataset.siteEntryFocus;
+      heading.focus({ preventScroll: true });
+    }, ${siteEntrySkipExit});
+  }, { once: true });
   video.addEventListener('playing', () => { video.dataset.ready = ''; }, { once: true });
   video.muted = true;
   video.src = video.dataset.src;

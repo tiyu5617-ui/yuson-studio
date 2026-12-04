@@ -155,16 +155,24 @@ export default function PortfolioSystem({ initialHome, homePreview }:
 
         const destination = projects.find(item => path === `/project/${item.id}`);
         const opensWindow = Boolean(destination);
-        caseWindowSource.current = opensWindow ? source?.getBoundingClientRect() ?? null : null;
+        const homeOpener = source?.closest<HTMLElement>('[data-home-case-opener]')?.dataset.homeCaseOpener;
+        const coverFrame = homeOpener && source?.closest('.home-stack-stage')
+            ?.querySelector<HTMLElement>('.home-stack-card[data-depth="0"]');
+        caseWindowSource.current = opensWindow ? (coverFrame || source)?.getBoundingClientRect() ?? null : null;
         const fromProjectPanel = destination && source?.classList.contains('case-project-nav-link');
         const keepDockFocus = !origin && source?.matches('.reference-project-dock a:focus');
+        const homeStack = from === '/' ? document.querySelector<HTMLElement>('.home-stack-stage[data-active-item]') : null;
         const savedY = history === 'pop' ? window.history.state?.yusonScrollY : undefined;
         const restoreY = typeof savedY === 'number' ? savedY : history === 'pop' || path === '/' ? positions.current.get(path) ?? 0 : 0;
         positions.current.set(from, window.scrollY);
         const commit = () => {
             if (currentEpoch !== epoch.current) return;
             if (history !== 'pop') {
-                window.history.replaceState({ ...window.history.state, yusonScrollY: window.scrollY }, '');
+                window.history.replaceState({
+                    ...window.history.state,
+                    yusonScrollY: window.scrollY,
+                    ...(homeStack && { homeStackItem: homeStack.dataset.activeItem, homeCaseOpener: homeOpener }),
+                }, '');
                 window.history.pushState(destination ? { caseOrigin: from } : {}, '', withBasePath(path));
             }
             flushSync(() => {
@@ -178,7 +186,10 @@ export default function PortfolioSystem({ initialHome, homePreview }:
                 document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
             }
             if (!keepDockFocus && !opensWindow && !(windowedCase && path === '/cases')) {
-                document.querySelector<HTMLElement>(destination ? '.project-case h1' : 'main h1')?.focus({ preventScroll: true });
+                const opener = path === '/' && windowedCase ? window.history.state?.homeCaseOpener : undefined;
+                const returnTarget = opener === 'cover' || opener === 'notes'
+                    ? document.querySelector<HTMLElement>(`[data-home-case-opener="${opener}"]`) : null;
+                (returnTarget ?? document.querySelector<HTMLElement>('main h1'))?.focus({ preventScroll: true });
             }
         };
 
@@ -254,12 +265,16 @@ export default function PortfolioSystem({ initialHome, homePreview }:
       {(route === '/cases' || windowedCase || (project && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/cases')) &&
         <WorkPage language={language} go={go}/>}
       {project ? <CaseStudy key={project.id} project={project} language={language} go={go} windowSource={caseWindowSource.current}
-        onClose={() => (windowedCase ? window.history.state?.caseOrigin === '/cases' : window.history.state?.caseOrigin)
-          ? window.history.back() : void go('/cases')}/> :
+        onClose={() => {
+          const origin = window.history.state?.caseOrigin;
+          if (origin === '/' || origin === '/cases') window.history.back();
+          else void go('/cases');
+        }}/> :
         route === '/archive' ? <ArchivePage language={language}/> :
         route === '/about' ? <AboutPage language={language} navigate={go}/> :
         route === '/cases' ? null :
-        <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}/>}
+        <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
+          initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}
     </div>
     {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}/>}
     {contact && <ContactPanel language={language} onClose={closeContact}/>}

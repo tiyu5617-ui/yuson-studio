@@ -100,7 +100,7 @@ export function AvatarModel({ language, preview = false }: { language: Language;
             controls.enableDamping = !preview && !reducedMotion.matches;
             controls.dampingFactor = 0.065;
             // A horizontal swipe rotates; a vertical gesture can still scroll About.
-            canvas!.style.touchAction = 'pan-y';
+            canvas!.style.touchAction = 'pan-y pinch-zoom';
             let frame = 0;
             let visible = true;
             let ready = false;

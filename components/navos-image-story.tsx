@@ -116,10 +116,14 @@ export function NavosImageStory({ title, category, lead, language, template, her
       </section>
 
       <section id="navos-detail-title" className="navos-album-spread" aria-label={zh ? '握持与控制布局' : 'Grip and control layout'}>
-        <div className="navos-album-grid navos-album-controls">{details.slice(0, 3).map(photo => visual(photo))}</div>
-        <p className="case-album-caption">{zh ? '摇杆的拇指控制区、扳机与顶部。' : 'Thumb controls, trigger and joystick head.'}</p>
-        <div className="navos-album-grid navos-album-controls">{details.slice(3).map(photo => visual(photo))}</div>
-        <p className="case-album-caption">{zh ? '油门推杆与底座的控制细节。' : 'Controls on the throttle and base.'}</p>
+        <div data-viewer-group>
+          <div className="navos-album-grid navos-album-controls">{details.slice(0, 3).map(photo => visual(photo))}</div>
+          <p className="case-album-caption">{zh ? '摇杆的拇指控制区、扳机与顶部。' : 'Thumb controls, trigger and joystick head.'}</p>
+        </div>
+        <div data-viewer-group>
+          <div className="navos-album-grid navos-album-controls">{details.slice(3).map(photo => visual(photo))}</div>
+          <p className="case-album-caption">{zh ? '油门推杆与底座的控制细节。' : 'Controls on the throttle and base.'}</p>
+        </div>
       </section>
 
       {film && <div className="navos-album-spread navos-album-film">{film}</div>}

@@ -16,3 +16,12 @@ export const c15OriginalCopy = {
   // English labels embedded in Behance image module 4.
   referenceLabels: ['Protective Visual Language', 'Intelligent FOV', 'Family Styling'],
 } as const;
+
+export const c15TranslatedCopy = {
+  overview: 'eufy C15 是一款面向入门用户和小型庭院的智能割草机。它延续品牌亲和、安静的家族设计语言，以「智能、体贴的庭院伙伴」为设计概念。',
+  navigation: 'Vision FSD 全视觉导航支持无边界线建图和避障，可识别并避让行人、宠物及障碍物。低噪声运行减少对庭院日常活动的干扰。',
+  form: '一体化曲面和圆角包覆削弱了机械设备的冰冷感。防护元素兼顾户外移动的稳定性，并减轻产品在居家环境中的视觉侵扰。',
+  use: 'IPX6 防水保护使整机适应多种家庭庭院场景。易于上手的操作和亲和的外观回应了入门用户的使用和审美需求。',
+  fieldOfView: c15OriginalCopy.fieldOfViewZh,
+  referenceLabels: ['防护造型语言', '智能感知视场', '家族造型'],
+} as const;

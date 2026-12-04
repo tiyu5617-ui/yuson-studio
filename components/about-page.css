@@ -72,6 +72,20 @@
   object-fit: contain;
 }
 
+.about-visual-media:has(.avatar-model[data-state="ready"]) .about-visual-portrait { visibility: hidden; }
+
+.about-visual-media .avatar-model-status {
+  inset: auto 0 0;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 7px 11px;
+  border: 1px solid rgb(255 255 255 / .65);
+  border-radius: 6px;
+  background: rgb(245 245 243 / .95);
+  color: var(--ink);
+  gap: 1px;
+}
+
 .about-visual figcaption {
   display: flex;
   flex-wrap: wrap;

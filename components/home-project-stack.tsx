@@ -40,11 +40,12 @@ function HomeGreeting({ locale, editing }: { locale: Locale; editing: boolean })
   </p>;
 }
 
-export function HomeProjectStack({ cards, locale, editing, selected, select, link, open, render }: {
+export function HomeProjectStack({ cards, locale, editing, selected, select, link, open, render, initialItem }: {
   cards: Item[];
   locale: Locale;
   editing: boolean;
   selected?: string;
+  initialItem?: string;
   select?: (id: string) => void;
   link: (item: Item) => string | undefined;
   open?: (event: MouseEvent<HTMLAnchorElement>, path: string) => void;
@@ -52,7 +53,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
 }) {
   const region = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const [position, setPosition] = useState<Position>({ current: '', direction: 1 });
+  const [position, setPosition] = useState<Position>({ current: initialItem ?? '', direction: 1 });
   const zh = locale === 'zh';
   const length = cards.length;
   const selectedIndex = selected ? cards.findIndex(card => card.id === selected) : -1;
@@ -125,7 +126,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
   }
 
   return <div ref={region} className="home-stack-stage" data-editorial={!editing || undefined} tabIndex={editing ? undefined : 0}
-    role="region" aria-label={zh ? '首页作品，使用左右方向键切换' : 'Featured projects, use the left and right arrow keys to browse'}
+    data-active-item={active.id} role="region" aria-label={zh ? '首页作品，使用左右方向键切换' : 'Featured projects, use the left and right arrow keys to browse'}
     onKeyDown={event => {
       if (editing || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -162,7 +163,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
             {mova && <img src="/media/home-cutouts/mova-neo.webp" alt={zh ? '浅蓝色 MOVA 牙刷' : 'Pale blue MOVA toothbrush'} draggable={false}/>}
           </div> :
             render(item, depth === 0, depth === 'exit' ? 4 : depth)}
-          {path && <a className="home-stack-target" href={path} onClick={event => open?.(event, path)}
+          {path && <a className="home-stack-target" data-home-case-opener="cover" href={path} onClick={event => open?.(event, path)}
             aria-label={zh ? `查看 ${title}` : `View ${title}`}/>}
         </div>;
       })}

@@ -223,7 +223,8 @@
 }
 
 .reference-work[data-view=list] .work-canvas-overlay,
-.work-index-toggle { display: none; }
+.work-index-toggle,
+.work-index-intro-heading .work-index-show-map { display: none; }
 
 .work-overlay-content { display: grid; gap: clamp(20px, 3.4vh, 34px); }
 .work-overlay-content:has(.work-project-updates) { gap: clamp(10px, 1.7vh, 20px); }
@@ -374,7 +375,7 @@
     grid-template-columns: 1fr auto;
     column-gap: 6px;
   }
-  .work-overlay-content:has(.work-project-updates) .work-index-intro :is(h2, .work-index-title) { grid-column: 1 / -1; }
+  .work-overlay-content:has(.work-project-updates) .work-index-intro :is(.work-index-intro-heading, .work-index-title) { grid-column: 1 / -1; }
   .work-overlay-content:has(.work-project-updates) .work-index-intro .work-index-title { margin-block: 2px 1px; }
   .work-overlay-content:has(.work-project-updates) .work-project-index button { min-block-size: 21px; }
   .work-overlay-content:has(.work-project-updates) .work-canvas-map { height: 98px; }
@@ -414,7 +415,7 @@
     display: block;
     margin-inline-start: auto;
     padding: 3px 0;
-    min-block-size: 34px;
+    min-block-size: 44px;
     border: 0;
     background: none;
     color: var(--work-ink);
@@ -426,14 +427,33 @@
   }
   .work-canvas-overlay:not([data-open]) .work-overlay-content { display: none; }
   .work-overlay-content {
-    max-height: calc(100dvh - var(--reference-header) - 138px);
+    max-height: calc(100dvh - var(--reference-header) - 148px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 10px 12px;
+    border: 1px solid rgb(241 243 242 / .14);
+    border-radius: 8px;
+    background: #23393f;
+    padding: 4px 12px 12px;
+    pointer-events: auto;
   }
-  .work-project-updates[data-expanded] .work-updates-list { max-block-size: min(60dvh, 480px); }
-  .work-project-index::before { opacity: 1; }
-  .work-canvas-map { background: rgb(15 27 31 / .72); }
+  .work-index-intro-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .work-overlay-content .work-index-intro-heading .work-index-show-map {
+    display: block;
+    width: auto;
+    min-block-size: 44px;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .work-overlay-content :is(.work-project-index, .work-project-updates)::before { display: none; }
+  .work-overlay-content .work-updates-list { overflow: visible; }
+  .work-overlay-content .work-canvas-overview[data-overlap] h2 { background: none; }
+  .work-canvas-map { background: rgb(15 27 31 / .72); scroll-margin-block: 10px; }
 }
 
 .work-canvas-toolbar {

@@ -37,14 +37,14 @@
 
 .hyperpet-spread { margin-block-start: var(--album-spread); }
 .hyperpet-structure > figure { grid-column: span 4; }
-.hyperpet-note {
+.hyperpet-spread > .hyperpet-note {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: baseline;
   gap: var(--album-gap);
 }
-.hyperpet-note h2 { grid-column: 1 / 4; }
-.hyperpet-note p { grid-column: 4 / 10; }
+.hyperpet-spread > .hyperpet-note h2 { grid-column: 1 / 4; }
+.hyperpet-spread > .hyperpet-note p { grid-column: 4 / 10; }
 .hyperpet-home .project-case-image { aspect-ratio: 4 / 3; overflow: clip; }
 .hyperpet-home .project-case-image img { object-position: center 85%; }
 

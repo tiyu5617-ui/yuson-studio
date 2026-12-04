@@ -39,7 +39,7 @@ export function MovaEditorialStory({ title, language, pages, next, sources, go, 
     } : page;
     return <figure id={id} aria-label={caption} className="case-story-item mova-visual">
       {renderImage(media, priority)}
-      {caption && ['gallery-0-0', 'gallery-0-1', 'mova-vision-plaque-detector'].includes(id) &&
+      {caption && ['gallery-0-0', 'gallery-0-1', 'mova-vision-plaque-detector', 'mova-head-change'].includes(id) &&
         <figcaption className="case-album-caption">{caption}</figcaption>}
     </figure>;
   };
@@ -86,7 +86,7 @@ export function MovaEditorialStory({ title, language, pages, next, sources, go, 
           {archive('vision-ui', localized('Vision AI · 屏幕界面展示', 'Vision AI · Screen interface study'))}
           {image('gallery-1', localized('Vision AI · 口腔清洁示意', 'Vision AI · Oral-care illustration'))}
         </div>
-        <div className="mova-detector mova-media-row">
+        <div className="mova-detector mova-media-row" data-viewer-group>
           {image('gallery-3-1', localized('Vision AI · 手持牙刷与手机界面', 'Vision AI · Handheld brush and phone interface'))}
           <div className="mova-detector-aside">
             {archive('vision-plaque-detector', localized('左：牙菌斑检测器 · 右：Vision AI 电动牙刷', 'Left: plaque detector · Right: Vision AI toothbrush'))}
@@ -118,7 +118,6 @@ export function MovaEditorialStory({ title, language, pages, next, sources, go, 
             {archive('head-change', headChangeCaption)}
           </div>
         </div>
-        <p className="case-album-caption mova-experience-caption">{headChangeCaption}</p>
       </section>
 
       <section id="story-packaging" className="mova-spread" aria-label={localized('包装与随行配件', 'Packaging and travel accessories')}>

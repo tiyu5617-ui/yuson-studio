@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { scrollViewerRail, stepViewerRail, viewerSpreads, visibleViewerSpread } from './case-viewer-position';
 import { CaseViewerWindow } from './case-viewer-window';
 
 export type ViewerChapter = {
@@ -23,36 +24,45 @@ export function CaseViewer({ projectId = 'visoo', title, year, category, zh, cha
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const dial = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState({ chapter: 0, spread: 0, count: 1 });
 
   useLayoutEffect(() => {
     const viewport = rail.current!;
     const scale = dial.current!;
     const sections = Array.from(viewport.children) as HTMLElement[];
+    const spreads = viewerSpreads(viewport);
     const marks = Array.from(scale.querySelectorAll('button'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const coarse = matchMedia('(pointer: coarse)');
     let starts: number[] = [];
     let step = 0;
     let frame = 0;
-    let current = -1;
+    let current: HTMLElement | undefined;
+    let lastWheel = -Infinity;
+    let wheelDelta = 0;
+    let wheelHandled = false;
+    let wheelReading = false;
 
     function draw() {
       frame = 0;
       if (!viewport.clientWidth) return;
       const position = viewport.scrollLeft;
-      const lead = viewport.clientWidth * .63;
+      const lead = viewport.clientWidth * .5;
       let index = 0;
       while (index + 1 < starts.length && position >= starts[index + 1]) index++;
       const distance = (starts[index + 1] ?? Infinity) - position;
       const progress = Math.max(0, 1 - distance / lead);
       const focus = index + progress;
-      const nearest = Math.round(focus);
-      if (current !== nearest) {
-        current = nearest;
-        setActive(nearest);
+      const visible = visibleViewerSpread(viewport, spreads);
+      const chapter = visible ? sections.indexOf(visible.parentElement as HTMLElement) : 0;
+      if (visible && current !== visible) {
+        current = visible;
+        const pages = sections[chapter].children;
+        setActive({ chapter, spread: Array.from(pages).indexOf(visible), count: pages.length });
       }
       marks.forEach((mark, markIndex) => {
-        const offset = markIndex - (reduced.matches ? nearest : focus);
+        const dialPosition = reduced.matches || position + viewport.clientWidth >= viewport.scrollWidth - 1 ? chapter : focus;
+        const offset = markIndex - dialPosition;
         const depth = Math.min(Math.abs(offset), 3);
         mark.style.transform = `translateX(${offset * step}px) translateY(${depth * 1.5}px) scale(${1 - depth * .075})`;
         mark.style.opacity = String(1 - depth * .13);
@@ -71,20 +81,37 @@ export function CaseViewer({ projectId = 'visoo', title, year, category, zh, cha
     }
 
     function wheel(event: WheelEvent) {
-      if (event.ctrlKey || event.shiftKey || event.defaultPrevented ||
+      if (coarse.matches || event.ctrlKey || event.shiftKey || event.defaultPrevented ||
           Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
-          (event.target instanceof Element && event.target.closest('input'))) return;
+          (event.target instanceof Element && event.target.closest('input, textarea, select, video[controls], [data-native-scroll]'))) return;
+      if (event.timeStamp - lastWheel > 140) {
+        wheelDelta = 0;
+        wheelHandled = false;
+        wheelReading = false;
+      }
+      lastWheel = event.timeStamp;
+      if (wheelReading) return;
+
       const target = event.target instanceof Element ? event.target : null;
       for (const scrollable of [
         target?.closest<HTMLElement>('[data-viewer-scroll]'),
         target?.closest<HTMLElement>('.visoo-viewer-spread,[data-viewer-spread]'),
       ]) {
         if (scrollable && (event.deltaY < 0 ? scrollable.scrollTop > 0 :
-          scrollable.scrollTop + scrollable.clientHeight < scrollable.scrollHeight - 2)) return;
+          scrollable.scrollTop + scrollable.clientHeight < scrollable.scrollHeight - 2)) {
+          wheelReading = true;
+          return;
+        }
       }
+      if (!event.cancelable) return;
       event.preventDefault();
+      if (wheelHandled) return;
       const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
-      viewport.scrollLeft += event.deltaY * units;
+      wheelDelta += event.deltaY * units;
+      if (Math.abs(wheelDelta) >= 32) {
+        wheelHandled = true;
+        stepViewerRail(viewport, wheelDelta > 0 ? 1 : -1);
+      }
     }
 
     const resize = new ResizeObserver(measure);
@@ -104,17 +131,10 @@ export function CaseViewer({ projectId = 'visoo', title, year, category, zh, cha
     };
   }, [chapters]);
 
-  function scrollTo(left: number) {
-    rail.current?.scrollTo({
-      left,
-      top: 0,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
-  }
-
   function jump(index: number) {
-    const section = rail.current?.children[index] as HTMLElement | undefined;
-    if (section) scrollTo(section.offsetLeft);
+    const viewport = rail.current;
+    const section = viewport?.children[index] as HTMLElement | undefined;
+    if (viewport && section) scrollViewerRail(viewport, section.offsetLeft);
   }
 
   function moveDial(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -147,11 +167,16 @@ export function CaseViewer({ projectId = 'visoo', title, year, category, zh, cha
         <div className="case-viewer-dial-track" ref={dial}>
           {chapters.map((chapter, index) => <button
             key={chapter.id} type="button" aria-controls={`viewer-${chapter.id}`}
-            aria-current={index === active ? 'location' : undefined}
-            tabIndex={index === active ? 0 : -1}
+            aria-current={index === active.chapter ? 'location' : undefined}
+            tabIndex={index === active.chapter ? 0 : -1}
             onClick={() => jump(index)} onKeyDown={event => moveDial(event, index)}>
             <span title={chapter.description}>{chapter.label}</span>
-            <span className="case-viewer-dial-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span className="case-viewer-dial-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}
+              {index === active.chapter && active.count > 1 && ` · ${active.spread + 1}/${active.count}`}
+            </span>
+            {index === active.chapter && active.count > 1 && <span className="reference-visually-hidden">
+              {zh ? `第 ${active.spread + 1} 幅，共 ${active.count} 幅` : `Spread ${active.spread + 1} of ${active.count}`}
+            </span>}
           </button>)}
         </div>
       </nav>
@@ -161,8 +186,7 @@ export function CaseViewer({ projectId = 'visoo', title, year, category, zh, cha
       onKeyDown={event => {
         if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
-        const viewport = event.currentTarget;
-        scrollTo(viewport.scrollLeft + viewport.clientWidth * (event.key === 'ArrowRight' ? .83 : -.83));
+        stepViewerRail(event.currentTarget, event.key === 'ArrowRight' ? 1 : -1);
       }}>
       {chapters.map(chapter => <section key={chapter.id} id={`viewer-${chapter.id}`} aria-label={chapter.label}
         className="case-viewer-chapter">{chapter.content}</section>)}

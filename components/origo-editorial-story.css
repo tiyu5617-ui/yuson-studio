@@ -74,3 +74,19 @@
   .origo-note-split { display: block; }
   .case-album .origo-note-split p + p { margin-block-start: 4px; }
 }
+@container (max-width: 760px) {
+  .case-viewer[data-project='origo'] .case-editorial-spread[data-layout='cover'] {
+    align-content: center;
+    grid-template-rows: auto auto;
+  }
+  .case-viewer[data-project='origo'] [data-layout='cover'] :is(.case-editorial-media, .project-case-image) {
+    height: auto;
+  }
+  .case-viewer[data-project='origo'] [data-layout='cover'] .project-case-image {
+    aspect-ratio: 4 / 3;
+  }
+  .case-viewer[data-project='origo'] [data-layout='cover'] .project-case-image img {
+    object-fit: cover;
+    object-position: 74% center;
+  }
+}
