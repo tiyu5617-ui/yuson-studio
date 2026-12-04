@@ -52,7 +52,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
   render: (item: Item, active: boolean, depth: number) => ReactNode;
 }) {
   const region = useRef<HTMLDivElement>(null);
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const touch = useRef<{ id: number; x: number; y: number; startedAt: number; cover?: HTMLAnchorElement } | null>(null);
   const [position, setPosition] = useState<Position>({ current: initialItem ?? '', direction: 1 });
   const zh = locale === 'zh';
   const length = cards.length;
@@ -126,31 +126,49 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
   }
 
   return <div ref={region} className="home-stack-stage" data-editorial={!editing || undefined} tabIndex={editing ? undefined : 0}
-    data-active-item={active.id} role="region" aria-label={zh ? '首页作品，使用左右方向键切换' : 'Featured projects, use the left and right arrow keys to browse'}
+    data-active-item={active.id} role="region" aria-label={zh ? '首页作品，可滑动或使用方向键切换' : 'Featured projects, swipe or use the arrow keys to browse'}
     onKeyDown={event => {
       if (editing || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
         event.preventDefault();
         if (event.target instanceof HTMLAnchorElement) event.currentTarget.focus({ preventScroll: true });
-        step(event.key === 'ArrowLeft' ? -1 : 1);
+        step(event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    }}
+    onTouchStart={editing ? undefined : event => {
+      const finger = event.touches[0];
+      const cover = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.home-stack-target') : null;
+      touch.current = event.touches.length === 1 ? {
+        id: finger.identifier, x: finger.clientX, y: finger.clientY, startedAt: event.timeStamp, cover: cover ?? undefined,
+      } : null;
+    }}
+    onTouchMove={editing ? undefined : event => {
+      const start = touch.current;
+      if (!start?.cover) return;
+      const finger = event.touches[0];
+      if (Math.hypot(finger.clientX - start.x, finger.clientY - start.y) > 9) start.cover = undefined;
+    }}
+    onTouchCancel={() => { touch.current = null; }}
+    onTouchEnd={editing ? undefined : event => {
+      const start = touch.current;
+      touch.current = null;
+      if (!start || event.touches.length) return;
+      const finger = Array.from(event.changedTouches).find(item => item.identifier === start.id);
+      if (!finger) return;
+      const dx = finger.clientX - start.x;
+      const dy = finger.clientY - start.y;
+      const [primary, cross] = Math.abs(dy) >= Math.abs(dx) ? [dy, dx] : [dx, dy];
+      if (length > 1 && Math.abs(primary) >= 40 && Math.abs(primary) >= Math.abs(cross) * 1.2) {
+        if (event.cancelable) event.preventDefault();
+        step(primary < 0 ? 1 : -1);
+      } else if (start.cover?.isConnected && event.cancelable && Math.hypot(dx, dy) <= 9 && event.timeStamp - start.startedAt < 350) {
+        // The browser may suppress a synthesized click after repeated swipes.
+        // Activate a short stationary tap through the same link as mouse and keyboard.
+        event.preventDefault();
+        start.cover.click();
       }
     }}>
-    <div className="home-stack-deck"
-      onTouchStart={editing ? undefined : event => {
-        const finger = event.touches[0];
-        touch.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null;
-      }}
-      onTouchCancel={() => { touch.current = null; }}
-      onTouchEnd={editing ? undefined : event => {
-        const start = touch.current;
-        touch.current = null;
-        if (!start || !event.changedTouches[0]) return;
-        const { clientX, clientY } = event.changedTouches[0];
-        const dx = clientX - start.x;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(clientY - start.y) * 1.2) {
-          step(dx < 0 ? 1 : -1);
-        }
-      }}>
+    <div className="home-stack-deck">
       {layers.map(({ item, depth }) => {
         const path = depth === 0 && !editing ? link(item) : undefined;
         const cutout = !editing && item.src ? projectCutouts[withBasePath(item.src)] : undefined;
