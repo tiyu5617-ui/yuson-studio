@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { type Language } from '@/lib/project-translations';
 import { follow, type Navigate } from './reference-chrome';
 import { HomeLayout } from './home-layout';
@@ -33,6 +33,12 @@ export function HomePage({ language, go, initialDocument, previewDocument, initi
   const layout = previewDocument ?? document;
   const rail = usesHomeRail(layout);
   const stack = usesHomeStack(layout);
+  useLayoutEffect(() => {
+    if (!stack || previewDocument) return;
+    const root = window.document.documentElement;
+    root.setAttribute('data-home-stack', '');
+    return () => root.removeAttribute('data-home-stack');
+  }, [stack, previewDocument]);
   return <main id="main" className="reference-home reference-index" data-rail-home={rail || undefined} data-stack-home={stack || undefined}>
     {(stack || rail) && <h1 className="home-rail-description" tabIndex={-1}>YUSON · {language === 'zh' ? '工业设计师' : 'Industrial Designer'}</h1>}
     <HomeLayout doc={layout} device={device} locale={language} initialStackItem={initialStackItem}

@@ -80,7 +80,7 @@ export function HomeStackFooter({ total, current, locale, changed, next }: {
     {total > 1 && <button className="home-stack-explore home-stack-text-link" type="button" onClick={next}
       aria-label={zh ? '浏览下一件作品' : 'Browse next project'}>
       <span className="home-stack-explore-wide">{zh ? '滚动浏览' : 'Scroll to explore'}</span>
-      <span className="home-stack-explore-compact">{zh ? '上滑看下一件' : 'Swipe up for next'}</span>
+      <span className="home-stack-explore-compact">{zh ? '上滑浏览' : 'Swipe to browse'}</span>
     </button>}
   </footer>;
 }
