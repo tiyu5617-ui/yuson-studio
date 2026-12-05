@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { Grid2x2, Maximize2 } from 'lucide-react';
+import { Camera, Grid2x2, House, Mail, Maximize2, UserRound } from 'lucide-react';
 import { localizedProject, type Language } from '@/lib/project-translations';
 import { projects, type Project } from '@/lib/projects';
 import { emptySiteContent, loadSiteContent, saveSiteContent, setSiteContent, siteContentSnapshot, siteImage, siteText, subscribeSiteContent, uploadSiteImage } from '@/lib/site-content';
@@ -368,8 +368,9 @@ export function ArchivePage({ language, canManagePhotos = false }: { language: L
   </main>;
 }
 
-export function MenuCards({ route, language, go, onClose, utilities }: {
-  route: string; language: Language; go: Navigate; onClose: () => void; utilities?: ReactNode;
+export function MenuCards({ route, language, go, onClose, mobileHome }: {
+  route: string; language: Language; go: Navigate; onClose: () => void;
+  mobileHome?: { footer: ReactNode; onContact: () => void };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
@@ -379,6 +380,12 @@ export function MenuCards({ route, language, go, onClose, utilities }: {
     { path: '/cases', kind: 'work', title: zh ? '设计作品' : 'Work', label: zh ? '作品集' : 'Portfolio', description: zh ? '精选工业设计项目。' : 'Selected industrial design projects.', image: '/media/home-cutouts/visoo.webp' },
     { path: '/archive', kind: 'archive', title: zh ? '摄影' : 'Archive', label: zh ? '个人记录' : 'Personal collection', description: zh ? '摄影与日常生活的观察记录。' : 'Photography and everyday observations.', image: archiveAlbumCameras.g1.src },
     { path: '/about', kind: 'about', title: zh ? '关于我' : 'About', label: zh ? '个人信息' : 'Information', description: zh ? '个人背景、设计经历与方法。' : 'Background, experience and approach.', image: '/media/yuson-header-portrait.webp' },
+  ];
+  const mobileLinks = [
+    { path: '/', label: zh ? '首页' : 'Home', icon: House },
+    { path: '/cases', label: zh ? '设计作品' : 'Work', icon: Grid2x2 },
+    { path: '/archive', label: zh ? '摄影档案' : 'Archive', icon: Camera },
+    { path: '/about', label: zh ? '关于我' : 'About', icon: UserRound },
   ];
 
   useLayoutEffect(() => {
@@ -404,7 +411,8 @@ export function MenuCards({ route, language, go, onClose, utilities }: {
     return () => window.clearTimeout(timeout);
   }, [closing, onClose]);
 
-  return <dialog id="portfolio-menu" className="reference-menu" ref={dialog} aria-labelledby="portfolio-menu-title" data-closing={closing || undefined}
+  return <dialog id="portfolio-menu" className="reference-menu" ref={dialog} aria-labelledby="portfolio-menu-title"
+    data-closing={closing || undefined} data-mobile-home={Boolean(mobileHome) || undefined}
     onCancel={event => { event.preventDefault(); setClosing(true); }}
     onClick={event => { if (event.target === event.currentTarget) setClosing(true); }}>
     <section className="reference-menu-shell">
@@ -417,7 +425,6 @@ export function MenuCards({ route, language, go, onClose, utilities }: {
           <h2 id="portfolio-menu-title">{title}</h2>
           <p>{zh ? '设计作品、摄影记录与个人简介。' : 'Works, photographs and profile.'}</p>
         </div>
-        {utilities}
         <nav className="reference-menu-cards" aria-label={zh ? '网站导航' : 'Site navigation'}>
           {cards.map(card => <a key={card.path} href={card.path} className={`reference-menu-card reference-menu-card--${card.kind}`}
             aria-current={route === card.path ? 'page' : undefined}
@@ -437,5 +444,18 @@ export function MenuCards({ route, language, go, onClose, utilities }: {
         </nav>
       </div>
     </section>
+    {mobileHome && <div className="reference-menu-mobile">
+      <button type="button" className="reference-menu-mobile-close" onClick={() => setClosing(true)}>{zh ? '关闭' : 'Close'}</button>
+      <nav className="reference-menu-mobile-links" aria-label={zh ? '网站导航' : 'Site navigation'}>
+        {mobileLinks.map(({ path, label, icon: Icon }) => <a key={path} href={path} aria-current={route === path ? 'page' : undefined}
+          onClick={event => follow(event, path, path === route ? () => setClosing(true) : go, event.currentTarget)}>
+          <Icon aria-hidden="true"/>{label}
+        </a>)}
+        <a href="/contact" aria-haspopup="dialog" onClick={event => follow(event, '/contact', mobileHome.onContact)}>
+          <Mail aria-hidden="true"/>{zh ? '联系' : 'Contact'}
+        </a>
+      </nav>
+      <footer className="reference-menu-mobile-footer">{mobileHome.footer}</footer>
+    </div>}
   </dialog>;
 }

@@ -10,7 +10,7 @@ import { projectRoute } from '@/lib/reference-interactions';
 import { stripBasePath, withBasePath } from '@/lib/base-path';
 import { visooStoryImages } from '@/lib/visoo-story';
 import { revealSiteEntry } from '@/lib/site-entry';
-import { ContactPanel, PortfolioClock, PortfolioHeader, PortfolioLanguage, type ClickOrigin } from './reference-chrome';
+import { ContactPanel, PortfolioClock, PortfolioHeader, type ClickOrigin } from './reference-chrome';
 import { ArchivePage, MenuCards } from './reference-gallery';
 import { HomePage, WorkPage } from './reference-index';
 
@@ -282,12 +282,10 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
           initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}
     </div>
-    {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)} utilities={route === '/' && <div className="reference-menu-home-utilities">
-      <PortfolioClock language={language}/>
-      <PortfolioLanguage language={language} onLanguage={changeLanguage}/>
-      <div ref={setMenuMusicHost}/>
-      <button type="button" aria-haspopup="dialog" onClick={() => { setMenu(false); setContact(true); }}>{t.contact}</button>
-    </div>}/>}
+    {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)} mobileHome={route === '/' ? {
+      footer: <><PortfolioClock language={language}/><div ref={setMenuMusicHost}/></>,
+      onContact: () => { setMenu(false); setContact(true); },
+    } : undefined}/>}
     {contact && <ContactPanel language={language} onClose={closeContact}/>}
   </div>;
 }

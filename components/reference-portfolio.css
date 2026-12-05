@@ -414,6 +414,104 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   .reference-menu-shell, .reference-menu-card { background: Canvas; border-color: CanvasText; }
 }
 
+@media (max-width: 760px) {
+  html[data-home-stack] .reference-menu[data-mobile-home] {
+    --menu-duration: 260ms;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100dvh;
+    margin: 0;
+  }
+  html[data-home-stack] .reference-menu[data-mobile-home]::backdrop {
+    --menu-duration: 260ms;
+    mask-image: none;
+    background-color: rgb(9 19 23 / .56);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  html[data-home-stack] .reference-menu[data-mobile-home] .reference-menu-shell { display: none; }
+  html[data-home-stack] .reference-menu[data-mobile-home] .reference-menu-mobile {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    block-size: 100%;
+    padding: max(10px, env(safe-area-inset-top, 0px))
+      max(22px, env(safe-area-inset-right, 0px))
+      max(20px, env(safe-area-inset-bottom, 0px))
+      max(22px, env(safe-area-inset-left, 0px));
+    opacity: 1;
+    transition: opacity var(--menu-duration) var(--reference-ease);
+  }
+  .reference-menu-mobile-close {
+    justify-self: end;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    font-size: 12px;
+    text-align: end;
+  }
+  .reference-menu-mobile-links {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-block-size: 0;
+    padding: clamp(9px, 3vh, 27px) 5px 12px;
+    margin-inline: -5px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .reference-menu-mobile-links a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-block-size: 48px;
+    padding-inline-end: 10px;
+    width: fit-content;
+    color: var(--menu-secondary);
+    font-size: 17px;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .reference-menu-mobile-links a[aria-current="page"], .reference-menu-mobile-links a:active { color: var(--menu-ink); }
+  .reference-menu-mobile-links svg { inline-size: 18px; block-size: 18px; stroke-width: 1.5; }
+
+  .reference-menu-mobile-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .reference-menu-mobile-footer .reference-time-label { color: var(--menu-muted); }
+  .reference-menu-mobile-footer .reference-time-label time { color: var(--menu-ink); }
+  .reference-menu-mobile-footer .reference-music {
+    display: flex;
+    align-items: center;
+    padding-inline: 5px;
+    border-radius: 99px;
+    background: rgb(241 243 242 / .15);
+  }
+  .reference-menu-mobile-footer .reference-music button {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+  }
+  .reference-menu-mobile-footer .reference-music button:active { background: rgb(241 243 242 / .14); }
+  .reference-menu-mobile-footer .reference-music button svg { inline-size: 14px; block-size: 14px; }
+
+  html[data-home-stack] .reference-menu[data-mobile-home][data-closing]::backdrop {
+    background-color: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+  html[data-home-stack] .reference-menu[data-mobile-home][data-closing] .reference-menu-mobile { opacity: 0; }
+  @starting-style {
+    html[data-home-stack] .reference-menu[data-mobile-home][open]::backdrop {
+      background-color: transparent;
+      -webkit-backdrop-filter: blur(0);
+      backdrop-filter: blur(0);
+    }
+    html[data-home-stack] .reference-menu[data-mobile-home][open] .reference-menu-mobile { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-home-stack] .reference-menu[data-mobile-home] .reference-menu-mobile { transition: none; }
+  }
+}
+
 .reference-project-switcher {
   --dock-edge: max(12px, env(safe-area-inset-right));
   position: fixed;

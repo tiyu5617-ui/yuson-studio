@@ -51,24 +51,25 @@ export function HeaderMusic({ language, menuHost }: { language: Language; menuHo
   }
 
   const groupLabel = zh ? '音乐播放器' : 'Music player';
-  const controls = <>
-    <button type="button" className="reference-music-dial" onClick={toggle} aria-label={toggleLabel} title={`${toggleLabel} · ${track[language]}`}>
-      {playing ? <Pause aria-hidden="true"/> : <Play aria-hidden="true"/>}
-    </button>
-    <div className="reference-music-skip">
-      <button type="button" aria-label={zh ? '上一首' : 'Previous track'} onClick={() => step(-1)}><SkipBack aria-hidden="true"/></button>
-      <button type="button" aria-label={zh ? '下一首' : 'Next track'} onClick={() => step(1)}><SkipForward aria-hidden="true"/></button>
-    </div>
-    <span className="reference-visually-hidden" role="status">{failed ? (zh ? '音乐暂时无法播放' : 'Music is unavailable') : track[language]}</span>
-  </>;
+  const playButton = <button type="button" className="reference-music-dial" onClick={toggle}
+    aria-label={toggleLabel} title={`${toggleLabel} · ${track[language]}`}>
+    {playing ? <Pause aria-hidden="true"/> : <Play aria-hidden="true"/>}
+  </button>;
+  const previousButton = <button type="button" aria-label={zh ? '上一首' : 'Previous track'} onClick={() => step(-1)}><SkipBack aria-hidden="true"/></button>;
+  const nextButton = <button type="button" aria-label={zh ? '下一首' : 'Next track'} onClick={() => step(1)}><SkipForward aria-hidden="true"/></button>;
+  const trackStatus = <span className="reference-visually-hidden" role="status">{failed ? (zh ? '音乐暂时无法播放' : 'Music is unavailable') : track[language]}</span>;
 
   return <>
     <div className="reference-music" role="group" aria-label={groupLabel}>
       <audio ref={audio} preload="none"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onEnded={() => step(1, true)} onError={() => { setFailed(true); setPlaying(false); }}/>
-      {controls}
+      {playButton}
+      <div className="reference-music-skip">{previousButton}{nextButton}</div>
+      {trackStatus}
     </div>
-    {menuHost && createPortal(<div className="reference-music" role="group" aria-label={groupLabel}>{controls}</div>, menuHost)}
+    {menuHost && createPortal(<div className="reference-music" role="group" aria-label={groupLabel}>
+      {previousButton}{playButton}{nextButton}{trackStatus}
+    </div>, menuHost)}
   </>;
 }
