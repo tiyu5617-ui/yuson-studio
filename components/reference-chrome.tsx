@@ -21,7 +21,7 @@ const localMinutes = () => {
   return now.getHours() * 60 + now.getMinutes();
 };
 
-function PortfolioClock({ language }: { language: Language }) {
+export function PortfolioClock({ language }: { language: Language }) {
   const [local, setLocal] = useState<number | null>(null);
   useEffect(() => {
     const update = () => setLocal(localMinutes());
@@ -44,9 +44,9 @@ export function PortfolioLanguage({ language, onLanguage }: { language: Language
   </div>;
 }
 
-export function PortfolioHeader({ route, language, go, menu, contact, onMenu, onContact, onLanguage }: {
+export function PortfolioHeader({ route, language, go, menu, contact, onMenu, onContact, onLanguage, menuMusicHost }: {
   route: string; language: Language; go: Navigate; menu: boolean; contact: boolean; onMenu: () => void; onContact: () => void;
-  onLanguage: (language: Language) => void;
+  onLanguage: (language: Language) => void; menuMusicHost?: HTMLElement | null;
 }) {
   const zh = language === 'zh';
   const identity = identityCopy[language];
@@ -69,7 +69,7 @@ export function PortfolioHeader({ route, language, go, menu, contact, onMenu, on
         <PortfolioClock language={language}/>
         <PortfolioLanguage language={language} onLanguage={onLanguage}/>
       </div>
-      <HeaderMusic language={language}/>
+      <HeaderMusic language={language} menuHost={menuMusicHost}/>
       {home && <RecognitionBadge marks={behanceMarks} count={3} label={zh ? '产品设计精选' : 'Product Design'}
         description={zh ? 'Behance 产品设计精选，3 项' : 'Behance Product Design, 3 features'}/>}
     </div>

@@ -5,7 +5,7 @@ import type { Language } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
 import { emptySiteContent, identityCopy, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
 import { workProjectListing } from '@/lib/work-project-listing';
-import { AboutRecognition } from './about-recognition';
+import { RecognitionCarousel } from './about-recognition';
 import { CaseVideo } from './case-video';
 import { CaseViewerWindow } from './case-viewer-window';
 import { follow, PortfolioLanguage, type Navigate } from './reference-chrome';
@@ -209,7 +209,7 @@ export function AboutPage({ language, navigate, source, onClose, onLanguage }: A
             label={t.film} zh={language === 'zh'} suspended={false}/>
           <figcaption id="about-film-caption" tabIndex={-1}>{t.film}</figcaption>
         </figure>
-        <AboutRecognition language={language}/>
+        <RecognitionCarousel language={language}/>
       </div>
     </div>
   </CaseViewerWindow>;

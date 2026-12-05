@@ -2,6 +2,7 @@
 
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Language } from '@/lib/project-translations';
 
 const tracks = [
@@ -10,7 +11,7 @@ const tracks = [
   { src: '/media/music/afterlight.wav', zh: '余光', en: 'Afterlight' },
 ];
 
-export function HeaderMusic({ language }: { language: Language }) {
+export function HeaderMusic({ language, menuHost }: { language: Language; menuHost?: HTMLElement | null }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -49,10 +50,8 @@ export function HeaderMusic({ language }: { language: Language }) {
     if (continuePlaying) play(player);
   }
 
-  return <div className="reference-music" role="group" aria-label={zh ? '音乐播放器' : 'Music player'}>
-    <audio ref={audio} preload="none"
-      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-      onEnded={() => step(1, true)} onError={() => { setFailed(true); setPlaying(false); }}/>
+  const groupLabel = zh ? '音乐播放器' : 'Music player';
+  const controls = <>
     <button type="button" className="reference-music-dial" onClick={toggle} aria-label={toggleLabel} title={`${toggleLabel} · ${track[language]}`}>
       {playing ? <Pause aria-hidden="true"/> : <Play aria-hidden="true"/>}
     </button>
@@ -61,5 +60,15 @@ export function HeaderMusic({ language }: { language: Language }) {
       <button type="button" aria-label={zh ? '下一首' : 'Next track'} onClick={() => step(1)}><SkipForward aria-hidden="true"/></button>
     </div>
     <span className="reference-visually-hidden" role="status">{failed ? (zh ? '音乐暂时无法播放' : 'Music is unavailable') : track[language]}</span>
-  </div>;
+  </>;
+
+  return <>
+    <div className="reference-music" role="group" aria-label={groupLabel}>
+      <audio ref={audio} preload="none"
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onEnded={() => step(1, true)} onError={() => { setFailed(true); setPlaying(false); }}/>
+      {controls}
+    </div>
+    {menuHost && createPortal(<div className="reference-music" role="group" aria-label={groupLabel}>{controls}</div>, menuHost)}
+  </>;
 }

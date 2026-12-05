@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { c15BehanceSource } from '@/lib/c15-original-copy';
 import type { Language } from '@/lib/project-translations';
 import { behanceMarks, RecognitionBadge, type RecognitionMark } from './recognition-badge';
@@ -59,25 +59,37 @@ const recognitions: readonly Recognition[] = [
   },
 ];
 
-export function AboutRecognition({ language }: { language: Language }) {
+export function RecognitionCarousel({ language, placement = 'about' }: { language: Language; placement?: 'about' | 'home' }) {
   const [selected, setSelected] = useState(2);
   const widget = useRef<HTMLElement>(null);
   const details = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const zh = language === 'zh';
   const recognition = recognitions[selected];
 
   useEffect(() => {
+    if (placement !== 'home') return;
+    const mobile = window.matchMedia('(max-width: 760px)');
+    const closeOnDesktop = () => { if (!mobile.matches) details.current?.close(); };
+    mobile.addEventListener('change', closeOnDesktop);
+    return () => mobile.removeEventListener('change', closeOnDesktop);
+  }, [placement]);
+
+  useEffect(() => {
     const timer = window.setInterval(() => {
       const element = widget.current;
-      if (element?.closest('.case-viewer-window[open]') && !details.current?.open && !document.hidden
-        && !element.matches(':hover, :focus-within') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!element || details.current?.open || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const active = placement === 'home' ? element.getClientRects().length > 0 && !document.querySelector('dialog[open]') : element.closest('.case-viewer-window[open]');
+      const hovered = placement === 'about' || window.matchMedia('(hover: hover)').matches;
+      if (active && !element.matches(':focus-within') && !(hovered && element.matches(':hover'))) {
         setSelected(index => (index + 1) % recognitions.length);
       }
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [selected]);
+  }, [placement, selected]);
 
-  return <aside className="about-recognition" ref={widget} aria-label={zh ? '设计荣誉' : 'Design recognition'}>
+  return <aside className={placement === 'home' ? 'about-recognition home-stack-recognition' : 'about-recognition'} ref={widget}
+    aria-label={zh ? '设计荣誉' : 'Design recognition'}>
     <RecognitionBadge marks={recognition.marks} count={recognition.projects.length || undefined} label={recognition.label[language]}
       details={<button className="about-recognition-trigger" type="button" aria-haspopup="dialog"
         aria-label={`${zh ? '查看详情' : 'Details'} · ${recognition.name[language]}`} onClick={() => details.current?.showModal()}>
@@ -87,10 +99,10 @@ export function AboutRecognition({ language }: { language: Language }) {
       {recognitions.map(({ id, name }, index) => <button key={id} type="button" aria-label={name[language]}
         aria-pressed={index === selected} onClick={() => setSelected(index)}/>)}
     </div>
-    <dialog className="about-recognition-details" ref={details} aria-labelledby="about-recognition-title"
+    <dialog className="about-recognition-details" ref={details} aria-labelledby={titleId}
       onCancel={event => event.stopPropagation()}>
       <header>
-        <h2 id="about-recognition-title">{recognition.name[language]}</h2>
+        <h2 id={titleId}>{recognition.name[language]}</h2>
         <form method="dialog"><button type="submit">{zh ? '关闭' : 'Close'}</button></form>
       </header>
       {recognition.projects.length ? <ul>

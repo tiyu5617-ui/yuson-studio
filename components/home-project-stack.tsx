@@ -5,6 +5,7 @@ import { withBasePath } from '@/lib/base-path';
 import type { Item, Locale } from '@/lib/home-layout';
 import { localizedProject } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
+import { RecognitionCarousel } from './about-recognition';
 import { HomeStackFooter, HomeStackProjectInfo, stackNumber, stackTitle } from './home-stack-editorial';
 
 type Position = { current: string; outgoing?: string; previous?: string; direction: 1 | -1 };
@@ -84,7 +85,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     let distance = 0;
     let advanced = false;
     const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || event.metaKey) return;
+      if (event.ctrlKey || event.metaKey || (event.target instanceof Element && event.target.closest('.home-stack-recognition'))) return;
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
       if (!horizontal && document.documentElement.scrollHeight > window.innerHeight + 3) return;
       const delta = (horizontal ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 80 : 1);
@@ -128,7 +129,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
   return <div ref={region} className="home-stack-stage" data-editorial={!editing || undefined} tabIndex={editing ? undefined : 0}
     data-active-item={active.id} role="region" aria-label={zh ? '首页作品，可滑动或使用方向键切换' : 'Featured projects, swipe or use the arrow keys to browse'}
     onKeyDown={event => {
-      if (editing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (editing || event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof Element && event.target.closest('.home-stack-recognition'))) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
         event.preventDefault();
         if (event.target instanceof HTMLAnchorElement) event.currentTarget.focus({ preventScroll: true });
@@ -137,8 +138,9 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     }}
     onTouchStart={editing ? undefined : event => {
       const finger = event.touches[0];
-      const cover = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.home-stack-target') : null;
-      touch.current = event.touches.length === 1 ? {
+      const target = event.target instanceof Element ? event.target : null;
+      const cover = target?.closest<HTMLAnchorElement>('.home-stack-target');
+      touch.current = event.touches.length === 1 && !target?.closest('.home-stack-recognition') ? {
         id: finger.identifier, x: finger.clientX, y: finger.clientY, startedAt: event.timeStamp, cover: cover ?? undefined,
       } : null;
     }}
@@ -189,6 +191,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     <div className="home-stack-info">
       {!editing && <p className="home-stack-kicker">{zh ? '个人介绍' : 'About'}</p>}
       <HomeGreeting locale={locale} editing={editing}/>
+      {!editing && <RecognitionCarousel language={locale} placement="home"/>}
       {!editing && <a className="home-stack-text-link" href="/about" onClick={event => open?.(event, '/about')}>{zh ? '关于我' : 'About me'}</a>}
       <div className={editing ? 'home-stack-caption' : 'reference-visually-hidden'} aria-live={editing ? undefined : 'polite'} aria-atomic="true">
         <span className="home-stack-count"><span>{stackNumber(current + 1)}</span> / {stackNumber(length)}</span>

@@ -10,7 +10,7 @@ import { projectRoute } from '@/lib/reference-interactions';
 import { stripBasePath, withBasePath } from '@/lib/base-path';
 import { visooStoryImages } from '@/lib/visoo-story';
 import { revealSiteEntry } from '@/lib/site-entry';
-import { ContactPanel, PortfolioHeader, type ClickOrigin } from './reference-chrome';
+import { ContactPanel, PortfolioClock, PortfolioHeader, PortfolioLanguage, type ClickOrigin } from './reference-chrome';
 import { ArchivePage, MenuCards } from './reference-gallery';
 import { HomePage, WorkPage } from './reference-index';
 
@@ -64,6 +64,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const [previewLanguage, setPreviewLanguage] = useState<Language | null>(null);
     const language = homePreview ? previewLanguage ?? homePreview.locale : siteLanguage;
     const [menu, setMenu] = useState(false);
+    const [menuMusicHost, setMenuMusicHost] = useState<HTMLDivElement | null>(null);
     const [contact, setContact] = useState(route === '/contact');
     useEffect(() => {
         if (!homePreview) return;
@@ -262,7 +263,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     <div className="reference-stage" data-about-desktop={windowedAbout || undefined}>
       <a className="skip-link" href="#main">{t.skip}</a>
       <PortfolioHeader route={windowedCase ? '/cases' : route} language={language} go={go} menu={menu} contact={contact} onMenu={() => setMenu(true)}
-        onContact={() => setContact(true)} onLanguage={changeLanguage}/>
+        onContact={() => setContact(true)} onLanguage={changeLanguage} menuMusicHost={route === '/' && menu ? menuMusicHost : null}/>
       {(route === '/cases' || windowedCase || windowedAbout || (project && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/cases')) &&
         <WorkPage language={language} go={go}/>}
       {project ? <CaseStudy key={project.id} project={project} language={language} go={go} windowSource={caseWindowSource.current}
@@ -281,7 +282,12 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
           initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}
     </div>
-    {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}/>}
+    {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)} utilities={route === '/' && <div className="reference-menu-home-utilities">
+      <PortfolioClock language={language}/>
+      <PortfolioLanguage language={language} onLanguage={changeLanguage}/>
+      <div ref={setMenuMusicHost}/>
+      <button type="button" aria-haspopup="dialog" onClick={() => { setMenu(false); setContact(true); }}>{t.contact}</button>
+    </div>}/>}
     {contact && <ContactPanel language={language} onClose={closeContact}/>}
   </div>;
 }

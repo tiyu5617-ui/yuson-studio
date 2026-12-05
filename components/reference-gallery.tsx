@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Grid2x2, Maximize2 } from 'lucide-react';
 import { localizedProject, type Language } from '@/lib/project-translations';
 import { projects, type Project } from '@/lib/projects';
@@ -368,7 +368,9 @@ export function ArchivePage({ language, canManagePhotos = false }: { language: L
   </main>;
 }
 
-export function MenuCards({ route, language, go, onClose }: { route: string; language: Language; go: Navigate; onClose: () => void }) {
+export function MenuCards({ route, language, go, onClose, utilities }: {
+  route: string; language: Language; go: Navigate; onClose: () => void; utilities?: ReactNode;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
   const zh = language === 'zh';
@@ -415,6 +417,7 @@ export function MenuCards({ route, language, go, onClose }: { route: string; lan
           <h2 id="portfolio-menu-title">{title}</h2>
           <p>{zh ? '设计作品、摄影记录与个人简介。' : 'Works, photographs and profile.'}</p>
         </div>
+        {utilities}
         <nav className="reference-menu-cards" aria-label={zh ? '网站导航' : 'Site navigation'}>
           {cards.map(card => <a key={card.path} href={card.path} className={`reference-menu-card reference-menu-card--${card.kind}`}
             aria-current={route === card.path ? 'page' : undefined}
