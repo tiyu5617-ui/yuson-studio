@@ -26,8 +26,8 @@
 .case-viewer-band[data-dragging] { cursor: grabbing; }
 
 .case-viewer-identity { min-width: 0; }
-.case-viewer-identity h1 { font-size: 14px; font-weight: 550; line-height: 1.25; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.case-viewer-identity h1 span { color: var(--viewer-muted); font-weight: 400; }
+.case-viewer-identity h1 { font-size: 14px; font-weight: 500; line-height: 1.25; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-viewer-identity h1 span { color: var(--viewer-muted); font: 400 .92em/1.25 var(--font-mono); }
 .case-viewer-identity p { color: var(--viewer-muted); font-size: 11px; line-height: 1.4; margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .case-viewer-band button { border: 0; border-radius: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .case-viewer-band button:focus-visible, .case-viewer-rail:focus-visible, .visoo-viewer-colophon a:focus-visible {
@@ -58,11 +58,13 @@
   white-space: nowrap;
 }
 .case-viewer-dial-track button:not([style]):not([aria-current]) { visibility: hidden; }
-.case-viewer-dial-track button[aria-current] { font-weight: 600; }
+.case-viewer-dial-track button[aria-current] { font-weight: 500; }
 .case-viewer-dial-number {
   position: relative;
   padding-bottom: 8px;
   color: var(--viewer-muted);
+  font-family: var(--font-mono);
+  font-weight: 400;
   font-size: 10px;
   letter-spacing: .05em;
   font-variant-numeric: tabular-nums;

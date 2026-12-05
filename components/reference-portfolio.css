@@ -20,7 +20,7 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   --media-radius: 0px;
   background: var(--paper);
   color: var(--ink);
-  font-family: Geist, "Noto Sans SC", Arial, sans-serif;
+  font-family: var(--font-primary);
   overflow-x: clip;
 }
 .reference-stage { min-height: 100svh; background: var(--paper); }
@@ -37,13 +37,14 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   padding: 16px var(--reference-gutter) 0;
   background: var(--reference-header-paper, var(--paper));
   color: var(--reference-header-ink, var(--ink));
-  font: 400 14px / 1.5 Inter, "Noto Sans SC", Arial, sans-serif;
+  font: 400 14px / 1.5 var(--font-primary);
   pointer-events: none;
 }
 .reference-header > * { pointer-events: auto; }
 .reference-identity { grid-area: 1 / 1; display: grid; justify-self: start; font-size: 12px; line-height: 1.2; }
 .reference-mark { font-family: "Segoe Script", "Brush Script MT", cursive; font-size: 36px; line-height: 1; text-transform: none; letter-spacing: -.11em; font-style: italic; transform: rotate(-7deg); width: fit-content; }
-.reference-header > .reference-mark { grid-area: 1 / 2; }
+.reference-header > .reference-mark { grid-area: 1 / 2; transform: none; }
+.reference-mark > img { display: block; inline-size: 2.833em; block-size: auto; }
 .reference-header-nav { grid-area: 1 / 3; justify-self: start; display: flex; gap: 24px; align-items: baseline; }
 .reference-header button, .reference-contact button, .reference-menu-close {
   border: 0;
@@ -81,7 +82,7 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
 }
 .reference-recognition-marks { display: flex; align-items: center; gap: 5px; }
 .reference-recognition-marks img { display: block; block-size: 24px; inline-size: auto; }
-.reference-recognition-count { font-size: 31px; line-height: .9; font-variant-numeric: tabular-nums; }
+.reference-recognition-count { font-family: var(--font-mono); font-size: 31px; line-height: .9; font-variant-numeric: tabular-nums; }
 .reference-recognition-label { grid-column: 1 / -1; color: #e0e9eb; font-size: 10px; line-height: 1.2; }
 .reference-header-readout {
   display: grid;
@@ -91,7 +92,7 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   text-align: end;
 }
 .reference-time-label { display: grid; gap: 2px; white-space: nowrap; font-size: 11px; line-height: 1.2; }
-.reference-time-label time { font-size: 13px; font-variant-numeric: tabular-nums; }
+.reference-time-label time { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 .reference-language { display: flex; font-size: 11px; white-space: nowrap; }
 .reference-header--home .reference-language { position: relative; isolation: isolate; }
 .reference-header--home .reference-language::before {
@@ -647,6 +648,7 @@ html[data-route-motion=project-panel-enter]::view-transition-new(editorial-heade
   max-height: calc(100dvh - 24px);
   margin: auto;
   border: 0;
+  border-radius: 18px;
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;

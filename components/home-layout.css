@@ -78,7 +78,7 @@
   flex: none; width: var(--home-rail-card-width, var(--home-default-card-width));
   display: grid; gap: 16px; min-width: 0; user-select: none; color: inherit;
 }
-.home-project-caption { font: 400 12px/1 Inter, "Noto Sans SC", Arial, sans-serif; text-transform: uppercase; }
+.home-project-caption { font: 400 12px/1 var(--font-primary); text-transform: uppercase; }
 a.home-project-card { cursor: pointer; }
 a.home-project-card > * { pointer-events: none; }
 a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-decoration: underline; text-underline-offset: 3px; }
@@ -168,7 +168,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   padding: 8px 0;
   border-block-start: 1px solid color-mix(in srgb, var(--home-editorial-ink) 12%, transparent);
   color: color-mix(in srgb, var(--home-editorial-ink) 62%, transparent);
-  font: 400 13px/1.4 Inter, 'Noto Sans SC', Arial, sans-serif;
+  font: 400 13px/1.4 var(--font-primary);
   pointer-events: none;
 }
 .home-stack-guide :is(p, ul) { margin: 0; }
@@ -209,7 +209,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
 .home-stack-text-link:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 .home-stack-info > .home-stack-text-link, .home-stack-archive > .home-stack-text-link { margin-block-start: 14px; }
 .home-stack-archive { width: min(100%, 255px); }
-.home-stack-counter { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-stack-counter { white-space: nowrap; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .home-stack-counter > span { display: inline-block; }
 .home-stack-notes-wrap { position: relative; isolation: isolate; }
 .home-stack-notes[data-leaving] { display: none; }
@@ -224,7 +224,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  font: 400 12px/1.4 Inter, 'Noto Sans SC', Arial, sans-serif;
+  font: 400 12px/1.4 var(--font-primary);
   z-index: 6;
 }
 .home-stack-footer > :first-child { color: var(--home-copy-muted); }
@@ -324,7 +324,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   z-index: 6;
   grid-row: 1;
   margin-block-start: calc(9 * var(--home-vh));
-  font: 400 13px/1.35 Inter, "Noto Sans SC", Arial, sans-serif;
+  font: 400 13px/1.35 var(--font-primary);
 }
 .home-stack-info { grid-column: 1; min-inline-size: 0; padding-inline-end: 22px; }
 .home-stack-side { grid-column: 3; display: grid; justify-items: end; padding-inline-start: 22px; }
@@ -353,7 +353,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   }
 }
 @keyframes home-letter-appear { to { opacity: 1; } }
-.home-stack-count { flex: none; font-variant-numeric: tabular-nums; }
+.home-stack-count { flex: none; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .home-stack-count > span { font-weight: 650; }
 .home-stack-title { max-inline-size: 21ch; }
 .home-stack-controls button { min-block-size: 44px; min-inline-size: 32px; white-space: nowrap; }

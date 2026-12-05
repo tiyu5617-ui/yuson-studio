@@ -44,6 +44,7 @@
 }
 .case-album .carebene-notes p + p { margin-block-start: 0; }
 .carebene-facts > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.carebene-brief-year { font-family: var(--font-mono); }
 
 .carebene-story #folding .project-case-image { aspect-ratio: 4 / 3; }
 .carebene-story #folding img {

@@ -6,6 +6,7 @@ import { contactCopy, identityCopy, siteText } from '@/lib/site-content';
 import type { Language } from '@/lib/project-translations';
 import { HeaderMusic } from './header-music';
 import { HomeStackGuide } from './home-stack-editorial';
+import { behanceMarks, RecognitionBadge } from './recognition-badge';
 
 export type ClickOrigin = { x: number; y: number };
 export type Navigate = (path: string, source?: HTMLElement | null, origin?: ClickOrigin) => void;
@@ -35,6 +36,14 @@ function PortfolioClock({ language }: { language: Language }) {
   </div>;
 }
 
+export function PortfolioLanguage({ language, onLanguage }: { language: Language; onLanguage: (language: Language) => void }) {
+  const zh = language === 'zh';
+  return <div className="reference-language" role="group" aria-label={zh ? '语言' : 'Language'}>
+    <button type="button" lang="zh-CN" aria-label="中文" aria-pressed={zh} onClick={() => onLanguage('zh')}>中文</button>
+    <button type="button" lang="en" aria-label="English" aria-pressed={!zh} onClick={() => onLanguage('en')}>EN</button>
+  </div>;
+}
+
 export function PortfolioHeader({ route, language, go, menu, contact, onMenu, onContact, onLanguage }: {
   route: string; language: Language; go: Navigate; menu: boolean; contact: boolean; onMenu: () => void; onContact: () => void;
   onLanguage: (language: Language) => void;
@@ -48,7 +57,9 @@ export function PortfolioHeader({ route, language, go, menu, contact, onMenu, on
       <span>{siteText(language, 'home.name', identity.name)}</span>
       {!home && <span>{siteText(language, 'home.role', identity.role)}</span>}
     </a>
-    <a className="reference-mark" href="/" onClick={event => follow(event, '/', go)} aria-label={zh ? '首页' : 'Home'} aria-current={route === '/' ? 'page' : undefined}>Yuson.</a>
+    <a className="reference-mark" href="/" onClick={event => follow(event, '/', go)} aria-label={zh ? '首页' : 'Home'} aria-current={route === '/' ? 'page' : undefined}>
+      <img src="/media/yuson-wordmark.png" width="408" height="144" alt=""/>
+    </a>
     <nav className="reference-header-nav" aria-label={zh ? '网站导航' : 'Site navigation'}>
       <button type="button" aria-expanded={menu} aria-controls="portfolio-menu" onClick={onMenu}>{menu ? (zh ? '关闭' : 'Close') : (zh ? '菜单' : 'Menu')}</button>
       <button type="button" aria-expanded={contact} aria-controls="portfolio-contact" onClick={onContact}>{zh ? '联系' : 'Contact'}</button>
@@ -56,20 +67,11 @@ export function PortfolioHeader({ route, language, go, menu, contact, onMenu, on
     <div className="reference-header-tools">
       <div className="reference-header-readout">
         <PortfolioClock language={language}/>
-        <div className="reference-language" role="group" aria-label={zh ? '语言' : 'Language'}>
-          <button type="button" lang="zh-CN" aria-label="中文" aria-pressed={zh} onClick={() => onLanguage('zh')}>中文</button>
-          <button type="button" lang="en" aria-label="English" aria-pressed={!zh} onClick={() => onLanguage('en')}>EN</button>
-        </div>
+        <PortfolioLanguage language={language} onLanguage={onLanguage}/>
       </div>
       <HeaderMusic language={language}/>
-      {route === '/' && <div className="reference-header-recognition" role="img" aria-label={zh ? 'Behance 产品设计精选，3 项' : 'Behance Product Design, 3 features'}>
-        <div className="reference-recognition-marks">
-          <img src="/media/behance-mark.svg" width="28" height="28" alt=""/>
-          <img src="/media/behance-product-design.svg" width="19" height="30" alt=""/>
-        </div>
-        <span className="reference-recognition-count">3</span>
-        <span className="reference-recognition-label">{zh ? '产品设计精选' : 'Product Design'}</span>
-      </div>}
+      {home && <RecognitionBadge marks={behanceMarks} count={3} label={zh ? '产品设计精选' : 'Product Design'}
+        description={zh ? 'Behance 产品设计精选，3 项' : 'Behance Product Design, 3 features'}/>}
     </div>
     {route === '/' && <HomeStackGuide locale={language}/>}
   </header>;

@@ -204,6 +204,7 @@
 .work-artboard :is(h2, p) { margin: 0; }
 .work-artboard h2 { font-size: 15px; line-height: 1.15; font-weight: 450; }
 .work-artboard-meta { font-size: 11px; color: var(--work-note-muted); }
+.work-artboard-meta > span, .work-index-number { font-family: var(--font-mono); }
 .work-artboard-note a { display: inline-block; min-height: 32px; align-content: center; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 @media (pointer: coarse) {
@@ -280,6 +281,7 @@
 .work-project-index button span:first-child,
 .work-project-index button span:last-child {
   color: var(--work-index-caption);
+  font-family: var(--font-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -336,7 +338,7 @@
 .work-update-credit { color: var(--work-index-caption); font-size: 10px; line-height: 1.3; }
 .work-update-title { color: var(--work-ink); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .work-update-credit { display: flex; flex-wrap: wrap; column-gap: .3em; color: var(--work-index-muted); }
-.work-update-credit time { white-space: nowrap; }
+.work-update-credit time { white-space: nowrap; font-family: var(--font-mono); }
 .work-update-credit time::before { content: '/ '; }
 
 @media (hover: hover) {
@@ -488,7 +490,7 @@
 }
 .work-canvas-toolbar button:disabled { opacity: .5; cursor: default; }
 .work-canvas-toolbar .work-canvas-zoom { min-inline-size: 32px; font-size: 17px; }
-.work-canvas-toolbar output { min-width: 34px; text-align: center; }
+.work-canvas-toolbar output { min-width: 34px; text-align: center; font-family: var(--font-mono); }
 
 .work-canvas-list {
   flex: 1;

@@ -117,7 +117,7 @@ export function CarebeneEditorialStory({ title, category, language, hero, next, 
         <dl className="carebene-facts">
           <div><dt>{index ? '产品名称' : 'Product name'}</dt><dd>{carebeneCredits.productName}</dd></div>
           <div><dt>{index ? '项目类型' : 'Project Type'}</dt><dd>{index ? '工业设计 · 四轮折叠助行车' : 'Industrial design · folding four-wheel rollator'}</dd></div>
-          <div><dt>{index ? '需求书年份' : 'Brief Year'}</dt><dd>{carebeneCredits.briefYear}</dd></div>
+          <div><dt>{index ? '需求书年份' : 'Brief Year'}</dt><dd className="carebene-brief-year">{carebeneCredits.briefYear}</dd></div>
           <div><dt>{index ? '个人分工' : 'My Role'}</dt><dd>{carebeneCredits.role[index] || unconfirmed}</dd></div>
           <div><dt>{index ? '合作与署名' : 'Collaboration'}</dt><dd>
             {carebeneCredits.client[index]} {index ? '（需求方）' : '(brief)'}<br />

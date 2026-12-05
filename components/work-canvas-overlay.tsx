@@ -42,8 +42,9 @@ export function WorkCanvasOverlay({ zh, entries, selected, open, onToggle, onLoc
             <button className="work-index-show-map" type="button" onClick={onShowMap}>{overviewLabel}</button>
           </div>
           <p className="work-index-title">{zh ? '精选作品' : 'Selected works.'}</p>
-          <p>{zh ? '工业设计' : 'Industrial design'}{range && ` / ${range}`}</p>
-          <p>{zh ? `共${entries.length}个项目` : `${number} ${entries.length === 1 ? 'Project' : 'Projects'}`}</p>
+          <p>{zh ? '工业设计' : 'Industrial design'}{range && <> / <span className="work-index-number">{range}</span></>}</p>
+          <p>{zh ? '共' : ''}<span className="work-index-number">{zh ? entries.length : number}</span>
+            {zh ? '个项目' : entries.length === 1 ? ' Project' : ' Projects'}</p>
         </div>
         <ol>
           {entries.map(({ id, title, year, yearNote }, index) => <li key={id}>

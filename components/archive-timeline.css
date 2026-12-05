@@ -92,6 +92,9 @@
   inline-size: min(208px, 17vw);
 }
 .spatial-archive-counter { color: var(--film-secondary); letter-spacing: .025em; font-variant-numeric: tabular-nums; }
+.spatial-archive-counter, .spatial-archive-number, .spatial-archive-camera figcaption, .spatial-archive .spatial-archive-albums button {
+  font-family: var(--font-mono);
+}
 .spatial-archive-record h2 { margin-block-start: 4px; font-weight: 400; line-height: 1.3; font-size: 19px; }
 .spatial-archive-step { margin-block-start: 7px; }
 .spatial-archive .spatial-archive-camera { display: grid; gap: 6px; margin-block-start: 22px; }

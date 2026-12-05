@@ -6,7 +6,6 @@ import { localizedProject, type Language } from '@/lib/project-translations';
 import { projects, type Project } from '@/lib/projects';
 import { emptySiteContent, loadSiteContent, saveSiteContent, setSiteContent, siteContentSnapshot, siteImage, siteText, subscribeSiteContent, uploadSiteImage } from '@/lib/site-content';
 import { filmAlbums, filmPhotos, withFilmPhoto, withoutFilmPhoto, type FilmAlbum } from '@/lib/film-archive';
-import { AvatarModel } from './avatar-model';
 import { SpatialArchive } from './archive-timeline';
 import { ProjectDialModel, type ProjectDialHandle } from './project-dial-model';
 import { follow, type Navigate } from './reference-chrome';
@@ -377,7 +376,7 @@ export function MenuCards({ route, language, go, onClose }: { route: string; lan
   const cards = [
     { path: '/cases', kind: 'work', title: zh ? '设计作品' : 'Work', label: zh ? '作品集' : 'Portfolio', description: zh ? '精选工业设计项目。' : 'Selected industrial design projects.', image: '/media/home-cutouts/visoo.webp' },
     { path: '/archive', kind: 'archive', title: zh ? '摄影' : 'Archive', label: zh ? '个人记录' : 'Personal collection', description: zh ? '摄影与日常生活的观察记录。' : 'Photography and everyday observations.', image: archiveAlbumCameras.g1.src },
-    { path: '/about', kind: 'about', title: zh ? '关于我' : 'About', label: zh ? '个人信息' : 'Information', description: zh ? '个人背景、设计经历与方法。' : 'Background, experience and approach.' },
+    { path: '/about', kind: 'about', title: zh ? '关于我' : 'About', label: zh ? '个人信息' : 'Information', description: zh ? '个人背景、设计经历与方法。' : 'Background, experience and approach.', image: '/media/yuson-header-portrait.webp' },
   ];
 
   useLayoutEffect(() => {
@@ -429,7 +428,7 @@ export function MenuCards({ route, language, go, onClose }: { route: string; lan
               <p>{card.description}</p>
             </div>
             <div className="reference-menu-media">
-              {card.image ? <img src={card.image} alt="" decoding="async" draggable={false}/> : <AvatarModel language={language} preview/>}
+              <img src={card.image} alt="" decoding="async" draggable={false}/>
             </div>
           </a>)}
         </nav>

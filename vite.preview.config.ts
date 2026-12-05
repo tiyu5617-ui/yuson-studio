@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => {
   plugins: [pages && pagesPaths(root, base), react(), {
     name: 'site-entry-shell',
     transformIndexHtml(html) {
-      const shell = renderToStaticMarkup(createElement(SiteEntry));
-      return html.replace('<!-- site-entry -->', shell.replace('data-src="/media/', `data-src="${base}/media/`));
+      const shell = renderToStaticMarkup(createElement(SiteEntry, { basePath: base }));
+      return html.replace('<!-- site-entry -->', shell);
     },
   }],
   resolve: { alias: { '@': root } },

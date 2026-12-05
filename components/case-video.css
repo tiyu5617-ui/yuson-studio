@@ -53,6 +53,7 @@
 .case-video-time {
   flex: 0 0 auto;
   white-space: nowrap;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   line-height: 1;

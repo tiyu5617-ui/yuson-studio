@@ -92,7 +92,7 @@
   font-size: 13px;
 }
 .case-window-restore:not([data-shown]) { visibility: hidden; pointer-events: none; }
-.case-window-restore span + span { color: #c6d4d4; font-size: 11px; }
+.case-window-restore span + span { color: #c6d4d4; font: 400 11px var(--font-mono); }
 
 @media (hover: hover) and (pointer: fine) {
   .case-window-controls button:hover::before { box-shadow: 0 0 0 2px rgb(106 119 109 / .24); }

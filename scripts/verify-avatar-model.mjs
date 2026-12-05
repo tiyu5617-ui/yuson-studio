@@ -32,17 +32,35 @@ for (const image of document.images) {
     assert.equal(image.mimeType, 'image/webp');
     assert.equal(image.uri, undefined);
 }
-const [about, styles, component] = await Promise.all([
+const entry = await readFile(new URL('../public/models/entry-avatar.glb', import.meta.url));
+assert.equal(entry.readUInt32LE(0), 0x46546c67);
+assert.equal(entry.readUInt32LE(4), 2);
+assert.equal(entry.readUInt32LE(8), entry.length);
+assert.ok(entry.length < bytes.length / 12);
+const entryJsonLength = entry.readUInt32LE(12);
+const entryModel = JSON.parse(entry.subarray(20, 20 + entryJsonLength).toString());
+assert.deepEqual(entryModel.nodes, document.nodes);
+assert.deepEqual(entryModel.materials, document.materials);
+assert.ok(entryModel.accessors[3].count / 3 <= 50_000);
+const entryBinary = entry.subarray(28 + entryJsonLength);
+for (const view of entryModel.bufferViews) {
+    const compression = view.extensions?.EXT_meshopt_compression;
+    if (!compression) continue;
+    const { count, byteStride, byteOffset, byteLength, mode } = compression;
+    assert.ok(byteOffset + byteLength <= entryBinary.length);
+    MeshoptDecoder.decodeGltfBuffer(new Uint8Array(view.byteLength), count, byteStride,
+        entryBinary.subarray(byteOffset, byteOffset + byteLength), mode);
+}
+
+const [about, menu, shell, renderer] = await Promise.all([
     readFile(new URL('../components/about-page.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../components/about-page.css', import.meta.url), 'utf8'),
-    readFile(new URL('../components/avatar-model.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../components/reference-gallery.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../components/site-entry.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../lib/site-entry-avatar.ts', import.meta.url), 'utf8'),
 ]);
-assert.match(about, /className="about-visual-media">\s*\{showAvatar \? <AvatarModel language=\{language\}\/> : \(\s*<img className="about-visual-portrait" src="\/yuson-about-portrait\.png"/);
-assert.match(about, /aria-controls="about-visual-media"/);
-assert.doesNotMatch(styles, /\.about-visual img/);
-assert.match(component, /prefers-reduced-motion: reduce/);
-assert.match(component, /abort\.abort\(\)/);
-assert.match(component, /controls\.dispose\(\)/);
-assert.match(component, /ArrowLeft/);
-assert.match(component, /IntersectionObserver/);
-console.log('Avatar: valid embedded GLB; complete mesh and orientation preserved; About replacement, keyboard access, reduced motion and cleanup verified.');
+assert.doesNotMatch(about, /AvatarModel|about-avatar\.webp/);
+assert.doesNotMatch(menu, /AvatarModel/);
+assert.match(shell, /models\/entry-avatar\.glb/);
+assert.match(renderer, /cancelAnimationFrame\(frame\)/);
+assert.match(renderer, /renderer\?\.dispose\(\)/);
+console.log('Avatar: original GLB and lightweight entry mesh verified. The model is used by the launch screen.');

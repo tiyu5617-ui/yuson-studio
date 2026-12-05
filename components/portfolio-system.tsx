@@ -78,6 +78,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const navigationRef = useRef<((path: string, source?: HTMLElement | null, origin?: ClickOrigin, history?: 'pop') => void) | null>(null);
     const t = labels[language], project = projects.find(item => route === `/project/${item.id}`);
     const windowedCase = Boolean(project);
+    const windowedAbout = route === '/about';
     useEffect(revealSiteEntry, []);
     useEffect(() => {
         if (route !== '/' || visooHero.current) return;
@@ -154,7 +155,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         clearEditorialState(root);
 
         const destination = projects.find(item => path === `/project/${item.id}`);
-        const opensWindow = Boolean(destination);
+        const opensWindow = Boolean(destination) || path === '/about';
         const homeOpener = source?.closest<HTMLElement>('[data-home-case-opener]')?.dataset.homeCaseOpener;
         const coverFrame = homeOpener && source?.closest('.home-stack-stage')
             ?.querySelector<HTMLElement>('.home-stack-card[data-depth="0"]');
@@ -173,7 +174,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
                     yusonScrollY: window.scrollY,
                     ...(homeStack && { homeStackItem: homeStack.dataset.activeItem, homeCaseOpener: homeOpener }),
                 }, '');
-                window.history.pushState(destination ? { caseOrigin: from } : {}, '', withBasePath(path));
+                window.history.pushState(destination ? { caseOrigin: from } : path === '/about' ? { aboutOrigin: from } : {}, '', withBasePath(path));
             }
             flushSync(() => {
                 committedRoute = path;
@@ -194,7 +195,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         };
 
         const doc = document as TransitionDocument;
-        if (opensWindow || windowedCase || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (opensWindow || windowedCase || windowedAbout || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             commit();
             pendingPath.current = null;
             return;
@@ -258,20 +259,24 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     function closeContact() { setContact(false); if (route === '/contact') void go('/'); }
     useEffect(() => { if (route === '/contact') setContact(true); }, [route]);
     return <div className={`portfolio reference-portfolio lang-${language}${project && !windowedCase ? ' is-case' : ''}`}>
-    <div className="reference-stage">
+    <div className="reference-stage" data-about-desktop={windowedAbout || undefined}>
       <a className="skip-link" href="#main">{t.skip}</a>
       <PortfolioHeader route={windowedCase ? '/cases' : route} language={language} go={go} menu={menu} contact={contact} onMenu={() => setMenu(true)}
         onContact={() => setContact(true)} onLanguage={changeLanguage}/>
-      {(route === '/cases' || windowedCase || (project && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/cases')) &&
+      {(route === '/cases' || windowedCase || windowedAbout || (project && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/cases')) &&
         <WorkPage language={language} go={go}/>}
       {project ? <CaseStudy key={project.id} project={project} language={language} go={go} windowSource={caseWindowSource.current}
         onClose={() => {
           const origin = window.history.state?.caseOrigin;
-          if (origin === '/' || origin === '/cases') window.history.back();
+          if (origin === '/' || origin === '/cases' || origin === '/about') window.history.back();
           else void go('/cases');
         }}/> :
         route === '/archive' ? <ArchivePage language={language}/> :
-        route === '/about' ? <AboutPage language={language} navigate={go}/> :
+        windowedAbout ? <AboutPage language={language} navigate={go} source={caseWindowSource.current} onLanguage={changeLanguage}
+          onClose={() => {
+            if (window.history.state?.aboutOrigin) window.history.back();
+            else void go('/cases');
+          }}/> :
         route === '/cases' ? null :
         <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
           initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}

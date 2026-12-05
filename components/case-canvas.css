@@ -175,7 +175,7 @@
   pointer-events: auto;
 }
 
-.case-map-index button span { color: var(--map-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.case-map-index button span { color: var(--map-muted); font: 400 11px var(--font-mono); font-variant-numeric: tabular-nums; }
 .case-map-index button:is([aria-current],:hover) { color: var(--map-ink); }
 .case-map-index button[aria-current] span { color: var(--map-ink); }
 .case-map-overview h2 { margin-block-end: 6px; }
@@ -222,7 +222,7 @@
 
 .case-map .case-map-toolbar button { min-height: 38px; padding-inline: 8px; border-radius: 20px; }
 .case-map-toolbar .case-map-zoom { min-width: 32px; font-size: 17px; }
-.case-map-toolbar output { min-width: 35px; text-align: center; }
+.case-map-toolbar output { min-width: 35px; text-align: center; font-family: var(--font-mono); }
 .case-map-reading-toggle { border: 0; padding-inline: 14px; cursor: pointer; }
 @media (hover: hover) {
   .case-map .case-map-toolbar button:hover { background: rgb(241 243 242 / .10); }

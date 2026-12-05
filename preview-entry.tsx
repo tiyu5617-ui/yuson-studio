@@ -5,6 +5,7 @@ import { ArchivePage } from './components/reference-gallery';
 import { loadSiteContent, setSiteContent } from './lib/site-content';
 import { loadPublishedHome } from './lib/home-layout';
 import { stripBasePath } from './lib/base-path';
+import { startSiteEntry } from './lib/site-entry';
 import './app/globals.css';
 import './app/portfolio-system.css';
 
@@ -62,4 +63,5 @@ async function start() {
   root.render(<PortfolioSystem initialHome={home.status === 'fulfilled' ? home.value : undefined}/>);
 }
 
+startSiteEntry();
 void start();

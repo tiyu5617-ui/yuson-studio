@@ -273,7 +273,8 @@ export function SpatialArchive({ content, language, camera }: { content: SiteCon
       <div>
         <h1 tabIndex={-1}>{zh ? '摄影档案' : 'Archive'}</h1>
         <p>{zh ? '个人视觉收藏' : 'Personal visual collection'}</p>
-        <p className="spatial-archive-muted">{zh ? `共 ${photos.length} 张照片` : `${photos.length} photographs`}</p>
+        <p className="spatial-archive-muted">{zh ? '共 ' : ''}<span className="spatial-archive-number">{photos.length}</span>
+          {zh ? ' 张照片' : ' photographs'}</p>
       </div>
       <div><p className="spatial-archive-topic">{zh ? '摄影' : 'Photography'}</p><p>{zh ? '胶片摄影 / 日常观察' : 'Film / Everyday observations'}</p></div>
       <p className="spatial-archive-statement">{zh

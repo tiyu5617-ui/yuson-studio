@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { carebeneCredits } from '@/lib/carebene-story';
-import { localizedProject, type Language } from '@/lib/project-translations';
+import type { Language } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
-import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
+import { emptySiteContent, siteContentSnapshot, subscribeSiteContent } from '@/lib/site-content';
+import { workProjectListing } from '@/lib/work-project-listing';
 import { boundsOf, cameraForBounds, centerCamera, centerOf, desktopCamera, mapProjection, screenToWorld, visibleWorld, workCameraEase, type Point, type Rect, type View } from '@/lib/work-canvas-geometry';
 import { follow, type Navigate } from './reference-chrome';
 import { projectCover } from './reference-gallery';
@@ -105,23 +105,15 @@ function readLayout(): { layout: Layout; view?: { center: Point; zoom: number };
 
 function workEntries(language: Language) {
   return projects.map(project => {
-    const p = localizedProject(project, language);
-    const board = artboards[p.id];
+    const listing = workProjectListing(project, language);
+    const board = artboards[listing.id];
     const originalCover = project.cardImage ?? project.cover;
     const activeCover = projectCover(project);
     const curated = board && activeCover === originalCover;
-    const sourcedYear = p.id === 'carebene' ? carebeneCredits.briefYear : p.id === 'navos-fx20' ? '2026' : '';
     return {
-      id: p.id,
+      ...listing,
       board,
       curated,
-      title: siteText(language, `project.${p.id}.title`, p.title),
-      category: siteText(language, `project.${p.id}.category`, p.category),
-      intro: siteText(language, `project.${p.id}.intro`, p.intro),
-      year: siteText(language, `project.${p.id}.year`, p.year || sourcedYear),
-      yearNote: sourcedYear ? p.id === 'carebene'
-        ? language === 'zh' ? '设计需求书年份' : 'Design brief year'
-        : language === 'zh' ? 'PXN 在 FlightSimExpo 2026 公开亮相' : 'PXN unveiling at FlightSimExpo 2026' : undefined,
       cover: curated ? `/projects/${board.image[0]}` : activeCover,
     };
   });
@@ -847,7 +839,8 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
         const path = `/project/${id}`;
         return <li key={id}><a href={path} onClick={event => follow(event, path, go, event.currentTarget.querySelector('img'))}>
           <img src={cover} alt="" loading="lazy" decoding="async"/>
-          <span><strong>{title}</strong><small>{[year, category].filter(Boolean).join(' · ')}</small></span>
+          <span><strong>{title}</strong><small>{year && <span className="work-index-number">{year}</span>}
+            {year && category ? ' · ' : ''}{category}</small></span>
         </a></li>;
       })}
     </ul>}
