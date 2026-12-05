@@ -16,7 +16,7 @@
 }
 
 @media (forced-colors: none) {
-  .reference-stage:has(> .reference-work) ~ :is(.reference-menu, .reference-contact)::backdrop {
+  .reference-stage:has(> .reference-work) ~ .reference-contact::backdrop {
     --portfolio-dialog-scrim: rgb(11 20 22 / .56);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -24,7 +24,6 @@
     transition-property: background-color;
   }
 
-  .reference-stage:has(> .reference-work) ~ .reference-menu .reference-menu-shell,
   .reference-stage:has(> .reference-work) ~ .reference-contact {
     background-color: #213338;
     -webkit-backdrop-filter: none;

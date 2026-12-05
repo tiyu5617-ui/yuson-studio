@@ -368,12 +368,12 @@ export function ArchivePage({ language, canManagePhotos = false }: { language: L
   </main>;
 }
 
-export function MenuCards({ route, language, go, onClose, mobileHome }: {
-  route: string; language: Language; go: Navigate; onClose: () => void;
-  mobileHome?: { footer: ReactNode; onContact: () => void };
+export function MenuCards({ route, language, go, onClose, onContact, mobileFooter }: {
+  route: string; language: Language; go: Navigate; onClose: () => void; onContact: () => void;
+  mobileFooter: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [closing, setClosing] = useState(false);
+  const [closeAction, setCloseAction] = useState<(() => void) | null>(null);
   const zh = language === 'zh';
   const title = zh ? '永聪个人作品集' : 'Yuson Studio.';
   const cards = [
@@ -392,46 +392,53 @@ export function MenuCards({ route, language, go, onClose, mobileHome }: {
     const modal = dialog.current;
     if (!modal) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const overflow = document.body.style.overflow;
     modal.showModal();
-    document.body.style.overflow = 'hidden';
     return () => {
       modal.close();
-      document.body.style.overflow = overflow;
       previous?.focus({ preventScroll: true });
     };
   }, []);
 
   useEffect(() => {
-    if (!closing) return;
+    if (!closeAction) return;
     const modal = dialog.current;
     const duration = modal ? getComputedStyle(modal).getPropertyValue('--menu-duration').trim() : '';
     const ms = (Number.parseFloat(duration) || 0) * (duration.endsWith('ms') ? 1 : 1000);
-    const timeout = window.setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
+    const timeout = window.setTimeout(() => {
+      // Release the top layer before the destination takes its view-transition snapshot.
+      modal?.close();
+      closeAction();
+    }, ms);
     return () => window.clearTimeout(timeout);
-  }, [closing, onClose]);
+  }, [closeAction]);
 
-  return <dialog id="portfolio-menu" className="reference-menu" ref={dialog} aria-labelledby="portfolio-menu-title"
-    data-closing={closing || undefined} data-mobile-home={Boolean(mobileHome) || undefined}
-    onCancel={event => { event.preventDefault(); setClosing(true); }}
-    onClick={event => { if (event.target === event.currentTarget) setClosing(true); }}>
-    <section className="reference-menu-shell">
+  function dismiss(action = onClose) {
+    setCloseAction(current => current ?? action);
+  }
+
+  const navigate: Navigate = (path, source, origin) => {
+    dismiss(path === route ? onClose : () => go(path, source, origin));
+  };
+
+  return <dialog id="portfolio-menu" className="reference-menu" ref={dialog} aria-label={zh ? '菜单' : 'Menu'}
+    data-closing={Boolean(closeAction) || undefined}
+    onCancel={event => { event.preventDefault(); dismiss(); }}
+    onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
+    <div className="reference-menu-glass" aria-hidden="true"/>
+    <section className="reference-menu-layout reference-menu-shell" inert={Boolean(closeAction)}>
       <header className="reference-menu-header">
         <span>{zh ? '菜单' : 'Menu'}</span>
-        <button type="button" className="reference-menu-close" onClick={() => setClosing(true)}>{zh ? '关闭' : 'Close'}</button>
+        <button type="button" className="reference-menu-close" onClick={() => dismiss()}>{zh ? '关闭' : 'Close'}</button>
       </header>
-      <div className="reference-menu-content">
+      <div className="reference-menu-content reference-menu-reveal">
         <div className="reference-menu-intro">
-          <h2 id="portfolio-menu-title">{title}</h2>
+          <h2>{title}</h2>
           <p>{zh ? '设计作品、摄影记录与个人简介。' : 'Works, photographs and profile.'}</p>
         </div>
         <nav className="reference-menu-cards" aria-label={zh ? '网站导航' : 'Site navigation'}>
           {cards.map(card => <a key={card.path} href={card.path} className={`reference-menu-card reference-menu-card--${card.kind}`}
             aria-current={route === card.path ? 'page' : undefined}
-            onClick={event => {
-              if (route !== card.path) { follow(event, card.path, go, event.currentTarget); return; }
-              follow(event, card.path, () => setClosing(true));
-            }}>
+            onClick={event => follow(event, card.path, navigate, event.currentTarget)}>
             <div className="reference-menu-card-copy">
               <span>{card.label}</span>
               <strong>{card.title}</strong>
@@ -444,18 +451,18 @@ export function MenuCards({ route, language, go, onClose, mobileHome }: {
         </nav>
       </div>
     </section>
-    {mobileHome && <div className="reference-menu-mobile">
-      <button type="button" className="reference-menu-mobile-close" onClick={() => setClosing(true)}>{zh ? '关闭' : 'Close'}</button>
-      <nav className="reference-menu-mobile-links" aria-label={zh ? '网站导航' : 'Site navigation'}>
+    <div className="reference-menu-layout reference-menu-mobile" inert={Boolean(closeAction)}>
+      <button type="button" className="reference-menu-toggle reference-menu-mobile-close" onClick={() => dismiss()}>{zh ? '关闭' : 'Close'}</button>
+      <nav className="reference-menu-mobile-links reference-menu-reveal" aria-label={zh ? '网站导航' : 'Site navigation'}>
         {mobileLinks.map(({ path, label, icon: Icon }) => <a key={path} href={path} aria-current={route === path ? 'page' : undefined}
-          onClick={event => follow(event, path, path === route ? () => setClosing(true) : go, event.currentTarget)}>
-          <Icon aria-hidden="true"/>{label}
+          onClick={event => follow(event, path, navigate, event.currentTarget)}>
+          <span>{label}</span><Icon aria-hidden="true"/>
         </a>)}
-        <a href="/contact" aria-haspopup="dialog" onClick={event => follow(event, '/contact', mobileHome.onContact)}>
-          <Mail aria-hidden="true"/>{zh ? '联系' : 'Contact'}
+        <a href="/contact" aria-haspopup="dialog" onClick={event => follow(event, '/contact', () => dismiss(onContact))}>
+          <span>{zh ? '联系' : 'Contact'}</span><Mail aria-hidden="true"/>
         </a>
       </nav>
-      <footer className="reference-menu-mobile-footer">{mobileHome.footer}</footer>
-    </div>}
+      <footer className="reference-menu-mobile-footer">{mobileFooter}</footer>
+    </div>
   </dialog>;
 }

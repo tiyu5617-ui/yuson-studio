@@ -263,7 +263,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     <div className="reference-stage" data-about-desktop={windowedAbout || undefined}>
       <a className="skip-link" href="#main">{t.skip}</a>
       <PortfolioHeader route={windowedCase ? '/cases' : route} language={language} go={go} menu={menu} contact={contact} onMenu={() => setMenu(true)}
-        onContact={() => setContact(true)} onLanguage={changeLanguage} menuMusicHost={route === '/' && menu ? menuMusicHost : null}/>
+        onContact={() => setContact(true)} onLanguage={changeLanguage} menuMusicHost={menu ? menuMusicHost : null}/>
       {(route === '/cases' || windowedCase || windowedAbout || (project && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/cases')) &&
         <WorkPage language={language} go={go}/>}
       {project ? <CaseStudy key={project.id} project={project} language={language} go={go} windowSource={caseWindowSource.current}
@@ -281,11 +281,11 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         route === '/cases' ? null :
         <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
           initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}
+      {route === '/' && menu && <div className="reference-menu-glass reference-menu-glass--scene" aria-hidden="true"/>}
     </div>
-    {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)} mobileHome={route === '/' ? {
-      footer: <><PortfolioClock language={language}/><div ref={setMenuMusicHost}/></>,
-      onContact: () => { setMenu(false); setContact(true); },
-    } : undefined}/>}
+    {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
+      onContact={() => { setMenu(false); setContact(true); }}
+      mobileFooter={<><PortfolioClock language={language}/><div ref={setMenuMusicHost}/></>}/>}
     {contact && <ContactPanel language={language} onClose={closeContact}/>}
   </div>;
 }

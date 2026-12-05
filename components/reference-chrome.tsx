@@ -62,7 +62,7 @@ export function PortfolioHeader({ route, language, go, menu, contact, onMenu, on
     </a>
     <nav className="reference-header-nav" aria-label={zh ? '网站导航' : 'Site navigation'}>
       {home && <div className="reference-home-language"><PortfolioLanguage language={language} onLanguage={onLanguage}/></div>}
-      <button type="button" aria-expanded={menu} aria-controls="portfolio-menu" onClick={onMenu}>{menu ? (zh ? '关闭' : 'Close') : (zh ? '菜单' : 'Menu')}</button>
+      <button type="button" className="reference-menu-toggle" aria-haspopup="dialog" aria-expanded={menu} aria-controls="portfolio-menu" onClick={onMenu}>{zh ? '菜单' : 'Menu'}</button>
       <button type="button" aria-expanded={contact} aria-controls="portfolio-contact" onClick={onContact}>{zh ? '联系' : 'Contact'}</button>
     </nav>
     <div className="reference-header-tools">

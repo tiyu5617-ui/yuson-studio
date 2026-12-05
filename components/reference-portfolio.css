@@ -277,17 +277,28 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   margin-inline: auto;
   object-fit: contain;
 }
-.reference-menu, .reference-menu::backdrop { --menu-duration: 400ms; }
+html:has(.reference-menu[open]) { overflow: hidden; }
+.reference-portfolio {
+  --menu-duration: 260ms;
+  --menu-ease: cubic-bezier(.22,.76,.2,1);
+  --menu-width: clamp(420px, 34vw, 520px);
+  --menu-edge: max(24px, env(safe-area-inset-right));
+  --menu-start: calc(100% - var(--menu-width) - var(--menu-edge));
+  --menu-mask: linear-gradient(to right, transparent calc(var(--menu-start) - 24vw),
+    rgb(0 0 0 / .19) calc(var(--menu-start) - 14vw), #000 calc(var(--menu-start) + 16px));
+  --menu-tint: rgb(8 16 20 / .33);
+}
 .reference-menu {
   --menu-ink: #f1f3f2;
   --menu-secondary: rgb(241 243 242 / .83);
   --menu-muted: rgb(241 243 242 / .72);
   --menu-gutter: 24px;
   position: fixed;
-  inset: max(var(--menu-gutter), env(safe-area-inset-top)) max(var(--menu-gutter), env(safe-area-inset-right)) max(var(--menu-gutter), env(safe-area-inset-bottom)) auto;
-  width: clamp(420px, 34vw, 520px);
+  inset: 0;
+  inline-size: 100%;
   max-width: none;
-  height: auto;
+  block-size: 100vh;
+  block-size: 100dvh;
   max-height: none;
   margin: 0;
   padding: 0;
@@ -296,26 +307,29 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   background: transparent;
   color: var(--menu-ink);
 }
-.reference-menu::backdrop {
-  background-color: var(--portfolio-dialog-scrim, rgb(11 20 22 / .12));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  mask-image: linear-gradient(rgb(0 0 0 / .12) 8%, #000 34%, #000 81%, rgb(0 0 0 / .18) 100%);
-  transition: background-color var(--menu-duration) ease-out, -webkit-backdrop-filter var(--menu-duration) ease-out, backdrop-filter var(--menu-duration) ease-out;
+.reference-menu::backdrop { background: transparent; }
+.reference-menu-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: var(--menu-mask);
+  mask-image: var(--menu-mask);
+  background: var(--menu-tint);
+  transition: opacity var(--menu-duration) var(--menu-ease);
 }
+.reference-menu-glass--scene { display: none; }
+.reference-menu-layout { transition: opacity var(--menu-duration) var(--menu-ease); }
+.reference-menu-reveal { transition: transform var(--menu-duration) var(--menu-ease); }
 .reference-menu-shell {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 14px;
-  height: 100%;
+  position: absolute;
+  inset: max(var(--menu-gutter), env(safe-area-inset-top)) var(--menu-edge) max(var(--menu-gutter), env(safe-area-inset-bottom)) auto;
+  inline-size: var(--menu-width);
   padding: 16px clamp(24px, 1.75vw, 28px) 24px;
-  box-sizing: border-box;
-  border: 1px solid rgb(241 243 242 / .16);
-  border-radius: 14px;
-  background: rgb(33 51 56 / .67);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  transition: opacity var(--menu-duration) var(--reference-ease), transform var(--menu-duration) var(--reference-ease);
 }
 .reference-menu-header {
   display: flex;
@@ -342,7 +356,6 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgb(241 243 242 / .38) transparent;
-  transition: opacity 280ms var(--reference-ease) 65ms;
 }
 .reference-menu-cards { display: grid; gap: 14px; }
 .reference-menu-card {
@@ -353,9 +366,7 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   min-height: clamp(150px, 18dvh, 178px);
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid rgb(241 243 242 / .08);
   border-radius: 10px;
-  background: rgb(36 56 61 / .20);
   color: inherit;
   text-decoration: none;
   transition: background-color 200ms var(--reference-ease);
@@ -377,111 +388,120 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
 .reference-menu-card:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 @media (hover: hover) and (pointer: fine) {
   .reference-menu-close:hover { opacity: .74; }
-  .reference-menu-card:hover { background-color: rgb(36 56 61 / .32); }
+  .reference-menu-card:hover { background-color: rgb(241 243 242 / .06); }
 }
-.reference-menu[data-closing]::backdrop {
-  background-color: transparent;
-  -webkit-backdrop-filter: blur(0);
-  backdrop-filter: blur(0);
-}
-.reference-menu[data-closing] .reference-menu-shell { opacity: 0; transform: translateX(24px); }
-.reference-menu[data-closing] .reference-menu-content { opacity: 0; transition-duration: 180ms; transition-delay: 0ms; }
+.reference-menu[data-closing] .reference-menu-glass,
+.reference-portfolio:has(> .reference-menu[data-closing]) .reference-menu-glass--scene { opacity: 0; }
+.reference-menu[data-closing] .reference-menu-layout { opacity: 0; }
+.reference-menu[data-closing] .reference-menu-reveal { transform: translateX(8px); }
 @starting-style {
-  .reference-menu[open]::backdrop { background-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
-  .reference-menu[open] .reference-menu-shell { opacity: 0; transform: translateX(24px); }
-  .reference-menu[open] .reference-menu-content { opacity: 0; }
+  .reference-menu[open] .reference-menu-glass,
+  .reference-menu-glass--scene,
+  .reference-menu[open] .reference-menu-layout { opacity: 0; }
+  .reference-menu[open] .reference-menu-reveal { transform: translateX(8px); }
 }
-@media (max-width: 900px) { .reference-menu { width: clamp(360px, 49vw, 420px); } }
-@media (max-width: 600px) {
-  .reference-menu {
-    --menu-gutter: 12px;
-    width: min(440px, calc(100% - max(var(--menu-gutter), env(safe-area-inset-left)) - max(var(--menu-gutter), env(safe-area-inset-right))));
-  }
-  .reference-menu-shell { padding: 10px 16px 16px; gap: 10px; }
-  .reference-menu-intro { margin-block-end: 17px; }
-  .reference-menu-intro h2 { font-size: 21px; }
-  .reference-menu-intro p { font-size: 13px; }
-  .reference-menu-cards { gap: 12px; }
-  .reference-menu-card { min-height: 138px; padding: 12px; gap: 8px; }
-  .reference-menu-card-copy strong { font-size: 23px; }
-}
+@media (max-width: 900px) { .reference-portfolio { --menu-width: clamp(360px, 49vw, 420px); } }
 @media (prefers-reduced-motion: reduce) {
-  .reference-menu::backdrop, .reference-menu-shell, .reference-menu-content, .reference-menu-card, .reference-menu .reference-menu-close { transition: none; }
+  .reference-portfolio { --menu-duration: 0ms; }
+  .reference-menu-card, .reference-menu .reference-menu-close, .reference-menu-reveal { transition: none; }
+  .reference-menu[data-closing] .reference-menu-reveal { transform: none; }
 }
 @media (forced-colors: active) {
   .reference-menu { --menu-ink: CanvasText; --menu-secondary: CanvasText; --menu-muted: CanvasText; }
-  .reference-menu::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .reference-menu-shell, .reference-menu-card { background: Canvas; border-color: CanvasText; }
+  .reference-menu::backdrop { background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .reference-menu-glass { display: none; }
 }
 
+.reference-menu-mobile { display: none; }
 @media (max-width: 760px) {
-  html[data-home-stack] .reference-menu[data-mobile-home] {
-    --menu-duration: 260ms;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100dvh;
-    margin: 0;
+  .reference-portfolio {
+    --mobile-header-gutter: max(clamp(16px, 4.5vw, 24px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --mobile-control-glass: rgb(25 26 28 / .66);
+    --mobile-control-edge: inset 0 0 0 1px rgb(241 243 242 / .09);
+    --menu-mask: linear-gradient(to right, transparent 8%, rgb(0 0 0 / .13) 31%, rgb(0 0 0 / .56) 56%, #000 78%),
+      linear-gradient(to top, rgb(0 0 0 / .88) 4%, transparent 16%);
+    --menu-tint: rgb(8 16 20 / .27);
   }
-  html[data-home-stack] .reference-menu[data-mobile-home]::backdrop {
-    --menu-duration: 260ms;
-    mask-image: none;
-    background-color: rgb(9 19 23 / .56);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-  }
-  html[data-home-stack] .reference-menu[data-mobile-home] .reference-menu-shell { display: none; }
-  html[data-home-stack] .reference-menu[data-mobile-home] .reference-menu-mobile {
+  .reference-menu-shell { display: none; }
+  .reference-menu-mobile {
+    position: relative;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     block-size: 100%;
-    padding: max(10px, env(safe-area-inset-top, 0px))
-      max(22px, env(safe-area-inset-right, 0px))
-      max(20px, env(safe-area-inset-bottom, 0px))
-      max(22px, env(safe-area-inset-left, 0px));
-    opacity: 1;
-    transition: opacity var(--menu-duration) var(--reference-ease);
+    padding: calc(5px + env(safe-area-inset-top, 0px)) var(--mobile-header-gutter)
+      max(18px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+    pointer-events: none;
   }
-  .reference-menu-mobile-close {
-    justify-self: end;
-    min-inline-size: 44px;
+  .reference-menu-mobile-close, .reference-menu-mobile-links, .reference-menu-mobile-footer .reference-music { pointer-events: auto; }
+  .reference-menu-mobile-close { justify-self: end; }
+  :is(.reference-menu-mobile-close, .reference-header--home:has(+ .reference-home[data-stack-home]) .reference-menu-toggle) {
+    position: relative;
+    isolation: isolate;
+    min-inline-size: 56px;
     min-block-size: 44px;
+    padding-inline: 8px;
+    border-radius: 99px;
     font-size: 12px;
-    text-align: end;
+    text-align: center;
+  }
+  :is(.reference-menu-mobile-close, .reference-header--home:has(+ .reference-home[data-stack-home]) .reference-menu-toggle)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 7px 0;
+    border-radius: inherit;
+    background: var(--mobile-control-glass);
+    box-shadow: var(--mobile-control-edge);
+  }
+  .reference-menu-mobile-close:focus-visible {
+    outline: 0;
+  }
+  .reference-menu-mobile-close:focus-visible::before {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
   }
   .reference-menu-mobile-links {
     display: grid;
+    justify-self: end;
     align-content: start;
-    gap: 6px;
+    justify-items: end;
     min-block-size: 0;
-    padding: clamp(9px, 3vh, 27px) 5px 12px;
+    max-inline-size: calc(100% + 10px);
+    padding: clamp(8px, 2.8dvh, 24px) 5px 10px;
     margin-inline: -5px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
   }
   .reference-menu-mobile-links a {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-block-size: 48px;
-    padding-inline-end: 10px;
-    width: fit-content;
+    justify-content: flex-end;
+    gap: 10px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-inline: 2px;
+    text-align: end;
     color: var(--menu-secondary);
-    font-size: 17px;
+    font-size: 15px;
     line-height: 1.35;
     text-decoration: none;
   }
   .reference-menu-mobile-links a[aria-current="page"], .reference-menu-mobile-links a:active { color: var(--menu-ink); }
-  .reference-menu-mobile-links svg { inline-size: 18px; block-size: 18px; stroke-width: 1.5; }
+  .reference-menu-mobile-links svg { flex: none; inline-size: 15px; block-size: 15px; stroke-width: 1.5; }
 
   .reference-menu-mobile-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .reference-menu-mobile-footer .reference-time-label { color: var(--menu-muted); }
   .reference-menu-mobile-footer .reference-time-label time { color: var(--menu-ink); }
+  .reference-stage:has(> .reference-home[data-stack-home]) ~ .reference-menu .reference-time-label,
+  .reference-stage:has(> .reference-home[data-stack-home]) ~ .reference-menu .reference-time-label time { color: #1e3338; }
   .reference-menu-mobile-footer .reference-music {
     display: flex;
     align-items: center;
     padding-inline: 5px;
     border-radius: 99px;
-    background: rgb(241 243 242 / .15);
+    background: var(--mobile-control-glass);
+    box-shadow: var(--mobile-control-edge);
   }
   .reference-menu-mobile-footer .reference-music button {
     display: grid;
@@ -493,23 +513,6 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   .reference-menu-mobile-footer .reference-music button:active { background: rgb(241 243 242 / .14); }
   .reference-menu-mobile-footer .reference-music button svg { inline-size: 14px; block-size: 14px; }
 
-  html[data-home-stack] .reference-menu[data-mobile-home][data-closing]::backdrop {
-    background-color: transparent;
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
-  }
-  html[data-home-stack] .reference-menu[data-mobile-home][data-closing] .reference-menu-mobile { opacity: 0; }
-  @starting-style {
-    html[data-home-stack] .reference-menu[data-mobile-home][open]::backdrop {
-      background-color: transparent;
-      -webkit-backdrop-filter: blur(0);
-      backdrop-filter: blur(0);
-    }
-    html[data-home-stack] .reference-menu[data-mobile-home][open] .reference-menu-mobile { opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html[data-home-stack] .reference-menu[data-mobile-home] .reference-menu-mobile { transition: none; }
-  }
 }
 
 .reference-project-switcher {
