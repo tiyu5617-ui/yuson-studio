@@ -313,10 +313,9 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
 .home-stack-card[data-cutout="navos-fx20"] .home-stack-cutout {
   inset: 50% 0 auto;
   transform: translateY(-50%);
-}
-.home-stack-card[data-cutout="navos-fx20"]:not([data-depth="0"]) .home-stack-cutout {
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, transparent, #000 4%, #000 91%, transparent);
+  /* Fade the residual shadow matte at the image bounds, outside the hardware silhouette. */
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 96%, transparent),
+    linear-gradient(to bottom, #000 93.5%, transparent);
   mask-composite: intersect;
 }
 .home-stack-card[data-cutout="navos-fx20"] .home-stack-cutout img { height: auto; }
