@@ -15,6 +15,7 @@ const projectCutouts: Record<string, string> = {
   '/projects/c15/c15-02.webp': '/media/home-cutouts/eufy-c15.webp',
   '/projects/c15/c15-landscape-hero.webp': '/media/home-cutouts/eufy-c15.webp',
   '/projects/node/node-hero.webp': '/projects/navos-fx20/home-cutout.webp',
+  '/projects/navos-fx20/product-still.webp': '/projects/navos-fx20/home-cutout.webp',
   '/projects/moca/moca-suit-three-view.webp': '/media/home-cutouts/moca.webp',
   '/projects/qinliy/qinliy-01.webp': '/media/home-cutouts/qinliy-flow.webp',
   '/projects/origo/colorful-laptop-01.webp': '/media/home-cutouts/origo-silver-black.webp',

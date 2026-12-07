@@ -50,7 +50,7 @@ const designNotes: Record<string, Record<Language, string>> = {
 const projectPreviews: Record<string, { image: string; tint: string }> = {
   visoo: { image: 'visoo/visoo-01.webp', tint: '#8bafa5' },
   'eufy-c15': { image: 'c15/c15-11.webp', tint: '#8297a4' },
-  'navos-fx20': { image: 'navos-fx20/stick-front.webp', tint: '#a194ad' },
+  'navos-fx20': { image: 'navos-fx20/product-still.webp', tint: '#a194ad' },
   moca: { image: 'moca/moca-01.webp', tint: '#90817a' },
   qinliy: { image: 'qinliy/qinliy-14.webp', tint: '#c19164' },
   origo: { image: 'origo/rear-three-quarter.webp', tint: '#7896b9' },

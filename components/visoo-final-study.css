@@ -1,0 +1,280 @@
+.case-reader-content:has(> .visoo-cover) {
+  --case-radius: 0px;
+  --visoo-edge: clamp(14px, 2.15cqw, 48px);
+  --visoo-gutter: clamp(7px, .65cqw, 15px);
+  --visoo-text-gap: clamp(17px, 2.4cqw, 54px);
+  --visoo-spread-gap: clamp(55px, 8cqh, 108px);
+  --visoo-type: clamp(13px, .86cqw, 16px);
+  --visoo-small: clamp(11px, .68cqw, 13px);
+  --visoo-caption: #656762;
+  --visoo-text: #454742;
+  --visoo-ink: #252723;
+  max-width: none;
+  gap: var(--visoo-spread-gap);
+  padding: 10px var(--visoo-edge) var(--visoo-spread-gap);
+}
+
+.case-viewer:has(.visoo-cover) {
+  --viewer-paper: #fdfdfc;
+  --viewer-ink: #242522;
+}
+
+.visoo-final-chapter,
+.visoo-hardware-spread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--visoo-gutter);
+  min-width: 0;
+  color: var(--visoo-text);
+  font-size: var(--visoo-type);
+  line-height: 1.64;
+}
+
+.visoo-final-chapter > * { grid-column: 1 / -1; min-width: 0; }
+
+.case-reader-content .visoo-final-chapter .visoo-chapter-title {
+  margin: 0;
+  color: var(--visoo-caption);
+  font-size: var(--visoo-type);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.visoo-chapter-title + .visoo-copy { margin-block-start: clamp(9px, 1.2cqh, 15px); }
+.visoo-copy { max-width: 44ch; }
+.visoo-final-chapter .visoo-copy p + p { margin-block-start: .7em; }
+
+.case-reader-content .visoo-final-chapter :is(figcaption, .visoo-cover-caption, .visoo-gallery-meta, .visoo-gallery-credits) {
+  padding-block-start: 6px;
+  color: var(--visoo-caption);
+  font-size: var(--visoo-small);
+  line-height: 1.5;
+}
+
+.visoo-final-chapter figcaption span { color: var(--visoo-ink); }
+
+.visoo-cover {
+  --visoo-cover-width: min(100%, calc(max(340px, 100cqh - 122px) * 1.781));
+  justify-items: center;
+}
+
+.visoo-cover :is(.visoo-cover-plate, .visoo-cover-caption) { width: var(--visoo-cover-width); }
+
+.visoo-cover-caption {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.visoo-cover-caption > div { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+
+.case-reader-content .visoo-cover-caption h2 {
+  margin: 0;
+  color: var(--visoo-ink);
+  font-size: clamp(15px, 1.05cqw, 20px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.visoo-cover-caption > p { text-align: end; }
+.visoo-context-spread,
+.visoo-direction-spread { display: grid; gap: clamp(32px, 5cqh, 72px); }
+
+.visoo-background-copy {
+  grid-column: 1 / span 3;
+  align-self: end;
+  padding-inline-end: var(--visoo-gutter);
+}
+
+.visoo-context-wear { grid-column: 4 / 8; }
+.visoo-context-charge { grid-column: 8 / span 5; }
+.visoo-background > figure { width: min(100%, calc(65cqh * var(--visoo-image-ratio))); }
+.visoo-background > figure:last-child { width: min(100%, calc(59cqh * var(--visoo-image-ratio))); }
+.visoo-background > figure img { filter: saturate(.62); }
+
+.visoo-research-copy {
+  grid-column: 1 / span 3;
+  padding-inline-end: var(--visoo-gutter);
+}
+
+.visoo-research-photos {
+  grid-column: 4 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--visoo-text-gap);
+}
+
+.case-reader-content .visoo-research-photos figure > img {
+  height: clamp(110px, 25cqh, 260px);
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.case-reader-content .visoo-research-photos figcaption {
+  max-width: none;
+  text-align: center;
+  padding-block-start: 10px;
+}
+
+.visoo-final-chapter .visoo-research-conclusion { margin-block-start: .7em; }
+.visoo-final-chapter .visoo-source-note {
+  margin-block-start: .75em;
+  color: var(--visoo-caption);
+  font-size: var(--visoo-small);
+}
+
+.visoo-exploration-board { grid-column: 1 / span 8; width: min(100%, calc(83cqh * 1.167)); }
+.visoo-exploration-copy { grid-column: 9 / -1; align-self: center; padding-inline-start: var(--visoo-gutter); }
+
+.visoo-direction-wear { grid-area: 1 / 1 / 3 / 4; }
+.visoo-direction-material { grid-area: 1 / 4 / 2 / 9; }
+.visoo-direction-pair {
+  grid-area: 1 / 9 / 3 / -1;
+  display: grid;
+  align-content: start;
+  gap: var(--visoo-gutter);
+}
+
+.case-reader-content .visoo-direction-object { width: 77%; justify-self: end; }
+.visoo-direction-copy { grid-area: 2 / 4 / 3 / 9; padding-block-start: 5px; }
+.visoo-direction :is(.visoo-direction-wear, .visoo-direction-material, .visoo-direction-pair) img { filter: saturate(.74); }
+
+.visoo-development > .visoo-chapter-title { grid-column: 1 / span 3; }
+.visoo-development-copy { grid-column: 4 / 10; max-width: 60ch; }
+.visoo-development-main { grid-column: 1 / span 8; }
+.visoo-development-secondary { grid-column: 9 / -1; }
+
+.visoo-module-plate { grid-column: 1 / span 7; width: min(100%, 83cqh); }
+.visoo-concept-context { grid-column: 8 / -1; display: grid; gap: clamp(14px, 2.6cqh, 34px); }
+.visoo-concept-context figure { width: min(100%, 63cqh); }
+.visoo-concept-copy { padding-inline-end: var(--visoo-gutter); }
+.visoo-concept-copy .visoo-copy p:first-child { color: var(--visoo-ink); font-size: 1.1em; }
+
+.visoo-recording-copy { grid-column: 1 / span 3; padding-inline-end: var(--visoo-gutter); }
+
+.visoo-modes {
+  grid-column: 4 / -1;
+  display: grid;
+  grid-template-columns: 1.1fr .91fr 1fr;
+  align-items: end;
+  gap: var(--visoo-gutter);
+}
+
+.visoo-modes figure { width: min(100%, 54cqh); }
+.visoo-modes figcaption { min-block-size: calc(var(--visoo-small) * 3 + 6px); }
+
+.visoo-hardware-spread { align-items: start; }
+.visoo-hardware-spread > section {
+  display: grid;
+  gap: var(--visoo-gutter);
+  grid-template-columns: minmax(0, 1fr);
+}
+.visoo-hardware-spread > .visoo-charging { grid-column: 1 / span 5; }
+.visoo-hardware-spread > .visoo-details { grid-column: 6 / -1; }
+.visoo-charging-copy, .visoo-detail-copy { margin-block-start: 4px; }
+.visoo-detail-closeups {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: var(--visoo-gutter);
+  align-items: start;
+}
+
+.visoo-gallery-triptych,
+.visoo-gallery-system { display: grid; align-items: start; gap: var(--visoo-gutter); }
+.visoo-gallery-triptych { grid-template-columns: 1fr 1.54fr 1fr; }
+.visoo-gallery-triptych :is(.visoo-gallery-wear, .visoo-gallery-handheld) {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.case-reader-content .visoo-gallery-triptych :is(.visoo-gallery-wear, .visoo-gallery-handheld) > img {
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.case-reader-content .visoo-gallery-triptych .visoo-gallery-handheld > img { object-position: center 44%; }
+
+.visoo-gallery-system {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  margin-block-start: clamp(14px, 2.2cqh, 30px);
+}
+
+.visoo-gallery-meta,
+.visoo-gallery-film { grid-column: 1 / span 6; }
+.visoo-gallery-credits { grid-column: 9 / -1; }
+.case-reader-content .visoo-gallery-meta h3 { margin: 0; }
+.visoo-gallery-credits :is(dl, dd) { margin: 0; }
+.visoo-gallery-credits dl { display: grid; gap: 4px; margin-block-end: 6px; }
+.visoo-gallery-credits dd { color: var(--visoo-ink); }
+.visoo-final-chapter :is(a, summary) { text-underline-offset: .2em; }
+.visoo-gallery-film summary,
+.visoo-reference-sources summary { width: fit-content; cursor: pointer; }
+.visoo-epilogue-copy { grid-column: 1 / span 6; }
+.visoo-epilogue-next { grid-column: 8 / -1; }
+.visoo-reference-sources {
+  grid-column: 1 / span 9;
+  margin-block-start: 12px;
+  color: var(--visoo-caption);
+  font-size: var(--visoo-small);
+}
+.visoo-reference-sources ul { margin: 8px 0 0; padding-inline-start: 16px; }
+.visoo-reference-sources li + li { margin-block-start: 3px; }
+
+@container (max-width: 940px) {
+  .visoo-background-copy,
+  .visoo-research-copy,
+  .visoo-recording-copy { grid-column: 1 / -1; margin-block-end: 9px; }
+  .visoo-context-wear { grid-column: 1 / span 6; }
+  .visoo-context-charge { grid-column: 7 / -1; }
+  .visoo-background > figure,
+  .visoo-background > figure:last-child { width: 100%; }
+  .visoo-research-photos,
+  .visoo-modes { grid-column: 1 / -1; }
+  .visoo-exploration-copy { grid-column: 1 / -1; grid-row: 1; padding-inline-start: 0; margin-block-end: 9px; }
+  .visoo-exploration-board { grid-column: 1 / -1; grid-row: 2; }
+  .visoo-direction-copy { grid-area: 3 / 1 / 4 / 9; }
+}
+
+@container (max-width: 630px) {
+  .case-reader-content:has(> .visoo-cover) {
+    --visoo-edge: 11px;
+    --visoo-gutter: 8px;
+    --visoo-text-gap: 12px;
+    --visoo-spread-gap: 47px;
+    padding-block-start: 4px;
+  }
+
+  .visoo-cover { --visoo-cover-width: 100%; }
+  .visoo-cover-caption > div { gap: 3px 7px; }
+  .visoo-background-copy,
+  .visoo-research-copy,
+  .visoo-recording-copy { margin-block-end: 5px; }
+
+  .case-reader-content .visoo-research-photos figure > img { height: clamp(72px, 24cqw, 140px); }
+
+  .visoo-direction-wear { grid-area: 1 / 1 / 3 / 6; }
+  .visoo-direction-material { grid-area: 1 / 6 / 2 / -1; }
+  .visoo-direction-pair { grid-area: 2 / 6 / 3 / -1; grid-template-columns: 1.05fr 1fr; }
+  .case-reader-content .visoo-direction-object { width: 100%; }
+  .visoo-direction-copy { grid-area: 3 / 1 / 4 / -1; }
+  .visoo-development > .visoo-chapter-title,
+  .visoo-development-copy, .visoo-development-main, .visoo-development-secondary,
+  .visoo-module-plate, .visoo-concept-context { grid-column: 1 / -1; }
+  .visoo-concept-context { grid-row: 1; display: flex; flex-direction: column-reverse; }
+  .visoo-module-plate { grid-row: 2; }
+  .visoo-concept-context figure, .visoo-module-plate { width: 100%; }
+  .visoo-hardware-spread { grid-template-columns: minmax(0, 1fr); row-gap: 34px; }
+  .visoo-hardware-spread > :is(.visoo-charging, .visoo-details) { grid-column: 1; }
+  .visoo-modes { grid-template-columns: minmax(0, 1fr); row-gap: 15px; justify-items: start; }
+  .visoo-modes figure { width: min(100%, 480px); }
+  .visoo-gallery-triptych { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .visoo-gallery-triptych .visoo-gallery-hero { grid-area: 1 / 1 / 2 / -1; }
+  .visoo-gallery-system { grid-template-columns: minmax(0, 1fr); }
+  .visoo-gallery-detached { width: 66%; justify-self: end; }
+  .visoo-gallery-credits, .visoo-gallery-meta, .visoo-gallery-film,
+  .visoo-epilogue-copy, .visoo-epilogue-next, .visoo-reference-sources { grid-column: 1 / -1; }
+}

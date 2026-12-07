@@ -92,8 +92,9 @@ function CaseMedia({ item, title, zh, opening, suspended, onExpand, previewSrc }
   </div>;
 }
 
-export function CaseStudy({ project, language, go, onClose, windowSource }: {
-  project: Project; language: Language; go: Navigate; onClose: () => void; windowSource?: DOMRect | null;
+export function CaseStudy({ project, language, go, onLanguage, onClose, windowSource }: {
+  project: Project; language: Language; go: Navigate; onLanguage: (language: Language) => void;
+  onClose: () => void; windowSource?: DOMRect | null;
 }) {
   const p = useMemo(() => localizedProject(project, language), [project, language]);
   const slides = useMemo(() => casePresentation(caseStoryboard(p, language)).map(page => editableCasePage(page, p.id, language)), [p, language]);
@@ -235,11 +236,11 @@ export function CaseStudy({ project, language, go, onClose, windowSource }: {
   const nextLabel = `${zh ? '下一个项目' : 'Next project'}: ${localizedProject(next, language).title}`;
 
   if (isVisoo) {
-    return <VisooCaseViewer title={title} year={p.year} category={category} zh={zh} sections={mapSections} onClose={onClose}
-      windowSource={windowSource}/>;
+    return <VisooCaseViewer title={title} year={p.year} category={category} zh={zh} sections={mapSections} onClose={onClose} go={go}
+      onLanguage={onLanguage} windowSource={windowSource}/>;
   }
 
-  return <CaseEditorialContext value={{ projectId: p.id, title, year: p.year, category, zh, onClose, windowSource }}>
+  return <CaseEditorialContext value={{ projectId: p.id, title, year: p.year, category, zh, onLanguage, onClose, windowSource }}>
     {p.id === 'eufy-c15' ? <C15EditorialStory
       project={p} title={title} category={category} pages={slides} language={language} go={go}
       previous={{ href: `/project/${previous.id}`, title: localizedProject(previous, language).title }}
@@ -283,7 +284,6 @@ export function CaseStudy({ project, language, go, onClose, windowSource }: {
       renderVideo={(src, poster, label) => <CaseVideo src={src} poster={poster} label={label} zh={zh}
         suspended={Boolean(expanded)} preload="metadata"/>}/> : p.id === 'navos-fx20' ? <NavosImageStory
       title={title} category={category} lead={paragraphs[0] || overview.title || p.intro} language={language} template={heroImage}
-      hero={renderMedia(heroImage)}
       film={chapters.length > 0 && chapters.map(renderChapter)}
       previous={{ href: `/project/${previous.id}`, title: localizedProject(previous, language).title }}
       next={{ href: `/project/${next.id}`, title: localizedProject(next, language).title }}

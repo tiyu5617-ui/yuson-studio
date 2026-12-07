@@ -13,43 +13,6 @@ const renders = [
   ['studio-stick-in-hand', 'Hand gripping the joystick', '手持摇杆，拇指位于顶部控制区'],
 ] as const;
 
-const overview = [
-  ['stick-profile', 'Joystick profile', '飞行摇杆独立视角'],
-  ['throttle-angle', 'Throttle three-quarter view', '油门推杆三分之四视角'],
-] as const;
-
-const details = [
-  ['stick-controls', 'Thumb controls', '摇杆拇指控制区'],
-  ['stick-trigger', 'Trigger and grip', '扳机与握持区'],
-  ['stick-head', 'Joystick head', '摇杆顶部'],
-  ['throttle-controls', 'Throttle controls', '油门推杆控制区'],
-  ['base-controls', 'Base buttons', '底座按键'],
-  ['throttle-end', 'Throttle end detail', '油门推杆端部'],
-] as const;
-
-const views = [
-  ['set-front', 'Set from the front', '套装前视'],
-  ['stick-grip', 'Grip silhouette', '握把轮廓'],
-  ['base-trim', 'Base trim and controls', '底座饰条和控制区'],
-  ['stick-front', 'Joystick front view', '摇杆正视'],
-  ['base-profile', 'Joystick base profile', '摇杆底座侧视'],
-  ['base-joint', 'Joystick base joint', '摇杆底座连接处'],
-  ['stick-side', 'Joystick side detail', '摇杆侧面细节'],
-  ['throttle-dark', 'Throttle studio view', '油门推杆暗底渲染'],
-  ['throttle-base', 'Throttle base detail', '油门推杆底座细节'],
-  ['throttle-profile', 'Throttle profile', '油门推杆侧视'],
-  ['alternate-top', 'Set from above', '套装俯视'],
-  ['alternate-bases', 'Base arrangement from above', '底座布局俯视'],
-  ['alternate-front', 'Dark finish front view', '深色方案正面'],
-  ['alternate-angle', 'Dark finish angled view', '深色方案斜视'],
-] as const;
-
-const exploration = [
-  ['exploration-set', 'Early silver and purple set', '早期银紫套装'],
-  ['exploration-stick', 'Early joystick form', '早期摇杆造型'],
-  ['exploration-throttle', 'Early throttle form', '早期油门推杆造型'],
-] as const;
-
 const gripPrototypes = [
   ['prototype-grip-front', 'Clay grip mockup from the front', '握把泥模正视'],
   ['prototype-grip-side', 'Clay grip mockup in profile', '握把泥模侧视'],
@@ -69,13 +32,12 @@ const assemblyPrototypes = [
   ['prototype-set-angle', 'Assembled joystick and throttle from above', '摇杆与油门推杆整机俯视'],
 ] as const;
 
-export function NavosImageStory({ title, category, lead, language, template, hero, film, previous, next, go, renderImage }: {
+export function NavosImageStory({ title, category, lead, language, template, film, previous, next, go, renderImage }: {
   title: string;
   category: string;
   lead?: string;
   language: Language;
   template: CasePage;
-  hero: ReactNode;
   film: ReactNode;
   previous: { href: string; title: string };
   next: { href: string; title: string };
@@ -109,41 +71,17 @@ export function NavosImageStory({ title, category, lead, language, template, her
         <a href="#gallery">{zh ? '项目图像' : 'Images'}</a>
         <a href="#sources">{zh ? '项目详情' : 'Project details'}</a>
       </CaseAlbumIntro>
-      <section id="gallery" aria-label={zh ? '飞行摇杆与油门推杆' : 'Joystick and throttle'}>
+      <section id="gallery" aria-label={zh ? '飞行摇杆与油门推杆' : 'Joystick and throttle'} data-case-layout="feature">
         <div className="navos-album-grid navos-album-renders">{renders.slice(1).map(photo => visual(photo))}</div>
-        <div id="navos-set-title" className="navos-album-grid">{overview.map(photo => visual(photo))}</div>
-        {hero}
-      </section>
-
-      <section id="navos-detail-title" className="navos-album-spread" aria-label={zh ? '握持与控制布局' : 'Grip and control layout'}>
-        <div data-viewer-group>
-          <div className="navos-album-grid navos-album-controls">{details.slice(0, 3).map(photo => visual(photo))}</div>
-          <p className="case-album-caption">{zh ? '摇杆的拇指控制区、扳机与顶部。' : 'Thumb controls, trigger and joystick head.'}</p>
-        </div>
-        <div data-viewer-group>
-          <div className="navos-album-grid navos-album-controls">{details.slice(3).map(photo => visual(photo))}</div>
-          <p className="case-album-caption">{zh ? '油门推杆与底座的控制细节。' : 'Controls on the throttle and base.'}</p>
-        </div>
       </section>
 
       {film && <div className="navos-album-spread navos-album-film">{film}</div>}
-
-      <div className="navos-album-spread">
-        <details id="product-views" className="navos-image-archive">
-          <summary>{zh ? '展开更多产品视角' : 'More product views'}</summary>
-          <div className="navos-album-grid">{views.map(photo => visual(photo))}</div>
-        </details>
-        <details id="form-exploration" className="navos-image-archive">
-          <summary>{zh ? '查看早期银紫色方案' : 'Early silver and purple exploration'}</summary>
-          <div className="navos-album-grid navos-album-overview">{exploration.map(photo => visual(photo))}</div>
-        </details>
-      </div>
 
       <section id="navos-prototypes" className="case-photo-spread case-photo-spread--navos"
         aria-label={zh ? '原型与实物' : 'Prototypes and hardware'}
         data-case-spread={zh ? '摇杆与油门推杆的握把泥模、3D 打印原型、工作台记录与整机实拍。' :
           'Clay grip studies, 3D-printed mockups, workbench views and photos of the assembled joystick and throttle.'}>
-        <div className="case-photo-row">{gripPrototypes.map(photo => visual(photo, true))}</div>
+        <div className="case-photo-row" data-case-layout="feature">{gripPrototypes.map(photo => visual(photo, true))}</div>
         <div className="case-photo-row">{assemblyPrototypes.map(photo => visual(photo, true))}</div>
       </section>
 

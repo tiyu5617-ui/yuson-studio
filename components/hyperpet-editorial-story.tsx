@@ -70,7 +70,7 @@ export function HyperpetEditorialStory({ title, year, language, hero, sourceUrl,
         </div>
       </section>
 
-      <section id="story-structure" className="hyperpet-spread" aria-labelledby="hyperpet-structure-title">
+      <section id="story-structure" className="hyperpet-spread" aria-labelledby="hyperpet-structure-title" data-case-layout="feature">
         <div className="hyperpet-grid hyperpet-structure">
           {image('06', 'Separated components and internal layout', '部件分离与内部布局')}
           {image('05', 'Open configuration', '打开状态')}

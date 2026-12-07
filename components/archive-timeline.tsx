@@ -28,7 +28,7 @@ function FilmSequence({ photos, index, onIndex, zh, jump }: {
 
   function paint() {
     const { width, height } = bounds.current;
-    const mobile = width <= 660;
+    const mobile = width <= 760;
     for (const [i, photo] of photosByIndex.current) {
       const offset = i - position.current;
       const distance = Math.abs(offset);
@@ -37,9 +37,11 @@ function FilmSequence({ photos, index, onIndex, zh, jump }: {
       const step = Math.sign(offset) * (separation + (mobile ? .027 : .012) * distance);
       const x = step * width;
       const y = -step * height * (mobile ? .88 : .98);
-      const z = focus * 16 - offset * 4;
-      const scale = .78 + .22 * focus;
-      photo.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateX(-29deg) rotateY(-43deg) scale(${scale})`;
+      const z = focus * (mobile ? 136 : 16) - offset * 4;
+      const scale = mobile ? .68 + .32 * focus : .78 + .22 * focus;
+      const tiltX = mobile ? -24 + 12 * focus : -29;
+      const tiltY = mobile ? -39 + 22 * focus : -43;
+      photo.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${scale})`;
       photo.style.opacity = String(limit(1.08 - distance * .009, .65, 1));
     }
     const nearest = limit(Math.round(position.current), 0, max);

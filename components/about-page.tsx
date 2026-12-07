@@ -1,20 +1,19 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { X } from 'lucide-react';
 import type { Language } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
-import { emptySiteContent, identityCopy, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
+import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
 import { workProjectListing } from '@/lib/work-project-listing';
 import { RecognitionCarousel } from './about-recognition';
 import { CaseVideo } from './case-video';
-import { CaseViewerWindow } from './case-viewer-window';
 import { follow, PortfolioLanguage, type Navigate } from './reference-chrome';
 import './about-page.css';
 
 type AboutPageProps = {
   language: Language;
   navigate: Navigate;
-  source?: DOMRect | null;
   onClose: () => void;
   onLanguage: (language: Language) => void;
 };
@@ -38,21 +37,25 @@ export const aboutCopy = {
   en: {
     biography: biographies.en.join('\n\n'),
     introduction: 'Introduction',
-    experience: 'Experience',
+    work: 'Work',
+    experience: 'Work experience',
     projectExperience: 'Projects',
     education: 'Education',
     school: 'Huizhou University',
     subject: 'Product Design',
     designer: 'Industrial Designer',
     intern: 'Industrial Design Intern',
-    archive: 'Photography archive',
     resume: 'Résumé',
-    film: 'Original opening film',
+    film: 'Industrial design short film',
+    philosophy: 'Design philosophy',
+    filmNote: 'The film begins with a hand and a tool. My approach to industrial design starts there too. I observe how people use an object and let that action guide its form, materials and construction.',
+    showPhoto: 'View portrait',
     photoAlt: 'Black-and-white portrait of YUSON',
   },
   zh: {
     biography: biographies.zh.join('\n\n'),
     introduction: '自我介绍',
+    work: '工作经历',
     experience: '工作经历',
     projectExperience: '项目经历',
     education: '教育背景',
@@ -60,9 +63,11 @@ export const aboutCopy = {
     subject: '产品设计',
     designer: '工业设计师',
     intern: '工业设计实习生',
-    archive: '摄影档案',
     resume: '简历',
-    film: '原开场短片',
+    film: '工业设计短片',
+    philosophy: '设计理念',
+    filmNote: '短片从一只手和一件工具出发。我的工业设计也从这里开始。先观察人怎样使用物件，再让动作和需求决定产品的形态、材料与结构。',
+    showPhoto: '查看照片',
     photoAlt: '永聪的黑白肖像',
   },
 } as const;
@@ -73,144 +78,131 @@ const employment = [
   { studio: 'Zero Gravity Industrial Design', years: '2020–2021', role: 'intern' },
 ] as const;
 
-const chapters = [
-  { id: 'about-title', key: 'introduction' },
-  { id: 'about-experience-title', key: 'experience' },
-  { id: 'about-projects-title', key: 'projectExperience' },
-] as const;
-
-export function AboutPage({ language, navigate, source, onClose, onLanguage }: AboutPageProps) {
+export function AboutPage({ language, navigate, onClose, onLanguage }: AboutPageProps) {
   useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
   const t = aboutCopy[language];
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLDivElement>(null);
-  const chapterJump = useRef<{ index: number; scrollTop: number } | null>(null);
-  const [activeSection, setActiveSection] = useState(0);
-  const name = siteText('en', 'home.name', identityCopy.en.name);
-  const localName = siteText('zh', 'home.name', identityCopy.zh.name);
-  const role = siteText(language, 'home.role', identityCopy[language].role);
+  const projectDisclosure = useRef<HTMLDetailsElement>(null);
+  const [closing, setClosing] = useState(false);
+  const [introPinned, setIntroPinned] = useState(false);
+  const [introHovered, setIntroHovered] = useState(false);
+  const introVisible = introPinned || introHovered;
   const introduction = siteText(language, 'about.biography', t.biography).trim().split(/\r?\n(?:[ \t]*\r?\n)+/);
 
-  const syncSection = useCallback(() => {
-    const viewport = rail.current;
-    if (!viewport?.clientHeight) return;
-    const jump = chapterJump.current;
-    if (jump && Math.abs(viewport.scrollTop - jump.scrollTop) < 1) {
-      setActiveSection(jump.index);
-      return;
+  useLayoutEffect(() => {
+    const modal = dialog.current;
+    if (!modal) return;
+    modal.showModal();
+    closeButton.current?.focus({ preventScroll: true });
+    const savedScroll = window.history.state?.aboutProjectScroll;
+    if (typeof savedScroll === 'number' && projectDisclosure.current) {
+      projectDisclosure.current.open = true;
+      rail.current?.scrollTo({ top: savedScroll, behavior: 'instant' });
     }
-    chapterJump.current = null;
-    const top = viewport.getBoundingClientRect().top;
-    const readingLine = top + Math.min(150, Math.max(56, viewport.clientHeight * .18));
-    const atEnd = viewport.scrollTop > 0 && viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 2;
-    const current = atEnd ? chapters.length - 1 : chapters.findLastIndex(({ id }) => {
-      const heading = viewport.querySelector(`#${id}`);
-      return heading !== null && heading.getBoundingClientRect().top <= readingLine;
-    });
-    setActiveSection(Math.max(0, current));
+    return () => modal.close();
   }, []);
 
-  useLayoutEffect(() => {
-    const viewport = rail.current;
-    if (!viewport) return;
-    const savedScroll = window.history.state?.aboutProjectScroll;
-    if (typeof savedScroll === 'number') viewport.scrollTo({ top: savedScroll, behavior: 'instant' });
-    const observer = new ResizeObserver(syncSection);
-    observer.observe(viewport);
-    if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
-    return () => observer.disconnect();
-  }, [syncSection]);
-
-  function goToChapter(id: string, index: number) {
-    const viewport = rail.current;
-    const heading = viewport?.querySelector<HTMLElement>(`#${id}`);
-    if (!viewport || !heading) return;
-    const top = heading.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop - 24;
-    viewport.scrollTo({ top: index === 0 ? 0 : top, behavior: 'instant' });
-    chapterJump.current = { index, scrollTop: viewport.scrollTop };
-    heading.focus({ preventScroll: true });
-    syncSection();
-  }
+  useEffect(() => {
+    const modal = dialog.current;
+    if (!closing || !modal) return;
+    const duration = getComputedStyle(modal).getPropertyValue('--about-overlay-duration').trim();
+    const ms = (Number.parseFloat(duration) || 0) * (duration.endsWith('ms') ? 1 : 1000);
+    const timer = window.setTimeout(() => {
+      modal.close();
+      onClose();
+    }, ms);
+    return () => window.clearTimeout(timer);
+  }, [closing, onClose]);
 
   const openProject: Navigate = (path, opener, origin) => {
     window.history.replaceState({ ...window.history.state, aboutProjectScroll: rail.current?.scrollTop }, '');
     navigate(path, opener, origin);
   };
 
-  return <CaseViewerWindow projectId="about" title={t.resume} zh={language === 'zh'} source={source}
-    onClose={onClose} rail={rail}
-    renderTitleBar={({ controls, startDrag, moveDrag, endDrag }) => <header className="case-viewer-band about-window-band"
-      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
-      <div className="case-window-title-group">
-        {controls}
-        <div className="case-viewer-identity">
-          <h1 id="case-window-title" tabIndex={-1}>{language === 'zh' ? localName : name} <span>/ {t.resume}</span></h1>
-          <p>{role}</p>
-        </div>
-      </div>
-      <nav className="case-viewer-dial about-window-index" aria-label={language === 'zh' ? '简历章节' : 'Résumé sections'}>
-        {chapters.map(({ id, key }, index) => <button key={id} type="button" aria-controls={id}
-          aria-current={index === activeSection ? 'location' : undefined} onClick={() => goToChapter(id, index)}>
-          <span>{t[key]}</span>
-          <span className="case-viewer-dial-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-        </button>)}
-      </nav>
+  return <dialog className="about-overlay" ref={dialog} aria-labelledby="about-resume-heading" data-closing={closing || undefined}
+    onCancel={event => { event.preventDefault(); setClosing(true); }}
+    onClick={event => {
+      if (event.target === event.currentTarget || event.target === rail.current ||
+        (event.target instanceof HTMLElement && event.target.classList.contains('about-layout'))) setClosing(true);
+    }}>
+    <div className="about-overlay-actions" inert={closing}>
       <PortfolioLanguage language={language} onLanguage={onLanguage}/>
-    </header>}>
-    <div className="about-page" ref={rail} role="region" aria-labelledby="case-window-title" tabIndex={0} onScroll={syncSection}>
+      <button type="button" className="about-overlay-close" aria-label={language === 'zh' ? '关闭简历' : 'Close résumé'}
+        ref={closeButton} onClick={() => setClosing(true)}><X aria-hidden="true"/></button>
+    </div>
+    <div className="about-page" ref={rail} tabIndex={0} inert={closing}>
       <div className="about-layout">
-        <figure className="about-visual">
-          <img className="about-photo" src="/yuson-about-portrait.png" width={1356} height={2048}
-            alt={t.photoAlt} fetchPriority="high"/>
-          <figcaption>
-            <a href="/archive" onClick={event => follow(event, '/archive', navigate)}>{t.archive}</a>
-          </figcaption>
-        </figure>
-
-        <div className="about-resume">
-          <section className="about-intro" id="about-title" tabIndex={-1} aria-label={t.introduction}>
+        <div className="about-visual" data-intro={introVisible || undefined}
+          onPointerEnter={event => { if (event.pointerType === 'mouse') setIntroHovered(true); }}
+          onPointerLeave={() => setIntroHovered(false)}>
+          <div className="about-portrait-image" aria-hidden={introVisible}>
+            <img className="about-photo" src="/yuson-about-portrait.png" width={1356} height={2048}
+              alt={t.photoAlt} fetchPriority="high"/>
+          </div>
+          <section className="about-intro" id="about-title" aria-labelledby="about-intro-heading" aria-hidden={!introVisible}>
+            <h2 id="about-intro-heading">{t.introduction}</h2>
             <div className="about-prose">
               {introduction.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </div>
           </section>
-
-          <section className="about-experience" aria-labelledby="about-experience-title">
-            <h2 className="about-chapter-title" id="about-experience-title" tabIndex={-1}>{t.experience}</h2>
-            <ul className="about-entries" role="list">
-              {employment.map(({ studio, years, role: job }) => <li className="about-entry" key={studio}>
-                <span className="about-entry-name" lang="en">{studio}</span>
-                <span>{t[job]}</span>
-                <span className="about-year">{years}</span>
-              </li>)}
-            </ul>
-            <h3 className="about-chapter-title about-education-title" id="about-education-title">{t.education}</h3>
-            <div className="about-entry" aria-labelledby="about-education-title">
-              <span className="about-entry-name">{t.school}</span>
-              <span>{t.subject}</span>
-            </div>
-          </section>
-
-          <section className="about-projects" aria-labelledby="about-projects-title">
-            <h2 className="about-chapter-title" id="about-projects-title" tabIndex={-1}>{t.projectExperience}</h2>
-            <ul className="about-entries" role="list">
-              {projects.map(project => {
-                const { id, title, category, year, yearNote } = workProjectListing(project, language);
-                const path = `/project/${id}`;
-                return <li className="about-entry" key={id}>
-                  <a className="about-entry-name" href={path} onClick={event => follow(event, path, openProject, event.currentTarget)}>{title}</a>
-                  <span>{category}</span>
-                  <span className="about-year" title={yearNote}>{year}</span>
-                </li>;
-              })}
-            </ul>
-          </section>
+          <button className="about-intro-toggle" type="button"
+            aria-controls="about-title" aria-expanded={introVisible}
+            onClick={() => { setIntroPinned(!introVisible); setIntroHovered(false); }}>
+            {introVisible ? t.showPhoto : t.introduction}
+          </button>
         </div>
+
+        <div className="about-history">
+          <section className="about-resume" aria-labelledby="about-resume-heading">
+            <h2 id="about-resume-heading" className="about-card-heading">{t.resume}</h2>
+            <details className="about-resume-group" name="about-resume" open>
+              <summary id="about-experience-title">{t.experience}</summary>
+              <ul className="about-entries" role="list">
+                {employment.map(({ studio, years, role: job }) => <li className="about-entry" key={studio}>
+                  <span className="about-entry-name" lang="en">{studio}</span>
+                  <span className="about-entry-role">{t[job]}</span>
+                  <span className="about-year">{years}</span>
+                </li>)}
+              </ul>
+            </details>
+
+            <details className="about-resume-group" name="about-resume">
+              <summary id="about-education-title">{t.education}</summary>
+              <div className="about-entry">
+                <span className="about-entry-name">{t.school}</span>
+                <span className="about-entry-role">{t.subject}</span>
+              </div>
+            </details>
+
+            <details className="about-resume-group about-projects" name="about-resume" ref={projectDisclosure}>
+              <summary id="about-projects-title">{t.projectExperience}</summary>
+              <ul className="about-entries" role="list">
+                {projects.map(project => {
+                  const { id, title, category, year, yearNote } = workProjectListing(project, language);
+                  const path = `/project/${id}`;
+                  return <li className="about-entry" key={id}>
+                    <a className="about-entry-name" href={path} onClick={event => follow(event, path, openProject, event.currentTarget)}>{title}</a>
+                    <span className="about-entry-role">{category}</span>
+                    <span className="about-year" title={yearNote}>{year}</span>
+                  </li>;
+                })}
+              </ul>
+            </details>
+          </section>
+          <RecognitionCarousel language={language}/>
+        </div>
+
         <figure className="about-film">
           <CaseVideo src="/media/site-entry.mp4" poster="/media/resume-film-poster.webp"
-            label={t.film} zh={language === 'zh'} suspended={false}/>
-          <figcaption id="about-film-caption" tabIndex={-1}>{t.film}</figcaption>
+            label={t.film} zh={language === 'zh'} suspended={closing} autoPlay loop showControls={false}/>
+          <figcaption id="about-film-caption">
+            <h2>{t.philosophy}</h2>
+            <p>{t.filmNote}</p>
+          </figcaption>
         </figure>
-        <RecognitionCarousel language={language}/>
       </div>
     </div>
-  </CaseViewerWindow>;
+  </dialog>;
 }

@@ -2,11 +2,10 @@
 
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
-import { visibleViewerSpread } from './case-viewer-position';
 import './case-viewer-window.css';
 
 type Position = { x: number; y: number };
-type ReadingPosition = { spread: HTMLElement; fraction: number; top: number; spreadTop: number };
+type ReadingPosition = { top: number } | { block: HTMLElement; fraction: number };
 type TitleBar = {
   controls: ReactNode;
   startDrag: (event: PointerEvent<HTMLElement>) => void;
@@ -17,31 +16,27 @@ type TitleBar = {
 const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function readPosition(rail: HTMLDivElement): ReadingPosition | null {
-  const spread = visibleViewerSpread(rail);
-  return spread ? {
-    spread,
-    fraction: Math.max(0, rail.scrollLeft - spread.offsetLeft) / Math.max(spread.offsetWidth - rail.clientWidth, 1),
-    top: rail.scrollTop,
-    spreadTop: spread.scrollTop,
-  } : null;
+function readPosition(rail: HTMLDivElement): ReadingPosition {
+  if (!rail.hasAttribute('data-case-reading-flow')) return { top: rail.scrollTop };
+  const blocks = Array.from(rail.querySelectorAll<HTMLElement>('[data-case-reading-stop]'));
+  const block = blocks.findLast(item => item.offsetTop <= rail.scrollTop);
+  return block
+    ? { block, fraction: (rail.scrollTop - block.offsetTop) / Math.max(block.offsetHeight, 1) }
+    : { top: rail.scrollTop };
 }
 
 function restorePosition(rail: HTMLDivElement, position: ReadingPosition | null) {
   if (!position) return;
-  const { spread, fraction, top, spreadTop } = position;
-  const left = spread.offsetLeft + Math.max(0, spread.offsetWidth - rail.clientWidth) * fraction;
-  rail.scrollTo({ left, top, behavior: 'instant' });
-  spread.scrollTop = spreadTop;
+  const top = 'top' in position ? position.top : position.block.offsetTop + position.block.offsetHeight * position.fraction;
+  rail.scrollTo({ top, behavior: 'instant' });
 }
 
 function transformFrom(rect: DOMRect, target: DOMRect) {
   return `translate(${rect.left - target.left}px, ${rect.top - target.top}px) scale(${rect.width / target.width}, ${rect.height / target.height})`;
 }
 
-export function CaseViewerWindow({ projectId, tone, title, zh, source, onClose, rail, renderTitleBar, children }: {
+export function CaseViewerWindow({ projectId, title, zh, source, onClose, rail, renderTitleBar, children }: {
   projectId: string;
-  tone?: 'dark';
   title: string;
   zh: boolean;
   source?: DOMRect | null;
@@ -105,7 +100,7 @@ export function CaseViewerWindow({ projectId, tone, title, zh, source, onClose, 
       motion.current?.cancel();
       if (element.open) element.close();
     };
-  }, []);
+  }, [rail]);
 
   function applyPosition(element: HTMLDialogElement, next: Position) {
     position.current = next;
@@ -212,7 +207,7 @@ export function CaseViewerWindow({ projectId, tone, title, zh, source, onClose, 
       onClick={restore} aria-label={label(`Restore ${title} window`, `恢复 ${title} 窗口`)}>
       <span>{title}</span> <span>{label('Restore', '恢复')}</span>
     </button>
-    <dialog ref={dialog} className="case-viewer-window" data-tone={tone} aria-labelledby="case-window-title"
+    <dialog ref={dialog} className="case-viewer-window" aria-labelledby="case-window-title"
       onCancel={event => { event.preventDefault(); onClose(); }}>
       <main className="case-viewer" lang={zh ? 'zh-CN' : 'en'} data-project={projectId} data-case-viewer>
         {renderTitleBar({ controls, startDrag, moveDrag, endDrag })}

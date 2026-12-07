@@ -150,7 +150,8 @@ export function OrigoEditorialStory({ title, language, template, video, next, re
 
     <div id="gallery" className="case-album-inner">
       {chapters.map(chapter => <section key={chapter.id} id={`story-${chapter.id}`}
-        className="origo-spread" aria-label={chapter.title[index]}>
+        className="origo-spread" aria-label={chapter.title[index]}
+        data-case-layout={chapter.id === 'functional' ? 'feature' : chapter.id === 'lineup' ? 'full' : undefined}>
         {chapter.images ? <div className={`origo-grid origo-grid-${chapter.id}`}>
           {chapter.images.map(image => <figure className="case-story-item" key={image[0]} id={`origo-${image[0]}`}>
             {media(image)}

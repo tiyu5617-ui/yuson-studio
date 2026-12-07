@@ -82,17 +82,20 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  min-height: 40px;
+  min-height: var(--studio-touch-target, 44px);
   padding: 0 14px;
   border: 1px solid rgb(227 241 239 / .28);
-  border-radius: 8px;
+  border-radius: var(--studio-control-radius, 10px);
   background: rgb(25 42 46 / .89);
   box-shadow: 0 4px 18px rgb(12 20 23 / .15);
   color: #f1f3f2;
-  font-size: 13px;
+  font-size: var(--studio-ui-size, 12px);
+  touch-action: manipulation;
 }
 .case-window-restore:not([data-shown]) { visibility: hidden; pointer-events: none; }
 .case-window-restore span + span { color: #c6d4d4; font: 400 11px var(--font-mono); }
+.case-window-restore:focus-visible { outline: 1px solid var(--studio-focus-color, currentColor); outline-offset: var(--studio-focus-offset, 3px); }
+.case-window-restore:active { background: #253c42; }
 
 @media (hover: hover) and (pointer: fine) {
   .case-window-controls button:hover::before { box-shadow: 0 0 0 2px rgb(106 119 109 / .24); }
@@ -101,7 +104,10 @@
 
 @media (max-width: 760px) {
   .case-viewer-window { --window-top: max(46px, 6dvh); width: calc(100vw - 16px); height: calc(98dvh - var(--window-top)); }
-  .case-viewer-band .case-window-controls button { width: 44px; min-height: 44px; }
+  .case-viewer-band .case-window-controls button {
+    width: var(--studio-touch-target, 44px);
+    min-height: var(--studio-touch-target, 44px);
+  }
   .case-window-restore { inset-block-end: max(66px, calc(env(safe-area-inset-bottom, 0px) + 60px)); }
 }
 @media (max-height: 470px) { .case-viewer-window { --window-top: 30px; } }

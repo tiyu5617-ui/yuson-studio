@@ -110,7 +110,7 @@ export function CarebeneEditorialStory({ title, category, language, hero, next, 
           aria-label={index ? '实体原型' : 'Physical prototype'}
           data-case-spread={index ? '车架从展开到折叠，以及刹车与折叠关节的实拍细节。' :
             'The frame open and folded, with a closer look at the brake and folding joint.'}>
-          <div className="case-photo-row">{prototypePhotos.map(visual)}</div>
+          <div className="case-photo-row" data-case-layout="feature">{prototypePhotos.map(visual)}</div>
         </section>
       </div>
       <footer id="sources" className="case-album-colophon case-album-footer-grid" aria-label={index ? '项目详情' : 'Project details'}>

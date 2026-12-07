@@ -8,7 +8,7 @@ import { emptySiteContent, loadSiteContent, saveSiteContent, setSiteContent, sit
 import { filmAlbums, filmPhotos, withFilmPhoto, withoutFilmPhoto, type FilmAlbum } from '@/lib/film-archive';
 import { SpatialArchive } from './archive-timeline';
 import { ProjectDialModel, type ProjectDialHandle } from './project-dial-model';
-import { follow, type Navigate } from './reference-chrome';
+import { DesktopOverlayActions, follow, type Navigate } from './reference-chrome';
 
 export function projectCover(project: Project) {
   const original = project.cardImage ?? project.cover;
@@ -424,12 +424,10 @@ export function MenuCards({ route, language, go, onClose, onContact, mobileFoote
     data-closing={Boolean(closeAction) || undefined}
     onCancel={event => { event.preventDefault(); dismiss(); }}
     onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
-    <div className="reference-menu-glass" aria-hidden="true"/>
+    <DesktopOverlayActions language={language} menu={!closeAction} contact={false}
+      onMenu={() => dismiss()} onContact={() => dismiss(onContact)}/>
     <section className="reference-menu-layout reference-menu-shell" inert={Boolean(closeAction)}>
-      <header className="reference-menu-header">
-        <span>{zh ? '菜单' : 'Menu'}</span>
-        <button type="button" className="reference-menu-close" onClick={() => dismiss()}>{zh ? '关闭' : 'Close'}</button>
-      </header>
+      <header className="reference-menu-header">{zh ? '菜单' : 'Menu'}</header>
       <div className="reference-menu-content reference-menu-reveal">
         <div className="reference-menu-intro">
           <h2>{title}</h2>
@@ -452,7 +450,7 @@ export function MenuCards({ route, language, go, onClose, onContact, mobileFoote
       </div>
     </section>
     <div className="reference-menu-layout reference-menu-mobile" inert={Boolean(closeAction)}>
-      <button type="button" className="reference-menu-toggle reference-menu-mobile-close" onClick={() => dismiss()}>{zh ? '关闭' : 'Close'}</button>
+      <button type="button" className="reference-menu-toggle reference-menu-mobile-close studio-pill" onClick={() => dismiss()}>{zh ? '关闭' : 'Close'}</button>
       <nav className="reference-menu-mobile-links reference-menu-reveal" aria-label={zh ? '网站导航' : 'Site navigation'}>
         {mobileLinks.map(({ path, label, icon: Icon }) => <a key={path} href={path} aria-current={route === path ? 'page' : undefined}
           onClick={event => follow(event, path, navigate, event.currentTarget)}>

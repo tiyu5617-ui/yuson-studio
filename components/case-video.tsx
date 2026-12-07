@@ -10,6 +10,9 @@ type Props = {
   label: string;
   zh: boolean;
   suspended: boolean;
+  autoPlay?: boolean;
+  loop?: boolean;
+  showControls?: boolean;
   preload?: 'none' | 'metadata';
 };
 
@@ -21,15 +24,18 @@ function formatTime(seconds: number) {
   return `${minutes}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-export function CaseVideo({ src, poster, label, zh, suspended, preload = 'none' }: Props) {
+export function CaseVideo({ src, poster, label, zh, suspended, autoPlay = false, loop = false, showControls = true,
+  preload = 'none' }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const player = useRef<FullscreenVideo>(null);
   const picturePointer = useRef('');
+  const autoPlayedSource = useRef<string>(null);
+  const resumeAutoPlayback = useRef(false);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [touchControls, setTouchControls] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(autoPlay);
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
@@ -44,8 +50,16 @@ export function CaseVideo({ src, poster, label, zh, suspended, preload = 'none' 
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) {
+        if (autoPlay && !video.paused) resumeAutoPlayback.current = true;
         video.pause();
         setTouchControls(false);
+      } else if (autoPlay && (autoPlayedSource.current !== src || resumeAutoPlayback.current) && entry.intersectionRatio >= .35 &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        autoPlayedSource.current = src;
+        resumeAutoPlayback.current = false;
+        void video.play().catch(() => {
+          if (video.error) setFailed(true);
+        });
       }
     }, { threshold: .35 });
     observer.observe(video);
@@ -53,7 +67,7 @@ export function CaseVideo({ src, poster, label, zh, suspended, preload = 'none' 
       observer.disconnect();
       video.pause();
     };
-  }, [src, suspended, failed]);
+  }, [src, suspended, failed, autoPlay]);
 
   useEffect(() => {
     setCanFullscreen(Boolean(document.fullscreenEnabled || player.current?.webkitEnterFullscreen));
@@ -104,7 +118,7 @@ export function CaseVideo({ src, poster, label, zh, suspended, preload = 'none' 
       {poster && <img src={poster} alt={label} loading="lazy"/>}
       <p className="project-case-video-error" role="status">{zh ? '视频暂不可用' : 'Video unavailable'}</p>
     </> : <>
-      <video ref={player} src={src} poster={poster} aria-label={label} preload={preload} playsInline
+      <video ref={player} src={src} poster={poster} aria-label={label} preload={preload} muted={muted} loop={loop} playsInline
         onPointerDown={event => { picturePointer.current = event.pointerType; }}
         onClick={clickPicture}
         onPlay={() => { setPlaying(true); setStarted(true); }}
@@ -117,7 +131,7 @@ export function CaseVideo({ src, poster, label, zh, suspended, preload = 'none' 
         onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
         onVolumeChange={event => setMuted(event.currentTarget.muted)}
         onError={() => setFailed(true)}/>
-      <div className="case-video-controls" role="group" aria-label={label} onPointerDown={event => {
+      {showControls ? <div className="case-video-controls" role="group" aria-label={label} onPointerDown={event => {
         if (event.pointerType === 'touch') setTouchControls(true);
         if (event.pointerType === 'mouse') setTouchControls(false);
       }}>
@@ -151,7 +165,7 @@ export function CaseVideo({ src, poster, label, zh, suspended, preload = 'none' 
           aria-label={fullscreenLabel} title={fullscreenLabel} onClick={() => void toggleFullscreen()}>
           {fullscreen ? <Minimize aria-hidden="true"/> : <Maximize aria-hidden="true"/>}
         </button>}
-      </div>
+      </div> : <button type="button" className="case-video-picture-control" aria-label={playLabel} onClick={togglePlayback}/>}
     </>}
   </div>;
 }

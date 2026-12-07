@@ -68,7 +68,7 @@ export function MocaCaseContent({ title, category, language, pages, next, previo
         </nav>
       </CaseAlbumIntro>
 
-      <section id="story-exploration" aria-label={zh ? '服装与数字人体' : 'Suit and digital body'}>
+      <section id="story-exploration" aria-label={zh ? '服装与数字人体' : 'Suit and digital body'} data-case-layout="feature">
         <div className="moca-study">
           {image('suit-three-view', zh ? '服装渲染 · 正面、背面与侧面' : 'Suit rendering · Front, back and side')}
           <div className="moca-study-support">
@@ -102,7 +102,7 @@ export function MocaCaseContent({ title, category, language, pages, next, previo
         <div className="case-album-note moca-note">{storyParagraph('sensor')}</div>
       </section>
 
-      <section id="story-charging" className="moca-spread" aria-label={zh ? '充电系统' : 'Charging system'}>
+      <section id="story-charging" className="moca-spread" aria-label={zh ? '充电系统' : 'Charging system'} data-case-layout="feature">
         <div className="moca-storage">
           {image('charging-0-0')}
           <div className="moca-storage-pair">

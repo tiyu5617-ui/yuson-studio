@@ -79,7 +79,10 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const navigationRef = useRef<((path: string, source?: HTMLElement | null, origin?: ClickOrigin, history?: 'pop') => void) | null>(null);
     const t = labels[language], project = projects.find(item => route === `/project/${item.id}`);
     const windowedCase = Boolean(project);
-    const windowedAbout = route === '/about';
+    const aboutOpen = route === '/about';
+    const visooFromHome = project?.id === 'visoo' && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/';
+    const homeBackdrop = visooFromHome || aboutOpen;
+    const showHome = homeBackdrop || (!project && route !== '/archive' && route !== '/cases');
     useEffect(revealSiteEntry, []);
     useEffect(() => {
         if (route !== '/' || visooHero.current) return;
@@ -88,7 +91,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         visooHero.current = hero;
         void hero.decode().catch(() => { visooHero.current = null; });
     }, [route]);
-    usePageScroll(route === '/archive' || menu || contact ? '/' : route);
+    usePageScroll(route === '/archive' || aboutOpen || menu || contact ? '/' : route);
     useEffect(() => {
         const replaceLegacyResume = () => {
             if (/^\/resume\/?$/.test(stripBasePath(window.location.pathname))) {
@@ -160,12 +163,14 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         const homeOpener = source?.closest<HTMLElement>('[data-home-case-opener]')?.dataset.homeCaseOpener;
         const coverFrame = homeOpener && source?.closest('.home-stack-stage')
             ?.querySelector<HTMLElement>('.home-stack-card[data-depth="0"]');
-        caseWindowSource.current = opensWindow ? (coverFrame || source)?.getBoundingClientRect() ?? null : null;
+        caseWindowSource.current = destination ? (coverFrame || source)?.getBoundingClientRect() ?? null : null;
         const fromProjectPanel = destination && source?.classList.contains('case-project-nav-link');
         const keepDockFocus = !origin && source?.matches('.reference-project-dock a:focus');
         const homeStack = from === '/' ? document.querySelector<HTMLElement>('.home-stack-stage[data-active-item]') : null;
         const savedY = history === 'pop' ? window.history.state?.yusonScrollY : undefined;
-        const restoreY = typeof savedY === 'number' ? savedY : history === 'pop' || path === '/' ? positions.current.get(path) ?? 0 : 0;
+        const restoreY = typeof savedY === 'number' ? savedY
+            : path === '/about' ? (from === '/' ? window.scrollY : positions.current.get('/') ?? 0)
+            : history === 'pop' || path === '/' ? positions.current.get(path) ?? 0 : 0;
         positions.current.set(from, window.scrollY);
         const commit = () => {
             if (currentEpoch !== epoch.current) return;
@@ -175,7 +180,9 @@ export default function PortfolioSystem({ initialHome, homePreview }:
                     yusonScrollY: window.scrollY,
                     ...(homeStack && { homeStackItem: homeStack.dataset.activeItem, homeCaseOpener: homeOpener }),
                 }, '');
-                window.history.pushState(destination ? { caseOrigin: from } : path === '/about' ? { aboutOrigin: from } : {}, '', withBasePath(path));
+                window.history.pushState(destination ? { caseOrigin: from } : path === '/about'
+                    ? { aboutOrigin: from, yusonScrollY: restoreY, homeStackItem: homeStack?.dataset.activeItem }
+                    : {}, '', withBasePath(path));
             }
             flushSync(() => {
                 committedRoute = path;
@@ -191,12 +198,16 @@ export default function PortfolioSystem({ initialHome, homePreview }:
                 const opener = path === '/' && windowedCase ? window.history.state?.homeCaseOpener : undefined;
                 const returnTarget = opener === 'cover' || opener === 'notes'
                     ? document.querySelector<HTMLElement>(`[data-home-case-opener="${opener}"]`) : null;
-                (returnTarget ?? document.querySelector<HTMLElement>('main h1'))?.focus({ preventScroll: true });
+                const restoredAboutFocus = aboutOpen && path === '/' &&
+                    document.activeElement?.closest('.reference-stage > :is(.reference-home, .reference-header)');
+                if (!restoredAboutFocus) {
+                    (returnTarget ?? document.querySelector<HTMLElement>('main h1'))?.focus({ preventScroll: true });
+                }
             }
         };
 
         const doc = document as TransitionDocument;
-        if (opensWindow || windowedCase || windowedAbout || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (opensWindow || windowedCase || aboutOpen || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             commit();
             pendingPath.current = null;
             return;
@@ -260,32 +271,32 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     function closeContact() { setContact(false); if (route === '/contact') void go('/'); }
     useEffect(() => { if (route === '/contact') setContact(true); }, [route]);
     return <div className={`portfolio reference-portfolio lang-${language}${project && !windowedCase ? ' is-case' : ''}`}>
-    <div className="reference-stage" data-about-desktop={windowedAbout || undefined}>
+    <div className="reference-stage">
       <a className="skip-link" href="#main">{t.skip}</a>
-      <PortfolioHeader route={windowedCase ? '/cases' : route} language={language} go={go} menu={menu} contact={contact} onMenu={() => setMenu(true)}
+      <PortfolioHeader route={homeBackdrop ? '/' : windowedCase ? '/cases' : route} language={language} go={go} menu={menu} contact={contact} onMenu={() => setMenu(true)}
         onContact={() => setContact(true)} onLanguage={changeLanguage} menuMusicHost={menu ? menuMusicHost : null}/>
-      {(route === '/cases' || windowedCase || windowedAbout || (project && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/cases')) &&
+      {(route === '/cases' || (windowedCase && !visooFromHome)) &&
         <WorkPage language={language} go={go}/>}
-      {project ? <CaseStudy key={project.id} project={project} language={language} go={go} windowSource={caseWindowSource.current}
+      {showHome && <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
+        initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}
+      {project ? <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
         onClose={() => {
           const origin = window.history.state?.caseOrigin;
           if (origin === '/' || origin === '/cases' || origin === '/about') window.history.back();
           else void go('/cases');
         }}/> :
-        route === '/archive' ? <ArchivePage language={language}/> :
-        windowedAbout ? <AboutPage language={language} navigate={go} source={caseWindowSource.current} onLanguage={changeLanguage}
-          onClose={() => {
-            if (window.history.state?.aboutOrigin) window.history.back();
-            else void go('/cases');
-          }}/> :
-        route === '/cases' ? null :
-        <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
-          initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}
-      {route === '/' && menu && <div className="reference-menu-glass reference-menu-glass--scene" aria-hidden="true"/>}
+        route === '/archive' ? <ArchivePage language={language}/> : null}
+      {menu && <div className="reference-menu-glass" aria-hidden="true"/>}
     </div>
+    {aboutOpen && <AboutPage language={language} navigate={go} onLanguage={changeLanguage}
+      onClose={() => {
+        if (window.history.state?.aboutOrigin) window.history.back();
+        else void go('/');
+      }}/>}
     {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
       onContact={() => { setMenu(false); setContact(true); }}
       mobileFooter={<><PortfolioClock language={language}/><div ref={setMenuMusicHost}/></>}/>}
-    {contact && <ContactPanel language={language} onClose={closeContact}/>}
+    {contact && <ContactPanel language={language} onClose={closeContact}
+      onMenu={() => { setContact(false); setMenu(true); }}/>}
   </div>;
 }

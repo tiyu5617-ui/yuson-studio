@@ -122,15 +122,9 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
 }
 .reference-home[data-stack-home] .home-layout-root { container-type: normal; }
 @media (forced-colors: none) {
-  .reference-stage:has(> .reference-home[data-stack-home]) > .reference-menu-glass--scene {
-    display: block;
-    position: fixed;
-    z-index: 16;
-  }
-  .reference-stage:has(> .reference-home[data-stack-home]) ~ .reference-menu .reference-menu-glass { display: none; }
   /* Keep both the hero and its existing depth stack above the menu's backdrop sample. */
-  .reference-stage:has(> .reference-menu-glass--scene) .home-stack-stage { isolation: auto; }
-  .reference-stage:has(> .reference-menu-glass--scene) .home-stack-deck { z-index: 17; }
+  .reference-stage:has(> .reference-menu-glass) .home-stack-stage { isolation: auto; }
+  .reference-stage:has(> .reference-menu-glass) .home-stack-deck { z-index: 41; }
 }
 .reference-stage:has(> .reference-home[data-stack-home]) > .reference-header {
   --reference-header-paper: var(--stack-background) #121d22;
@@ -148,7 +142,6 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   .reference-header--home .reference-identity { gap: 5px; font-size: 12px; white-space: nowrap; }
   .reference-identity-avatar { inline-size: 24px; block-size: 24px; }
 }
-.reference-header--home .reference-header-nav :is(a, button):hover { text-decoration: none; opacity: .9; }
 .home-stack-section { display: block; }
 .home-stack-stage {
   --home-stack-gutter: clamp(16px, 3vw, 54px);
@@ -462,7 +455,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   .home-stack-explore-wide { display: none; }
   .home-stack-explore-compact { display: inline; }
 }
-.home-stack-recognition, .reference-home-language { display: none; }
+.home-stack-recognition { display: none; }
 
 @media (max-width: 760px) {
   html[data-home-stack] {
@@ -474,10 +467,8 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
 
   .reference-stage:has(> .reference-home[data-stack-home]) {
     --home-viewport: 100dvh;
-    --home-safe-top: env(safe-area-inset-top, 0px);
     --home-bottom-inset: max(12px, env(safe-area-inset-bottom, 0px));
-    --reference-header: calc(54px + var(--home-safe-top));
-    --reference-header-gutter: var(--mobile-header-gutter);
+    --reference-header-gutter: var(--studio-mobile-inset);
     --stack-background-height: var(--home-viewport);
     --stack-floor-start: max(56%, calc(100% - var(--home-bottom-inset)));
     block-size: var(--home-viewport);
@@ -487,29 +478,10 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
 
   .reference-header--home:has(+ .reference-home[data-stack-home]) {
     --reference-header-paper: var(--stack-background) var(--stage-ceiling);
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 44px;
-    gap: 0 8px;
-    padding-block-start: calc(5px + var(--home-safe-top));
-    padding-inline: var(--mobile-header-gutter);
   }
-  .reference-stage:has(> .reference-home[data-stack-home]) > .reference-header .home-stack-guide,
-  .reference-header--home:has(+ .reference-home[data-stack-home]) :is(.reference-header-tools, .reference-header-nav > button + button) {
+  .reference-stage:has(> .reference-home[data-stack-home]) > .reference-header .home-stack-guide {
     display: none;
   }
-  .reference-header--home:has(+ .reference-home[data-stack-home]) .reference-identity { font-size: 12px; min-block-size: 44px; }
-  .reference-header--home:has(+ .reference-home[data-stack-home]) .reference-identity-avatar { inline-size: 23px; block-size: 23px; }
-  .reference-header--home:has(+ .reference-home[data-stack-home]) .reference-mark { justify-self: center; font-size: clamp(19px, 5.45vw, 24px); }
-  .reference-header--home:has(+ .reference-home[data-stack-home]) .reference-header-nav { grid-area: 1 / 3; justify-self: end; align-items: center; gap: 6px; }
-  .reference-header--home:has(+ .reference-home[data-stack-home]) .reference-home-language { display: block; }
-  .reference-header--home .reference-home-language .reference-language::before {
-    inset: 7px 0;
-    background: var(--mobile-control-glass);
-    box-shadow: var(--mobile-control-edge);
-  }
-  .reference-header--home .reference-home-language .reference-language button { min-inline-size: 38px; min-block-size: 44px; padding-inline: 0; font-size: 11px; }
-  .reference-home-language .reference-language button::before { inset: 9px 2px; }
-  .reference-header--home .reference-home-language .reference-language button[aria-pressed=true]::before { background: rgb(241 243 242 / .20); }
 
   .reference-home[data-stack-home] .home-stack-stage[data-editorial] {
     --home-copy-muted: #33484d;

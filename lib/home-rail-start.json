@@ -59,7 +59,7 @@
           "type": "image",
           "name": "NAVOS FX20",
           "projectId": "navos-fx20",
-          "src": "/projects/node/node-hero.webp",
+          "src": "/projects/navos-fx20/product-still.webp",
           "copy": {
             "en": "NAVOS FX20",
             "zh": "NAVOS FX20"

@@ -46,6 +46,7 @@ export function C15EditorialStory({ project, title, category, pages, language, p
     const sizes = items.map(page => galleryImageSize(displaySource(page.group.images[0])));
     const columns = plateColumns(sizes.map(size => size ? size[0] / size[1] : 4 / 3));
     return <div className={`c15-album-row ${className}`}
+      data-case-layout={className === 'c15-docking-states' ? 'feature' : undefined}
       style={{ '--c15-plate-columns': columns } as CSSProperties}
       onLoadCapture={sizes.every(Boolean) ? undefined : event => {
         const row = event.currentTarget;
@@ -106,14 +107,14 @@ export function C15EditorialStory({ project, title, category, pages, language, p
       <section id="story-research" className="c15-album-spread" aria-labelledby="c15-process-title">
         {row(['style-research'])}
         {row(['visual-language', 'competitive-analysis'], 'c15-reference-spread')}
-        <div id="story-development" className="c15-album-subspread">
+        <div id="story-development" className="c15-album-subspread" data-viewer-group>
           {row(['design-exploration'])}
           <div className="case-album-note c15-process-note">
             <h2 id="c15-process-title">{zh ? '设计探索' : 'Design exploration'}</h2>
             <div>{project.process?.slice(0, 2).map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
           </div>
         </div>
-        {prototype && <div id="story-prototype" className="c15-album-subspread c15-prototype-spread">
+        {prototype && <div id="story-prototype" className="c15-album-subspread c15-prototype-spread" data-viewer-group>
           {image(prototype)}
           {project.process?.[2] && <p className="case-album-caption">{project.process[2]}</p>}
         </div>}

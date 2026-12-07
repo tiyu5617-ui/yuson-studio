@@ -1,5 +1,20 @@
 .project-case-video video { touch-action: manipulation; }
 
+.project-case-video .case-video-picture-control {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.project-case-video .case-video-picture-control:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: -4px;
+}
+
 .case-video-controls {
   --video-rail: transparent;
   --video-detail: hidden;

@@ -122,8 +122,6 @@ export const projects: Project[] = [
     category: "PXN flight simulation controls",
     year: "",
     cover: "/projects/navos-fx20/product-still.webp",
-    cardImage: "/projects/node/node-hero.webp",
-    caseHero: "/projects/node/node-hero.webp",
     cardVideo: false,
     intro: "A flight simulation joystick and throttle set by PXN.",
     gallery: [],

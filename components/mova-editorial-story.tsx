@@ -110,7 +110,7 @@ export function MovaEditorialStory({ title, language, pages, next, sources, go, 
         </div>
       </section>
 
-      <section id="story-experience" className="mova-spread" aria-label={localized('握持与刷牙', 'In the hand and in use')}>
+      <section id="story-experience" className="mova-spread" aria-label={localized('握持与刷牙', 'In the hand and in use')} data-case-layout="feature">
         <div className="mova-experience">
           {image('gallery-3-0', localized('NEO · 手持比例', 'NEO · Scale in the hand'))}
           <div className="mova-experience-companion">

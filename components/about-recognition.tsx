@@ -59,7 +59,7 @@ const recognitions: readonly Recognition[] = [
   },
 ];
 
-export function RecognitionCarousel({ language, placement = 'about' }: { language: Language; placement?: 'about' | 'home' }) {
+export function RecognitionCarousel({ language, placement = 'about' }: { language: Language; placement?: 'about' | 'home' | 'header' }) {
   const [selected, setSelected] = useState(2);
   const widget = useRef<HTMLElement>(null);
   const details = useRef<HTMLDialogElement>(null);
@@ -68,18 +68,19 @@ export function RecognitionCarousel({ language, placement = 'about' }: { languag
   const recognition = recognitions[selected];
 
   useEffect(() => {
-    if (placement !== 'home') return;
+    if (placement === 'about') return;
     const mobile = window.matchMedia('(max-width: 760px)');
-    const closeOnDesktop = () => { if (!mobile.matches) details.current?.close(); };
-    mobile.addEventListener('change', closeOnDesktop);
-    return () => mobile.removeEventListener('change', closeOnDesktop);
+    const closeWhenHidden = () => { if (mobile.matches !== (placement === 'home')) details.current?.close(); };
+    mobile.addEventListener('change', closeWhenHidden);
+    return () => mobile.removeEventListener('change', closeWhenHidden);
   }, [placement]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       const element = widget.current;
       if (!element || details.current?.open || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const active = placement === 'home' ? element.getClientRects().length > 0 && !document.querySelector('dialog[open]') : element.closest('.case-viewer-window[open]');
+      const active = placement === 'about' ? element.closest('.about-overlay[open]:not([data-closing])') :
+        element.getClientRects().length > 0 && !document.querySelector('dialog[open]');
       const hovered = placement === 'about' || window.matchMedia('(hover: hover)').matches;
       if (active && !element.matches(':focus-within') && !(hovered && element.matches(':hover'))) {
         setSelected(index => (index + 1) % recognitions.length);
@@ -88,7 +89,8 @@ export function RecognitionCarousel({ language, placement = 'about' }: { languag
     return () => window.clearInterval(timer);
   }, [placement, selected]);
 
-  return <aside className={placement === 'home' ? 'about-recognition home-stack-recognition' : 'about-recognition'} ref={widget}
+  const placementClass = {about: '', home: ' home-stack-recognition', header: ' reference-header-honors'}[placement];
+  return <aside className={`about-recognition${placementClass}`} ref={widget}
     aria-label={zh ? '设计荣誉' : 'Design recognition'}>
     <RecognitionBadge marks={recognition.marks} count={recognition.projects.length || undefined} label={recognition.label[language]}
       details={<button className="about-recognition-trigger" type="button" aria-haspopup="dialog"

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "YUSON. Industrial design, intelligent hardware and everyday products.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content", themeColor: "#121d22" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

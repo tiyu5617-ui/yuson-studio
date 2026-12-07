@@ -73,7 +73,7 @@ export function QinliyEditorialStory({ title, year, language, pages, next, sourc
       </section>
 
       <section id="story-water" className="qinliy-spread" aria-label={zh ? '水流与过滤' : 'Water and filtration'}>
-        <div data-viewer-group>
+        <div data-case-layout="feature">
           <div className="qinliy-plates qinliy-water-plates qinliy-feature-first">
             {still('water-path-film-still', 'Stepped water path · Product film', '阶梯式水路剖视 · 产品影片画面')}
             {image('hero', zh ? '从上方查看透明盖内侧' : 'Looking through the transparent lid')}
@@ -88,7 +88,7 @@ export function QinliyEditorialStory({ title, year, language, pages, next, sourc
       </section>
 
       <section id="story-experience" className="qinliy-spread" aria-label={zh ? '换电与打开上盖' : 'Swapping the battery and opening the lid'}>
-        <div data-viewer-group>
+        <div data-case-layout="feature">
           <div className="qinliy-plates qinliy-operation-plates qinliy-feature-first">
             {image('gallery-2-0', zh ? '取出快拆电池控制模块' : 'Removing the quick-release battery controller')}
             {image('gallery-3-2', zh ? '打开透明上盖' : 'Opening the transparent lid')}

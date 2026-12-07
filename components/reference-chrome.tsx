@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { contactEmail, contactHref, workLocation } from '@/lib/site-profile';
 import { contactCopy, identityCopy, siteText } from '@/lib/site-content';
 import type { Language } from '@/lib/project-translations';
 import { HeaderMusic } from './header-music';
 import { HomeStackGuide } from './home-stack-editorial';
-import { behanceMarks, RecognitionBadge } from './recognition-badge';
+import { RecognitionCarousel } from './about-recognition';
 
 export type ClickOrigin = { x: number; y: number };
 export type Navigate = (path: string, source?: HTMLElement | null, origin?: ClickOrigin) => void;
@@ -44,6 +44,44 @@ export function PortfolioLanguage({ language, onLanguage }: { language: Language
   </div>;
 }
 
+type ActionProps = {
+  language: Language;
+  menu: boolean;
+  contact: boolean;
+  onMenu: () => void;
+  onContact: () => void;
+};
+
+function PortfolioActions({ language, menu, contact, onMenu, onContact, placement }: ActionProps & {
+  placement?: Pick<CSSProperties, 'left' | 'top' | 'color'>;
+}) {
+  const zh = language === 'zh';
+  return <nav className={placement ? 'reference-header-nav reference-overlay-nav' : 'reference-header-nav'}
+    aria-label={zh ? '网站导航' : 'Site navigation'} style={placement}>
+    <button type="button" className="reference-menu-toggle studio-pill" aria-haspopup="dialog" aria-expanded={menu}
+      aria-controls="portfolio-menu" onClick={onMenu}>{placement && menu ? (zh ? '关闭' : 'Close') : (zh ? '菜单' : 'Menu')}</button>
+    <button type="button" className="reference-contact-toggle" aria-haspopup="dialog" aria-expanded={contact}
+      aria-controls="portfolio-contact" onClick={onContact}>{zh ? '联系' : 'Contact'}</button>
+  </nav>;
+}
+
+export function DesktopOverlayActions(props: ActionProps) {
+  const [placement, setPlacement] = useState<Pick<CSSProperties, 'left' | 'top' | 'color'>>();
+  useLayoutEffect(() => {
+    const header = document.querySelector<HTMLElement>('.reference-stage > .reference-header > .reference-header-nav');
+    if (!header) return;
+    const align = () => {
+      const { left, top } = header.getBoundingClientRect();
+      setPlacement({ left, top, color: getComputedStyle(header).color });
+    };
+    align();
+    window.addEventListener('resize', align);
+    return () => window.removeEventListener('resize', align);
+  }, []);
+
+  return placement && <PortfolioActions {...props} placement={placement}/>;
+}
+
 export function PortfolioHeader({ route, language, go, menu, contact, onMenu, onContact, onLanguage, menuMusicHost }: {
   route: string; language: Language; go: Navigate; menu: boolean; contact: boolean; onMenu: () => void; onContact: () => void;
   onLanguage: (language: Language) => void; menuMusicHost?: HTMLElement | null;
@@ -53,65 +91,66 @@ export function PortfolioHeader({ route, language, go, menu, contact, onMenu, on
   const home = route === '/';
   return <header className={home ? 'reference-header reference-header--home' : 'reference-header'}>
     <a className="reference-identity" href="/" onClick={event => follow(event, '/', go)}>
-      {home && <img className="reference-identity-avatar" src="/media/yuson-header-portrait.webp" width="32" height="32" alt=""/>}
+      <img className="reference-identity-avatar" src="/media/yuson-header-portrait.webp" width="32" height="32" alt=""/>
       <span>{siteText(language, 'home.name', identity.name)}</span>
-      {!home && <span>{siteText(language, 'home.role', identity.role)}</span>}
+      {!home && <span className="reference-identity-role">{siteText(language, 'home.role', identity.role)}</span>}
     </a>
     <a className="reference-mark" href="/" onClick={event => follow(event, '/', go)} aria-label={zh ? '首页' : 'Home'} aria-current={route === '/' ? 'page' : undefined}>
       <img src="/media/yuson-wordmark.png" width="408" height="144" alt=""/>
     </a>
-    <nav className="reference-header-nav" aria-label={zh ? '网站导航' : 'Site navigation'}>
-      {home && <div className="reference-home-language"><PortfolioLanguage language={language} onLanguage={onLanguage}/></div>}
-      <button type="button" className="reference-menu-toggle" aria-haspopup="dialog" aria-expanded={menu} aria-controls="portfolio-menu" onClick={onMenu}>{zh ? '菜单' : 'Menu'}</button>
-      <button type="button" aria-expanded={contact} aria-controls="portfolio-contact" onClick={onContact}>{zh ? '联系' : 'Contact'}</button>
-    </nav>
+    <PortfolioActions language={language} menu={menu} contact={contact} onMenu={onMenu} onContact={onContact}/>
     <div className="reference-header-tools">
-      <div className="reference-header-readout">
-        <PortfolioClock language={language}/>
-        <PortfolioLanguage language={language} onLanguage={onLanguage}/>
-      </div>
-      <HeaderMusic language={language} menuHost={menuMusicHost}/>
-      {home && <RecognitionBadge marks={behanceMarks} count={3} label={zh ? '产品设计精选' : 'Product Design'}
-        description={zh ? 'Behance 产品设计精选，3 项' : 'Behance Product Design, 3 features'}/>}
+      <PortfolioClock language={language}/>
+      <PortfolioLanguage language={language} onLanguage={onLanguage}/>
+      <div className="reference-header-player"><HeaderMusic language={language} menuHost={menuMusicHost}/></div>
+      {home && <RecognitionCarousel language={language} placement="header"/>}
     </div>
     {route === '/' && <HomeStackGuide locale={language}/>}
   </header>;
 }
 
-export function ContactPanel({ language, onClose }: { language: Language; onClose: () => void }) {
+export function ContactPanel({ language, onClose, onMenu }: { language: Language; onClose: () => void; onMenu: () => void }) {
   const zh = language === 'zh';
   const copy = contactCopy[language];
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const [copyStatus, setCopyStatus] = useState<'ready' | 'copied' | 'failed'>('ready');
-  const [closing, setClosing] = useState(false);
-  useEffect(() => {
+  const [closeAction, setCloseAction] = useState<(() => void) | null>(null);
+  useLayoutEffect(() => {
     const modal = dialog.current;
     if (!modal) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modal.showModal();
-    const before = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    title.current?.focus({ preventScroll: true });
     return () => {
       modal.close();
-      document.body.style.overflow = before;
       previous?.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {
-    if (!closing) return;
+    if (!closeAction) return;
     const modal = dialog.current;
     const duration = modal ? getComputedStyle(modal).getPropertyValue('--contact-duration').trim() : '';
     const durationInMs = (Number.parseFloat(duration) || 0) * (duration.endsWith('ms') ? 1 : 1000);
-    const timer = window.setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : durationInMs);
+    const timer = window.setTimeout(() => {
+      modal?.close();
+      closeAction();
+    }, durationInMs);
     return () => window.clearTimeout(timer);
-  }, [closing, onClose]);
+  }, [closeAction]);
 
-  return <dialog id="portfolio-contact" className="reference-contact" ref={dialog} data-closing={closing || undefined} aria-labelledby="reference-contact-title"
-    onCancel={event => { event.preventDefault(); setClosing(true); }} onClick={event => { if (event.target === event.currentTarget) setClosing(true); }}>
-    <section className="reference-contact-panel">
+  function dismiss(action = onClose) {
+    setCloseAction(current => current ?? action);
+  }
+
+  return <dialog id="portfolio-contact" className="reference-contact" ref={dialog} data-closing={Boolean(closeAction) || undefined} aria-labelledby="reference-contact-title"
+    onCancel={event => { event.preventDefault(); dismiss(); }} onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
+    <DesktopOverlayActions language={language} menu={false} contact={!closeAction}
+      onMenu={() => dismiss(onMenu)} onContact={() => dismiss()}/>
+    <section className="reference-contact-panel" inert={Boolean(closeAction)}>
       <div className="reference-contact-nav">
-        <span id="reference-contact-title">{zh ? '联系' : 'Contact'}</span>
-        <button type="button" className="reference-contact-close" onClick={() => setClosing(true)}>{zh ? '关闭' : 'Close'}</button>
+        <h2 id="reference-contact-title" ref={title} tabIndex={-1}>{zh ? '联系' : 'Contact'}</h2>
+        <button type="button" className="reference-contact-close studio-pill" onClick={() => dismiss()}>{zh ? '关闭' : 'Close'}</button>
       </div>
       <div className="reference-contact-body">
         <div className="reference-contact-details">
