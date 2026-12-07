@@ -1,18 +1,19 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
-import { filmAlbums } from '@/lib/film-archive';
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { archiveItems, type ArchiveCategory, type ArchiveItem } from '@/lib/visual-archive';
+import { ArchiveMasonry } from './archive-masonry';
 import type { Language } from '@/lib/project-translations';
 import type { SiteContent } from '@/lib/site-content';
 import './archive-timeline.css';
 
-type Photo = { key: string; src: string };
-type View = 'timeline' | 'grid' | 'full';
+
+type View = 'timeline' | 'grid';
 const limit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const touchAxis = (x: number, y: number) => Math.hypot(x, y) < 8 ? null : Math.abs(x) > Math.abs(y) * 1.15 ? 'x' : 'y';
 
-function FilmSequence({ photos, index, onIndex, zh, jump }: {
-  photos: Photo[]; index: number; onIndex: (index: number) => void; zh: boolean;
+function FilmSequence({ photos, index, onIndex, onOpen, zh, jump }: {
+  onOpen: (index: number) => void; photos: ArchiveItem[]; index: number; onIndex: (index: number) => void; zh: boolean;
   jump: { current: ((index: number) => void) | null };
 }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -177,11 +178,12 @@ function FilmSequence({ photos, index, onIndex, zh, jump }: {
   }
 
   const first = Math.max(0, index - sequenceRadius);
-  return <div className="film-axis" ref={stage} role="region" tabIndex={0} aria-label={zh ? '摄影时间轴，可使用左右方向键' : 'Photo timeline, use left and right arrow keys'}
+  return <div className="film-axis" ref={stage} role="region" tabIndex={0} aria-label={zh ? '档案序列，可使用左右方向键，按回车查看' : 'Archive sequence, use arrow keys to browse and Enter to open'}
     onPointerDown={start} onPointerMove={track} onPointerUp={event => release(event)} onPointerCancel={event => release(event, true)}
     onLostPointerCapture={event => { if (event.target === event.currentTarget) release(event, true); }}
     onPointerLeave={event => { if (!pointer.current?.moved) release(event, true); }}
     onKeyDown={event => {
+      if (event.key === 'Enter') { event.preventDefault(); onOpen(index); return; }
       const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
       if (step) { event.preventDefault(); moveTo(Math.round(motion.current.target) + step); }
     }}>
@@ -189,153 +191,107 @@ function FilmSequence({ photos, index, onIndex, zh, jump }: {
       {photos.slice(first, index + sequenceRadius + 1).map((photo, offset) => {
         const i = first + offset;
         return <button className="film-axis-photo" key={photo.key} type="button" tabIndex={-1}
-          aria-label={zh ? `胶片照片 ${i + 1}` : `Film photo ${i + 1}`} aria-current={index === i || undefined}
+          aria-label={zh ? `档案图片 ${i + 1}` : `Archive image ${i + 1}`} aria-current={index === i || undefined}
           ref={element => { if (element) photosByIndex.current.set(i, element); else photosByIndex.current.delete(i); }}
-          onClick={() => { if (!ignoreClick.current) moveTo(i); }}>
-          <img src={photo.src} alt="" decoding="async" draggable={false}/>
+          onClick={() => { if (!ignoreClick.current) onOpen(i); }}>
+          <img src={photo.preview ?? photo.src} alt="" width={photo.width} height={photo.height} loading={Math.abs(i - index) < 6 ? "eager" : "lazy"} decoding="async" draggable={false}/>
         </button>;
       })}
     </div>
   </div>;
 }
 
-export function SpatialArchive({ content, language, camera }: { content: SiteContent; language: Language; camera: string }) {
-  const zh = language === 'zh';
-  const albums = filmAlbums(content);
-  const photos = albums.flatMap(album => album.photos);
-  const [{ view, keepGrid }, setView] = useState<{ view: View; keepGrid: boolean }>({ view: 'timeline', keepGrid: false });
-  const [selected, setSelected] = useState<number | null>(null);
-  const index = limit(selected ?? Math.floor(photos.length / 2), 0, Math.max(0, photos.length - 1));
-  const selectedPhoto = photos[index];
-  const jump = useRef<((index: number) => void) | null>(null);
-  const grid = useRef<HTMLUListElement>(null);
-  const full = useRef<HTMLDivElement>(null);
-  const gridReturn = useRef<{ photo: number | null; scrollY: number } | null>(null);
-  const fullTouch = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
-  const format = (number: number) => String(number).padStart(3, '0');
-  const select = (at: number) => {
-    const next = limit(at, 0, photos.length - 1);
-    if (view === 'timeline' && jump.current) jump.current(next);
-    else setSelected(next);
-  };
-  const title = (number: number) => zh ? `胶片照片 ${number}` : `Film photo ${number}`;
 
-  function changeView(next: View, photo?: number) {
-    if (view === next) return;
-    if (view === 'grid' && next === 'full') {
-      gridReturn.current = { photo: photo ?? null, scrollY: window.scrollY };
-    } else if (next === 'timeline') {
-      gridReturn.current = null;
-    }
-    if (photo !== undefined) setSelected(photo);
-    fullTouch.current = null;
-    setView({ view: next, keepGrid: view === 'grid' && next === 'full' });
-  }
-
+function ArchiveFocus({ item, index, total, zh, select, close }: {
+  item: ArchiveItem; index: number; total: number; zh: boolean; select: (index: number) => void; close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const start = useRef<{x: number; y: number; id: number} | null>(null);
   useLayoutEffect(() => {
-    if (view === 'full') {
-      full.current?.focus({ preventScroll: true });
-      full.current?.scrollIntoView({ block: 'nearest' });
-    } else if (view === 'grid' && gridReturn.current) {
-      const { photo, scrollY } = gridReturn.current;
-      gridReturn.current = null;
-      if (photo !== null) grid.current?.children[photo]?.querySelector('button')?.focus({ preventScroll: true });
-      window.scrollTo(0, scrollY);
-    }
-  }, [view]);
-
-  function trackFullTouch(event: PointerEvent<HTMLDivElement>) {
-    const touch = fullTouch.current;
-    if (!touch || touch.id !== event.pointerId || touch.horizontal) return;
-    const axis = touchAxis(event.clientX - touch.x, event.clientY - touch.y);
-    if (axis === 'y') fullTouch.current = null;
-    if (axis === 'x') {
-      touch.horizontal = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-  }
-
-  function endFullTouch(event: PointerEvent<HTMLDivElement>, cancelled = false) {
-    const touch = fullTouch.current;
-    if (!touch || touch.id !== event.pointerId) return;
-    fullTouch.current = null;
-    const distance = event.clientX - touch.x;
-    if (!cancelled && touch.horizontal && Math.abs(distance) >= 36) select(index - Math.sign(distance));
-  }
-  const views: { id: View; label: string }[] = [
-    { id: 'timeline', label: zh ? '时间轴' : 'Timeline' },
-    { id: 'grid', label: zh ? '网格' : 'Grid' },
-    { id: 'full', label: zh ? '全屏' : 'Full' },
-  ];
-
-  return <main id="main" className="spatial-archive" data-view={view} onKeyDown={event => {
-    if (event.key === 'Escape' && view === 'full' && gridReturn.current) changeView('grid');
-  }}>
-    <div className="spatial-archive-header">
-      <div>
-        <h1 tabIndex={-1}>{zh ? '摄影档案' : 'Archive'}</h1>
-        <p>{zh ? '个人视觉收藏' : 'Personal visual collection'}</p>
-        <p className="spatial-archive-muted">{zh ? '共 ' : ''}<span className="spatial-archive-number">{photos.length}</span>
-          {zh ? ' 张照片' : ' photographs'}</p>
+    const modal = dialog.current;
+    modal?.showModal();
+    return () => modal?.close();
+  }, []);
+  return <dialog ref={dialog} className="archive-focus" aria-label={zh ? '全屏浏览' : 'Focus'}
+    onCancel={e => { e.preventDefault(); close(); }} onKeyDown={e => {
+      const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (delta) { e.preventDefault(); select(index + delta); }
+    }}>
+    <button className="archive-focus-close" type="button" autoFocus onClick={close}>{zh ? '关闭' : 'Close'}</button>
+    <figure onPointerDown={e => {
+      if (e.isPrimary && e.pointerType !== 'mouse') {
+        start.current = {x:e.clientX, y:e.clientY, id:e.pointerId};
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
+    }} onPointerCancel={() => { start.current = null; }} onPointerUp={e => {
+      const down = start.current;
+      start.current = null;
+      if (!down || down.id !== e.pointerId) return;
+      const distance = e.clientX - down.x;
+      if (Math.abs(distance) > 36 && touchAxis(distance, e.clientY - down.y) === 'x') select(index - Math.sign(distance));
+    }}>
+      <img key={item.key} src={item.src} alt={item.description || (zh ? '档案图片 ' : 'Archive image ') + (index + 1)} draggable={false}/>
+    </figure>
+    <footer>
+      <div className="archive-focus-notes">
+        {item.description && <p>{item.description}</p>}
+        {item.author && <span>{item.author}</span>}
+        {/^https?:\/\//i.test(item.source) && <a href={item.source} target="_blank" rel="noreferrer">{zh ? '来源' : 'Source'}</a>}
+        {item.tags && <small>{item.tags}</small>}
       </div>
-      <div><p className="spatial-archive-topic">{zh ? '摄影' : 'Photography'}</p><p>{zh ? '胶片摄影 / 日常观察' : 'Film / Everyday observations'}</p></div>
-      <p className="spatial-archive-statement">{zh
-        ? '这里存放着一些工作之外的兴趣和记录。拍过的照片、喜欢的物件，以及生活中偶然遇到的有意思的东西。没有特别的主题，只是想把它们慢慢积累下来。'
-        : 'This is a place for things I’m drawn to outside of work. Photos I’ve taken, objects I like, and interesting things I happen upon in everyday life. There’s no particular theme. I just want to collect them slowly over time.'}</p>
-      <div className="spatial-archive-views" role="group" aria-label={zh ? '浏览模式' : 'View mode'}>
-        {views.map(({ id, label }) => <button key={id} type="button" aria-pressed={view === id} onClick={() => changeView(id)}>{label}</button>)}
+      <div className="archive-steps">
+        <button disabled={index === 0} onClick={() => select(index-1)}>{zh ? '上一张' : 'Previous'}</button>
+        <span aria-live="polite">{index+1} / {total}</span>
+        <button disabled={index === total-1} onClick={() => select(index+1)}>{zh ? '下一张' : 'Next'}</button>
       </div>
-    </div>
-    {!selectedPhoto ? <p className="spatial-archive-empty">{zh ? '暂时没有照片。' : 'There are no photos yet.'}</p> : <>
-      <div className="spatial-archive-body">
-        {view === 'timeline' && <FilmSequence photos={photos} index={index} onIndex={setSelected} zh={zh} jump={jump}/>}
-        {(view === 'grid' || keepGrid) && <ul className="spatial-archive-grid" ref={grid} role="list" hidden={view !== 'grid'}>
-          {photos.map((photo, i) => <li key={photo.key}>
-            <button type="button" aria-pressed={i === index} onClick={() => changeView('full', i)}>
-              <img src={photo.src} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async"/>
-              <span>{title(i + 1)}</span>
-            </button>
-          </li>)}
-        </ul>}
-        {view === 'full' && <div className="spatial-archive-full" ref={full} role="region" tabIndex={0} aria-label={title(index + 1)}
-          onKeyDown={event => {
-            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); select(index + (event.key === 'ArrowRight' ? 1 : -1)); }
-          }}
-          onPointerDown={event => {
-            if (event.pointerType !== 'mouse' && event.isPrimary && event.button === 0) {
-              fullTouch.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: false };
-            }
-          }}
-          onPointerMove={trackFullTouch} onPointerUp={event => endFullTouch(event)}
-          onPointerCancel={event => endFullTouch(event, true)}
-          onLostPointerCapture={event => { if (event.target === event.currentTarget) endFullTouch(event, true); }}>
-          <img src={selectedPhoto.src} alt={title(index + 1)} draggable={false}/>
-        </div>}
-        {view !== 'grid' && <aside className="spatial-archive-record" aria-label={zh ? '当前照片档案' : 'Current photograph'}>
-          <div aria-live="polite" aria-atomic="true">
-            <p className="spatial-archive-counter">{format(index + 1)} / {format(photos.length)}</p>
-            <h2>{title(index + 1)}</h2>
-          </div>
-          <div className="spatial-archive-step">
-            <button type="button" disabled={index === 0} onClick={() => select(index - 1)}>{zh ? '上一张' : 'Previous'}</button>
-            <button type="button" disabled={index === photos.length - 1} onClick={() => select(index + 1)}>{zh ? '下一张' : 'Next'}</button>
-          </div>
-          <figure className="spatial-archive-camera">
-            <img src={camera} width="1586" height="992" alt="" decoding="async"/>
-            <figcaption>CONTAX G1 <span>{zh ? '35mm 胶片相机' : '35mm film camera'}</span></figcaption>
-          </figure>
-        </aside>}
+    </footer>
+  </dialog>;
+}
+
+export function SpatialArchive({ content, language }: { content: SiteContent; language: Language }) {
+  const zh = language === 'zh';
+  const [filter, setFilter] = useState<ArchiveCategory | 'all'>('all');
+  const [view, setView] = useState<View>('grid');
+  const [focus, setFocus] = useState(false);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const jump = useRef<((index: number) => void) | null>(null);
+  const all = useMemo(() => archiveItems(content), [content]);
+  const items = useMemo(() => {
+    const filtered = all.filter(item => filter === 'all' || item.category === filter);
+    return view === 'grid' ? filtered.sort((a,b) => (a.gridOrder ?? Infinity) - (b.gridOrder ?? Infinity)) : filtered;
+  }, [all, filter, view]);
+  const index = Math.max(0, items.findIndex(item => item.key === selectedKey));
+  const select = (at: number) => setSelectedKey(items[at]?.key ?? null);
+  const open = (at: number) => { select(at); setFocus(true); };
+  const close = () => {
+    setFocus(false);
+    if (view === 'timeline') jump.current?.(index);
+  };
+  const labels = zh ? ['全部', '摄影', '收藏'] : ['All', 'Photography', 'Collection'];
+  return <main id="main" className="spatial-archive" data-view={view}>
+    <header className="spatial-archive-header">
+      <h1 tabIndex={-1}>{zh ? '视觉档案' : 'Archive'}</h1>
+      <div className="archive-switch" role="group" aria-label={zh ? '分类' : 'Category'}>
+        {(['all','photography','collection'] as const).map((id,i) => <button key={id} type="button" aria-pressed={id === filter}
+          onClick={() => { if (filter !== id) { setFilter(id); setSelectedKey(null); } }}>{labels[i]}</button>)}
       </div>
-      <nav className="spatial-archive-albums" aria-label={zh ? '相册定位' : 'Album navigation'}>
-        {albums.filter(album => album.photos.length).map(album => <button key={album.id} type="button"
-          aria-current={index >= album.firstNumber - 1 && index < album.firstNumber - 1 + album.photos.length || undefined}
-          onClick={() => {
-            if (view === 'grid') {
-              setSelected(album.firstNumber - 1);
-              changeView('timeline');
-            } else select(album.firstNumber - 1);
-          }}>Contax {album.id.toUpperCase()}</button>)}
-      </nav>
-    </>}
+      <div className="archive-switch archive-modes" role="group" aria-label={zh ? '浏览模式' : 'View mode'}>
+        <button type="button" aria-pressed={!focus && view === 'grid'} onClick={() => setView('grid')}>{zh ? '网格' : 'Grid'}</button>
+        <button type="button" aria-pressed={!focus && view === 'timeline'} onClick={() => setView('timeline')}>{zh ? '序列' : 'Sequence'}</button>
+        <button type="button" aria-pressed={focus} disabled={!items.length} onClick={() => open(index)}>{zh ? '全屏' : 'Focus'}</button>
+      </div>
+    </header>
+    {!items.length ? <p className="spatial-archive-empty" role="status">{filter === 'collection' ? (zh ? '暂无收藏' : 'No collection items yet') : (zh ? '暂无图片' : 'No images yet')}</p>
+      : view === 'grid' ? <ArchiveMasonry items={items} onOpen={open} label={i => (zh ? '查看图片 ' : 'View image ') + (i+1)}/>
+      : <div className="spatial-archive-body">
+        <FilmSequence key={filter} photos={items} index={index} onIndex={at => { if (!focus) select(at); }} onOpen={open} zh={zh} jump={jump}/>
+        <div className="archive-steps">
+          <button disabled={index === 0} onClick={() => jump.current?.(index-1)}>{zh ? '上一张' : 'Previous'}</button>
+          <span aria-live="polite">{index+1} / {items.length}</span>
+          <button disabled={index === items.length-1} onClick={() => jump.current?.(index+1)}>{zh ? '下一张' : 'Next'}</button>
+        </div>
+      </div>}
+    {focus && items[index] && <ArchiveFocus item={items[index]} index={index} total={items.length} zh={zh}
+      select={n => select(limit(n,0,items.length-1))} close={close}/>}
   </main>;
 }

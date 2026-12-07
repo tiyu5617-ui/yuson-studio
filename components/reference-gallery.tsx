@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { Camera, Grid2x2, House, Mail, Maximize2, UserRound } from 'lucide-react';
+import { Camera, Grid2x2, House, Mail, UserRound } from 'lucide-react';
 import { localizedProject, type Language } from '@/lib/project-translations';
 import { projects, type Project } from '@/lib/projects';
-import { emptySiteContent, loadSiteContent, saveSiteContent, setSiteContent, siteContentSnapshot, siteImage, siteText, subscribeSiteContent, uploadSiteImage } from '@/lib/site-content';
-import { filmAlbums, filmPhotos, withFilmPhoto, withoutFilmPhoto, type FilmAlbum } from '@/lib/film-archive';
+import { emptySiteContent, siteContentSnapshot, siteImage, siteText, subscribeSiteContent } from '@/lib/site-content';
+import { ArchiveEditor } from './archive-editor';
 import { SpatialArchive } from './archive-timeline';
 import { ProjectDialModel, type ProjectDialHandle } from './project-dial-model';
 import { DesktopOverlayActions, follow, type Navigate } from './reference-chrome';
@@ -221,153 +221,10 @@ export function ProjectDock({ current, language, go }: { current: string; langua
   </div>;
 }
 
-const archiveAlbumCameras = {
-  g1: { src: '/archive-contax-g1.png', width: 1586, height: 992, caption: null },
-  tvs: { src: '/archive-contax-t2.png', width: 1774, height: 887, caption: 'Contax T2' },
-} satisfies Record<FilmAlbum, { src: string; width: number; height: number; caption: string | null }>;
-
 export function ArchivePage({ language, canManagePhotos = false }: { language: Language; canManagePhotos?: boolean }) {
-  const zh = language === 'zh';
-  const galleryLabel = zh ? '胶片摄影' : 'Film Photography';
   const content = useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
-  const albums = filmAlbums(content);
-  const photos = albums.flatMap(album => album.photos);
-  const [view, setView] = useState<'grid' | 'full'>('grid');
-  const [openAlbums, setOpenAlbums] = useState({ g1: !canManagePhotos, tvs: !canManagePhotos });
-  const [uploadAlbum, setUploadAlbum] = useState<FilmAlbum>('g1');
-  const albumsId = useId();
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [managing, setManaging] = useState(false);
-  const [confirmRemoval, setConfirmRemoval] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const selected = photos.find(photo => photo.key === expanded);
-  const fileInput = useRef<HTMLInputElement>(null);
-  async function add(files: File[]) {
-    if (!files.length) return;
-    setBusy(true);
-    setError('');
-    setMessage('');
-    try {
-      const current = await loadSiteContent();
-      let draft = current;
-      const failures: string[] = [];
-      for (const file of files) {
-        try { draft = withFilmPhoto(draft, await uploadSiteImage(file), uploadAlbum); }
-        catch { failures.push(file.name); }
-      }
-      if (draft !== current) await saveSiteContent(draft);
-      else setSiteContent(current);
-      const count = filmPhotos(draft).length - filmPhotos(current).length;
-      setMessage(count ? (zh ? `已添加 ${count} 张照片。` : `Added ${count} photos.`) :
-        failures.length ? '' : (zh ? '这些照片已在归档中。' : 'These photos are already in the archive.'));
-      if (failures.length) setError(zh ? `无法添加 ${failures.length} 张照片。请选择不超过 12 MB 的 JPG、PNG、WebP 或 GIF。` :
-        `${failures.length} photos could not be added. Choose JPG, PNG, WebP or GIF files up to 12 MB.`);
-    } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); }
-    finally { setBusy(false); }
-  }
-  async function remove() {
-    if (!selected) return;
-    setBusy(true);
-    setError('');
-    setMessage('');
-    try {
-      const current = await loadSiteContent();
-      const draft = withoutFilmPhoto(current, selected.key);
-      if (draft !== current) await saveSiteContent(draft);
-      else setSiteContent(current);
-      setExpanded(null);
-      setConfirmRemoval(false);
-      setMessage(zh ? '已从归档移除照片。' : 'Photo removed from the archive.');
-    } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); }
-    finally { setBusy(false); }
-  }
-  if (!canManagePhotos) return <SpatialArchive content={content} language={language} camera={archiveAlbumCameras.g1.src}/>;
-  return <main id="main" className="reference-archive">
-    <div className="reference-archive-heading">
-      <h1 tabIndex={-1}>{zh ? '归档' : 'Archive'}<sup aria-label={zh ? `${photos.length} 张照片` : `${photos.length} photos`}>({photos.length})</sup></h1>
-      <p className="reference-archive-label">{galleryLabel}</p>
-      {photos.length > 0 && <div className="reference-archive-views" role="group" aria-label={zh ? '照片布局' : 'Photo layout'}>
-        <button type="button" aria-pressed={view === 'grid'} onClick={() => setView('grid')}>{zh ? '网格' : 'Grid'} <Grid2x2 aria-hidden="true"/></button>
-        <button type="button" aria-pressed={view === 'full'} onClick={() => setView('full')}>{zh ? '大图' : 'Full'} <Maximize2 aria-hidden="true"/></button>
-      </div>}
-    </div>
-      {canManagePhotos && <div className="reference-film-meta" data-managing={managing}>
-        <div className="reference-film-actions">
-          <button type="button" disabled={busy} aria-expanded={managing} onClick={() => { setManaging(!managing); setConfirmRemoval(false); }}>
-            {managing ? (zh ? '完成' : 'Done') : (zh ? '管理照片' : 'Manage photos')}
-          </button>
-          {managing && <>
-            <label className="reference-film-album-field">
-              {zh ? '添加到' : 'Add to'}{' '}
-              <select value={uploadAlbum} disabled={busy} onChange={event => setUploadAlbum(event.target.value === 'tvs' ? 'tvs' : 'g1')}>
-                <option value="g1">contax g1</option>
-                <option value="tvs">contax tvs</option>
-              </select>
-            </label>
-            <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>{zh ? '添加照片' : 'Add photos'}</button>
-            <input ref={fileInput} type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => {
-              const files = Array.from(event.currentTarget.files ?? []);
-              event.currentTarget.value = '';
-              void add(files);
-            }}/>
-            <button type="button" disabled={busy || !selected} onClick={() => setConfirmRemoval(true)}>{zh ? '删除选中照片' : 'Delete selected photo'}</button>
-          </>}
-        </div>
-        {managing && !selected && <p>{zh ? '点击照片可选中。' : 'Select a photo to remove it.'}</p>}
-        {confirmRemoval && <div className="reference-film-actions">
-          <span>{zh ? '从归档移除选中的照片？' : 'Remove the selected photo from the archive?'}</span>
-          <button type="button" disabled={busy} onClick={() => void remove()}>{zh ? '确认删除' : 'Confirm delete'}</button>
-          <button type="button" disabled={busy} onClick={() => setConfirmRemoval(false)}>{zh ? '取消' : 'Cancel'}</button>
-        </div>}
-        {busy || message ? <p role="status">{busy ? (zh ? '正在保存…' : 'Saving…') : message}</p> : null}
-        {error && <p role="alert">{error}</p>}
-      </div>}
-    <div className="reference-archive-albums">
-      {albums.map(album => {
-        const id = `${albumsId}-${album.id}`;
-        const name = `contax ${album.id}`;
-        const open = openAlbums[album.id];
-        const { src, width, height, caption } = archiveAlbumCameras[album.id];
-        return <section key={album.id} className="reference-archive-album" aria-labelledby={`${id}-title`}>
-          <div className="reference-archive-album-heading">
-            <h2 id={`${id}-title`}><button type="button" aria-expanded={open} aria-controls={`${id}-photos`} onClick={() => {
-              setOpenAlbums(previous => ({ ...previous, [album.id]: !open }));
-              if (!open) setUploadAlbum(album.id);
-              if (open && album.photos.some(photo => photo.key === expanded)) {
-                setExpanded(null);
-                setConfirmRemoval(false);
-              }
-            }}>{name}</button></h2>
-            <figure className="reference-archive-album-camera">
-              <img src={src} width={width} height={height} alt="" decoding="async"/>
-              {caption && <figcaption>{caption}</figcaption>}
-            </figure>
-          </div>
-          <div id={`${id}-photos`} hidden={!open}>
-            {open && (album.photos.length ? <ul className="reference-archive-gallery" data-view={view} aria-label={name}>
-              {album.photos.map((photo, index) => {
-                const number = album.firstNumber + index;
-                const title = zh ? `胶片照片 ${number}` : `Film photo ${number}`;
-                const selected = expanded === photo.key;
-                return <li key={photo.key} className="reference-archive-item" data-expanded={selected}>
-                  <button type="button" aria-pressed={selected} onClick={() => { setExpanded(selected ? null : photo.key); setConfirmRemoval(false); }}>
-                    <span className="reference-archive-caption">{title}</span>
-                    <span className="reference-archive-image">
-                      <img src={photo.src} alt="" draggable={false} loading={index < 3 ? 'eager' : 'lazy'} decoding="async"/>
-                    </span>
-                  </button>
-                </li>;
-              })}
-            </ul> : <p className="reference-film-empty">{zh ? '这组还没有照片。' : 'No photos in this album yet.'}</p>)}
-          </div>
-        </section>;
-      })}
-    </div>
-  </main>;
+  return canManagePhotos ? <ArchiveEditor content={content}/> : <SpatialArchive language={language} content={content}/>;
 }
-
 export function MenuCards({ route, language, go, onClose, onContact, mobileFooter }: {
   route: string; language: Language; go: Navigate; onClose: () => void; onContact: () => void;
   mobileFooter: ReactNode;
@@ -378,7 +235,7 @@ export function MenuCards({ route, language, go, onClose, onContact, mobileFoote
   const title = zh ? '永聪个人作品集' : 'Yuson Studio.';
   const cards = [
     { path: '/cases', kind: 'work', title: zh ? '设计作品' : 'Work', label: zh ? '作品集' : 'Portfolio', description: zh ? '精选工业设计项目。' : 'Selected industrial design projects.', image: '/media/home-cutouts/visoo.webp' },
-    { path: '/archive', kind: 'archive', title: zh ? '摄影' : 'Archive', label: zh ? '个人记录' : 'Personal collection', description: zh ? '摄影与日常生活的观察记录。' : 'Photography and everyday observations.', image: archiveAlbumCameras.g1.src },
+    { path: '/archive', kind: 'archive', title: zh ? '摄影' : 'Archive', label: zh ? '个人记录' : 'Personal collection', description: zh ? '摄影与日常生活的观察记录。' : 'Photography and everyday observations.', image: '/archive-contax-g1.png' },
     { path: '/about', kind: 'about', title: zh ? '关于我' : 'About', label: zh ? '个人信息' : 'Information', description: zh ? '个人背景、设计经历与方法。' : 'Background, experience and approach.', image: '/media/yuson-header-portrait.webp' },
   ];
   const mobileLinks = [
