@@ -215,9 +215,14 @@ export function AvatarModel({ language, preview = false }: { language: Language;
                 environment.dispose();
             };
 
-            const response = await fetch('/models/yuson-avatar.glb', { signal: abort.signal });
-            if (!response.ok) throw new Error(`Avatar HTTP ${response.status}`);
-            const bytes = await response.arrayBuffer();
+            const modelUrl = '/models/yuson-avatar.glb';
+            const urls = import.meta.env.MODE === 'edgeone-pages' ? [`${modelUrl}.part0`, `${modelUrl}.part1`] : [modelUrl];
+            const parts = await Promise.all(urls.map(async url => {
+                const response = await fetch(url, { signal: abort.signal });
+                if (!response.ok) throw new Error(`Avatar HTTP ${response.status}`);
+                return response.blob();
+            }));
+            const bytes = await new Blob(parts).arrayBuffer();
             if (disposed) return;
             const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, '/models/');
             if (disposed) { disposeModel(gltf.scene); return; }

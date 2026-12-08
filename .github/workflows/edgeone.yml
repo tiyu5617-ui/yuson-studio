@@ -1,0 +1,46 @@
+name: Deploy portfolio to EdgeOne Makers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edgeone-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify EdgeOne static build
+        working-directory: edgeone
+        run: node ../scripts/build-pages.mjs --edgeone
+      - name: Trigger production deployment
+        env:
+          EDGEONE_DEPLOY_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          test -n "$EDGEONE_DEPLOY_HOOK" || { echo 'Configure the EDGEONE_DEPLOY_HOOK repository secret.'; exit 1; }
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$head_sha" != "$GITHUB_SHA" ]; then
+            echo 'A newer main commit will run its own deployment.'
+            exit 0
+          fi
+          curl --silent --show-error --fail --max-time 60 --output /dev/null \
+            --request POST "$EDGEONE_DEPLOY_HOOK" && echo 'EdgeOne accepted the production build request.'

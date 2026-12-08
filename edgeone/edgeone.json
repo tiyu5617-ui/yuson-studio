@@ -1,0 +1,6 @@
+{
+  "nodeVersion": "24.11.0",
+  "installCommand": "npx --yes pnpm@11.25.0 --dir .. install --frozen-lockfile",
+  "buildCommand": "node ../scripts/build-pages.mjs --edgeone",
+  "outputDirectory": "dist/pages"
+}

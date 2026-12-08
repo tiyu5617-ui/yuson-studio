@@ -1,11 +1,12 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { build } from 'vite';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const output = path.join(root, 'dist', 'pages');
+const edgeone = process.argv.includes('--edgeone');
+const output = path.resolve('dist', 'pages');
 const published = path.join(root, 'public', 'publication');
 for (const name of ['home-page.json', 'site-content.json']) {
   await readFile(path.join(published, name));
@@ -29,7 +30,7 @@ const slugs = projects.elements.map(project => {
 
 await build({
   configFile: path.join(root, 'vite.preview.config.ts'),
-  mode: 'github-pages',
+  mode: edgeone ? 'edgeone-pages' : 'github-pages',
   build: { outDir: output, emptyOutDir: true },
 });
 
@@ -41,4 +42,24 @@ await Promise.all(routes.map(async route => {
   await copyFile(path.join(output, 'index.html'), path.join(directory, 'index.html'));
 }));
 await copyFile(path.join(output, 'index.html'), path.join(output, '404.html'));
-await writeFile(path.join(output, '.nojekyll'), '');
+if (edgeone) {
+  // Makers limits each public file to 25 MiB. Preserve the original GLB byte for byte.
+  const avatarPath = path.join(output, 'models', 'yuson-avatar.glb');
+  const avatar = await readFile(avatarPath);
+  const midpoint = Math.ceil(avatar.length / 2);
+  await Promise.all([
+    writeFile(`${avatarPath}.part0`, avatar.subarray(0, midpoint)),
+    writeFile(`${avatarPath}.part1`, avatar.subarray(midpoint)),
+  ]);
+  await unlink(avatarPath);
+
+  const files = await readdir(output, { recursive: true, withFileTypes: true });
+  for (const file of files.filter(entry => entry.isFile())) {
+    const filename = path.join(file.parentPath, file.name);
+    if ((await stat(filename)).size > 25 * 1024 * 1024) {
+      throw new Error(`EdgeOne file exceeds 25 MiB: ${path.relative(output, filename)}`);
+    }
+  }
+} else {
+  await writeFile(path.join(output, '.nojekyll'), '');
+}
