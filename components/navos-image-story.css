@@ -1,47 +1,89 @@
-.navos-album-hero {
-  display: grid;
-  place-items: center;
-  min-height: clamp(420px, 62svh, 650px);
-  background: var(--case-card);
+.case-viewer:has(.navos-dark) {
+  --viewer-paper: #000;
+  --viewer-ink: #e0e0e0;
+  --viewer-muted: #aaa;
+  color-scheme: dark;
 }
-.navos-album-hero .case-hero { width: min(82vw, 880px); padding-block: 12px; }
-.navos-album-spread { margin-block-start: var(--album-spread); }
-.navos-album-grid {
+
+.case-viewer:has(.navos-dark) .case-viewer-identity h1 { font-weight: 400; }
+.case-viewer:has(.navos-dark) .case-reader-band .reference-language button[aria-pressed='true'] { color: #e0e0e0; }
+.case-viewer:has(.navos-dark) .case-reader-band .reference-language button[aria-pressed='true']::before { background: #242424; }
+.case-viewer:has(.navos-dark) .case-reader-scroll { scrollbar-color: #565656 transparent; }
+
+.case-reader-content:has(> .navos-dark) {
+  --case-radius: 0px;
+  max-width: none;
+  padding: 0;
+}
+
+.navos-dark {
+  --force-spread-gap: 120px;
+  --force-title-size: 14px;
+  --force-intro-gap: 42px;
+  --force-pair-gap: 20px;
+  padding-top: 48px;
+}
+
+.navos-dark :is(.force-section, .force-footer) {
+  width: 90%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.navos-dark .force-section { margin-bottom: var(--force-spread-gap); }
+.navos-dark .force-intro { max-width: 680px; margin: 0 auto var(--force-intro-gap); }
+.navos-dark .force-title {
+  margin: 0 0 10px;
+  color: #e0e0e0;
+  font-size: var(--force-title-size);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .07em;
+}
+.navos-dark .force-intro p { color: #aaa; font-size: 12px; line-height: 1.9; font-weight: 400; }
+.case-reader-content .navos-dark figcaption {
+  max-width: none;
+  margin-top: 12px;
+  padding: 0;
+  color: #898989;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .045em;
+  line-height: 1.5;
+}
+.navos-dark .project-case-image {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  cursor: zoom-in;
+}
+.navos-dark .project-case-image:focus-visible { outline: 1px solid #ccc; outline-offset: 3px; }
+.navos-dark .force-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--album-gap);
+  gap: var(--force-pair-gap);
+  margin-top: 24px;
 }
-.navos-album-renders > figure:is(:first-child, :last-child) { grid-column: 1 / -1; }
+.navos-dark .force-intro + .force-pair { margin-top: 0; }
+.navos-dark .force-pair .project-case-image { aspect-ratio: 1.8; }
+.navos-dark .force-pair .project-case-image img { width: 100%; height: 100%; object-fit: contain; }
+.navos-dark .force-details-pair .project-case-image { aspect-ratio: 4 / 3; }
+.navos-dark .force-process { margin-top: 28px; }
+.navos-dark .force-bleed { width: 100%; max-width: none; }
+.navos-dark .force-bleed .force-intro { width: 90%; }
+.navos-dark .force-last { margin-bottom: 0; }
+.navos-dark .force-last .project-case-video { background: #000; border-radius: 0; }
+.navos-dark .force-footer nav { display: flex; justify-content: space-between; gap: 16px; padding: 42px 0 60px; font-size: 10px; }
+.navos-dark .force-footer a { color: #aaa; }
 
-.navos-album-film .case-story-section { margin: 0; }
-.navos-image-story .navos-album-film .case-story-heading {
-  margin-top: var(--album-caption-gap);
-  color: var(--album-muted);
-  font-size: 12px;
-  line-height: 1.55;
-}
-.navos-image-story .navos-album-film .case-story-heading h2 {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: normal;
-}
-.navos-image-story .navos-album-film .case-story-lead p { margin: 3px 0 0; }
-.navos-image-story .navos-album-film .project-case-media-grid { max-width: none; }
-
-@media (max-width: 760px) {
-  .navos-album-hero { min-height: clamp(250px, 76vw, 420px); }
-  .navos-album-hero .case-hero { width: 100%; }
-}
-@media (max-width: 520px) {
-  .navos-album-renders { grid-template-columns: minmax(0, 1fr); }
-  .navos-album-renders .project-case-image { aspect-ratio: 4 / 3; }
-  .navos-album-renders .project-case-image img {
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--navos-mobile-focus, 50%) 50%;
+@container (max-width: 700px) {
+  .navos-dark {
+    --force-spread-gap: 72px;
+    --force-title-size: 12px;
+    --force-intro-gap: 28px;
+    --force-pair-gap: 10px;
+    padding-top: 20px;
   }
-  #navos-studio-stick-red { --navos-mobile-focus: 31%; }
-  #navos-studio-throttle-dial { --navos-mobile-focus: 18%; }
-  #navos-studio-stick-in-hand { --navos-mobile-focus: 70%; }
 }

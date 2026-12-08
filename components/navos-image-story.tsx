@@ -1,98 +1,123 @@
-import type { ReactNode } from 'react';
-import type { CasePage } from '@/lib/case-presentation';
-import type { Language } from '@/lib/project-translations';
-import { CaseAlbumIntro } from './case-album';
+import { useContext } from 'react';
+import { withBasePath } from '@/lib/base-path';
+import { CaseEditorialContext } from './case-editorial-layout';
+import { CaseViewer } from './case-viewer';
+import { CaseVideo } from './case-video';
 import { follow, type Navigate } from './reference-chrome';
-import { CaseEditorialLayout } from './case-editorial-layout';
 import './navos-image-story.css';
 
-const renders = [
-  ['studio-set-dark', 'Joystick and throttle on a black background', '黑底整机渲染，摇杆与油门推杆'],
-  ['studio-stick-red', 'Joystick against a red backdrop', '红底摇杆渲染'],
-  ['studio-throttle-dial', 'Throttle dial and adjacent controls', '油门旋钮与周边控制件特写'],
-  ['studio-stick-in-hand', 'Hand gripping the joystick', '手持摇杆，拇指位于顶部控制区'],
-] as const;
+const directory = '/projects/navos-fx20/';
+type ImageRecord = readonly [string, number, number, string, string];
+const plates = {
+  cover: ['studio-set-dark.webp', 2560, 1432, 'FORCE / Joystick & throttle', 'FORCE / 摇杆与油门'],
+  position: ['editorial/positioning.png', 3840, 2160, 'Competitive landscape / Design language', '竞品定位 / 设计语言'],
+  shells: ['editorial/shells.webp', 1271, 720, 'Throttle / Volume studies', '油门 / 体块探索'],
+  studies: ['editorial/stick-studies.webp', 1275, 502, 'Joystick / Form studies', '摇杆 / 轮廓探索'],
+  clay: ['editorial/clay.webp', 2956, 803, 'Design development / Process archive', '造型深化 / 油泥与打印样件记录'],
+  grip: ['studio-stick-in-hand.webp', 2560, 1432, 'Joystick / Grip interaction', '摇杆 / 握持方式'],
+  hands: ['editorial/two-hands.webp', 1675, 939, 'Grip position / Illustration', '双手握持 / 操作示意'],
+  steps: ['editorial/steps.webp', 1683, 935, 'Throttle controls / Illustration', '油门控制 / 操作示意'],
+  red: ['studio-stick-red.webp', 2560, 1432, 'Flight controls under red studio lighting', '红光下的飞行控制器'],
+  dial: ['studio-throttle-dial.webp', 2560, 1432, 'Throttle / Dial & surface detail', '油门 / 旋钮与表面纹理'],
+  stickHead: ['editorial/detail-stick-head.webp', 2400, 1800, 'Joystick / Control head', '摇杆 / 顶部控制区'],
+  stickBase: ['editorial/detail-stick-base.webp', 2400, 1800, 'Joystick / Palm rest & base', '摇杆 / 手托与底座'],
+  throttleSide: ['editorial/detail-throttle-side.webp', 2400, 1800, 'Throttle / Side controls', '油门 / 侧面控制区'],
+  throttleButtons: ['editorial/detail-throttle-buttons.webp', 2400, 1800, 'Throttle / Switches & dial', '油门 / 拨键与旋钮'],
+  single: ['editorial/joystick-overview.webp', 2560, 1432, 'FORCE / Flight stick', 'FORCE / 飞行摇杆'],
+} satisfies Record<string, ImageRecord>;
 
-const gripPrototypes = [
-  ['prototype-grip-front', 'Clay grip mockup from the front', '握把泥模正视'],
-  ['prototype-grip-side', 'Clay grip mockup in profile', '握把泥模侧视'],
-  ['prototype-grip-in-hand', 'Grip mockup held next to its digital model', '手持握把泥模与屏幕上的数字模型'],
-  ['prototype-button-layout', 'Front controls on the grip mockup', '握把泥模正面控制区'],
-  ['prototype-printed-grip', '3D-printed joystick grip', '3D 打印摇杆握把'],
-  ['prototype-grip-trigger', 'Close view of the trigger mockup', '扳机泥模特写'],
-  ['prototype-grip-housing', 'Close view of the printed grip housing', '打印握把外壳特写'],
-] as const;
-
-const assemblyPrototypes = [
-  ['prototype-throttle-controls', 'Control positions on the throttle mockup', '油门推杆原型的控制件布局'],
-  ['prototype-throttle-base', 'Throttle mockup mounted on its base', '安装在底座上的油门推杆原型'],
-  ['prototype-throttle-assembly', 'Inside the throttle housing', '油门推杆壳体内部'],
-  ['prototype-workbench', 'Overhead view of the mockups on the workbench', '工作台原型俯拍'],
-  ['prototype-set-front', 'Assembled joystick and throttle on a worktable', '工作台上的摇杆与油门推杆整机'],
-  ['prototype-set-angle', 'Assembled joystick and throttle from above', '摇杆与油门推杆整机俯视'],
-] as const;
-
-export function NavosImageStory({ title, category, lead, language, template, film, previous, next, go, renderImage }: {
-  title: string;
-  category: string;
-  lead?: string;
-  language: Language;
-  template: CasePage;
-  film: ReactNode;
-  previous: { href: string; title: string };
-  next: { href: string; title: string };
+type Neighbor = { href: string; title: string };
+type Props = {
+  video?: string;
+  suspended: boolean;
+  onExpand: (button: HTMLButtonElement, src: string, alt: string, animate: boolean) => void;
+  previous: Neighbor;
+  next: Neighbor;
   go: Navigate;
-  renderImage: (page: CasePage, priority?: boolean) => ReactNode;
-}) {
-  const zh = language === 'zh';
-  const visual = ([file, en, cn]: readonly [string, string, string], monochrome = false, priority = false) => (
-    <figure key={file} id={'navos-' + file} className="case-story-item">
-      {renderImage({
-        ...template,
-        id: 'navos-' + file,
-        group: {
-          ...template.group,
-          images: ['/projects/navos-fx20/' + file + '.webp'],
-          label: [en, cn],
-          monochrome: monochrome || template.group.monochrome,
-        },
-        frames: [],
-      }, priority)}
-    </figure>
-  );
+};
 
-  return <CaseEditorialLayout><div className="navos-image-story case-album">
-    <section id="overview" className="navos-album-hero" aria-label={title}>
-      <div className="case-hero" data-shared="navos-fx20">{visual(renders[0], false, true)}</div>
+export function NavosImageStory({ video, suspended, onExpand, previous, next, go }: Props) {
+  const details = useContext(CaseEditorialContext);
+  if (!details) return null;
+  const t = (en: string, cn: string) => details.zh ? cn : en;
+
+  function intro(title: string, en: string, cn: string) {
+    return <header className="force-intro">
+      <h2 className="force-title" lang="en">{title}</h2>
+      <p>{t(en, cn)}</p>
+    </header>;
+  }
+
+  function image(key: keyof typeof plates, { className, caption = true }: { className?: string; caption?: boolean } = {}) {
+    const [file, width, height, en, cn] = plates[key];
+    const src = withBasePath(directory + file);
+    const alt = t(en, cn);
+    return <figure className={className}>
+      <button className="project-case-image" type="button" aria-label={t('View image', '查看原图') + ' · ' + alt}
+        onClick={event => onExpand(event.currentTarget, src, alt, event.detail !== 0)}>
+        <img src={src} alt={alt} width={width} height={height} loading={key === 'cover' ? 'eager' : 'lazy'} draggable={false}/>
+      </button>
+      {caption && <figcaption lang="en">{en.toUpperCase()}</figcaption>}
+    </figure>;
+  }
+
+  return <CaseViewer {...details} thumbnails={[]}><div className="navos-dark">
+    <section className="force-section" data-case-reading-stop>
+      {intro('FORCE / FLIGHT CONTROL SYSTEM',
+        'A flight stick and throttle for desktop simulation, drawing on aircraft controls, mechanical facets and a shared design language.',
+        'FORCE 飞行模拟摇杆与油门控制器。以航空操控为灵感，将精密的操作界面、机械切面与统一的产品语言融入桌面飞行体验。')}
+      {image('cover')}
     </section>
-
-    <div className="case-album-inner">
-      <CaseAlbumIntro title={title} meta={category} lead={lead}>
-        <a href="#gallery">{zh ? '项目图像' : 'Images'}</a>
-        <a href="#sources">{zh ? '项目详情' : 'Project details'}</a>
-      </CaseAlbumIntro>
-      <section id="gallery" aria-label={zh ? '飞行摇杆与油门推杆' : 'Joystick and throttle'} data-case-layout="feature">
-        <div className="navos-album-grid navos-album-renders">{renders.slice(1).map(photo => visual(photo))}</div>
-      </section>
-
-      {film && <div className="navos-album-spread navos-album-film">{film}</div>}
-
-      <section id="navos-prototypes" className="case-photo-spread case-photo-spread--navos"
-        aria-label={zh ? '原型与实物' : 'Prototypes and hardware'}
-        data-case-spread={zh ? '摇杆与油门推杆的握把泥模、3D 打印原型、工作台记录与整机实拍。' :
-          'Clay grip studies, 3D-printed mockups, workbench views and photos of the assembled joystick and throttle.'}>
-        <div className="case-photo-row" data-case-layout="feature">{gripPrototypes.map(photo => visual(photo, true))}</div>
-        <div className="case-photo-row">{assemblyPrototypes.map(photo => visual(photo, true))}</div>
-      </section>
-
-      <footer id="sources" className="case-album-colophon case-album-footer-grid" aria-label={zh ? '项目详情' : 'Project details'}>
-        <dl><div><dt>{zh ? '项目类型' : 'Project type'}</dt><dd>{category}</dd></div></dl>
-        <nav className="case-album-footer-links" aria-label={zh ? '浏览其他项目' : 'Browse projects'}>
-          <a href={previous.href} onClick={event => follow(event, previous.href, go)} aria-label={`${zh ? '上一个项目' : 'Previous project'}: ${previous.title}`}>{previous.title} ↖</a>
-          <a href="/" onClick={event => follow(event, '/', go)}>{zh ? '返回首页' : 'Back to home'}</a>
-          <a href={next.href} onClick={event => follow(event, next.href, go)} aria-label={`${zh ? '下一个项目' : 'Next project'}: ${next.title}`}>{next.title} ↗</a>
-        </nav>
-      </footer>
-    </div>
-  </div></CaseEditorialLayout>;
+    <section className="force-section" data-case-reading-stop>
+      {intro('01 / DESIGN POSITIONING',
+        'Flight simulation gear and references from other product categories help define a balance between precision, motion and function.',
+        '从飞行模拟外设与跨品类产品中梳理造型方向，探索精密、动感与功能之间的平衡。')}
+      {image('position')}
+    </section>
+    <section className="force-section" data-case-reading-stop>
+      {intro('02 / FORM DEVELOPMENT',
+        'Throttle volumes and joystick profiles show how the form evolved through studies and physical mock-ups.',
+        '通过油门体块与摇杆轮廓的方案对照，展示形态探索和实际打样过程。')}
+      <div className="force-pair">{image('shells')}{image('studies')}</div>
+      {image('clay', { className: 'force-process' })}
+    </section>
+    <section className="force-section" data-case-reading-stop>
+      {intro('03 / ERGONOMICS',
+        'The grip, palm rest and controls are shaped around how each hand holds and operates its device.',
+        '握持姿态、手托与操作界面的关系，是双手协同控制的设计重点。')}
+      {image('grip')}
+      <div className="force-pair">{image('hands')}{image('steps')}</div>
+    </section>
+    <section className="force-section force-bleed" aria-label={t('Studio view', '产品全幅渲染')} data-case-reading-stop>
+      {image('red', { caption: false })}
+    </section>
+    <section className="force-section" data-case-reading-stop>
+      {intro('04 / PRODUCT DETAILS',
+        'Dark shells, fine surface textures and accents of orange light give the two devices a shared identity.',
+        '黑灰色外壳、细密纹理与局部橙色灯光，共同构成清晰的产品识别。')}
+      {image('dial')}
+      <div className="force-pair force-details-pair">{image('stickHead')}{image('stickBase')}</div>
+      <div className="force-pair force-details-pair">{image('throttleSide')}{image('throttleButtons')}</div>
+    </section>
+    <section className="force-section" data-case-reading-stop>
+      {intro('05 / PRODUCT OVERVIEW',
+        'Shared facets, finishes and detailing tie the joystick and throttle together as one flight control system.',
+        '摇杆与油门采用统一的切面、色彩与细节语言，形成完整的飞行控制系统。')}
+      {image('single')}
+    </section>
+    {video && <section className="force-section force-bleed force-last" data-case-reading-stop>
+      {intro('06 / IMMERSIVE EXPERIENCE',
+        'The flight controls in a desktop simulator setup.',
+        '从独立产品回到真实使用环境，呈现桌面飞行模拟的应用氛围。')}
+      <figure>
+        <CaseVideo src={withBasePath(video)} poster={withBasePath(directory + 'editorial/desk.webp')}
+          label={t('NAVOS FX20 project film', 'NAVOS FX20 产品短片')} zh={details.zh} suspended={suspended} preload="metadata"/>
+        <figcaption>{t('Desk scenario / Product film still', '桌面飞行模拟 / 产品短片画面')}</figcaption>
+      </figure>
+    </section>}
+    <footer className="force-footer"><nav aria-label={t('Browse projects', '浏览其他项目')}>
+      <a href={withBasePath(previous.href)} onClick={event => follow(event, previous.href, go)}>↖ {previous.title}</a>
+      <a href={withBasePath(next.href)} onClick={event => follow(event, next.href, go)}>{next.title} ↗</a>
+    </nav></footer>
+  </div></CaseViewer>;
 }

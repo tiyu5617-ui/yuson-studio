@@ -283,12 +283,10 @@ export function CaseStudy({ project, language, go, onLanguage, onClose, windowSo
         suspended={Boolean(expanded)} onExpand={expand}/>}
       renderVideo={(src, poster, label) => <CaseVideo src={src} poster={poster} label={label} zh={zh}
         suspended={Boolean(expanded)} preload="metadata"/>}/> : p.id === 'navos-fx20' ? <NavosImageStory
-      title={title} category={category} lead={paragraphs[0] || overview.title || p.intro} language={language} template={heroImage}
-      film={chapters.length > 0 && chapters.map(renderChapter)}
+      video={p.video} suspended={Boolean(expanded)} onExpand={expand}
       previous={{ href: `/project/${previous.id}`, title: localizedProject(previous, language).title }}
       next={{ href: `/project/${next.id}`, title: localizedProject(next, language).title }}
-      go={go} renderImage={(item, priority) => <CaseMedia item={item} title={title} zh={zh} opening={Boolean(priority)}
-        suspended={Boolean(expanded)} onExpand={expand}/>}/> : <CaseEditorialLayout>
+      go={go}/> : <CaseEditorialLayout>
     <section id="overview" className="project-case-hero">
       <div className="project-case-inner">
         <div className="project-case-opening case-hero" data-shared={p.id}
