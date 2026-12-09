@@ -2,7 +2,7 @@ import type { EntryAvatar } from './site-entry-avatar';
 
 export const siteEntryTimeout = 4700;
 const homeLoadBudget = 2850;
-const desktopAvatarGrace = 750;
+const desktopAvatarGrace = 1100;
 const desktopAvatarDisplay = 950;
 const exitDuration = 460;
 

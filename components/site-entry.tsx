@@ -20,6 +20,15 @@ const boot = `(() => {
   performance.mark('yuson-site-entry');
   const mark = shell.querySelector('.site-entry-mark');
   mark.src = mark.dataset.src;
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'fetch';
+    preload.crossOrigin = 'anonymous';
+    preload.href = shell.querySelector('.site-entry-avatar').dataset.src;
+    document.head.append(preload);
+  }
   const clear = () => {
     if (!root.dataset.siteEntry) return;
     delete root.dataset.siteEntry;
