@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "YUSON | Industrial Design Portfolio",
   description:
     "YUSON. Industrial design, intelligent hardware and everyday products.",
+  icons: { icon: { url: "/favicon-96f5b806.png", type: "image/png", sizes: "1254x1254" } },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content", themeColor: "#121d22" };
