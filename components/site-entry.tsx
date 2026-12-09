@@ -7,18 +7,15 @@ const boot = `(() => {
   const path = location.pathname.replace(/\\/$/, '') || '/';
   const home = shell.dataset.home.replace(/\\/$/, '') || '/';
   const query = new URLSearchParams(location.search);
-  if (/^\\/editor$/.test(path) || (path === home &&
-    (query.get('study') === 'kobo' || (window.parent !== window && query.get('preview') === 'home-editor')))) return;
+  const navigation = performance.getEntriesByType('navigation')[0]?.type;
+  if (path !== home || navigation === 'back_forward' || query.get('study') === 'kobo' ||
+    (window.parent !== window && query.get('preview') === 'home-editor')) return;
 
   const root = document.documentElement;
   try {
-    if (sessionStorage.getItem('yuson:site-entry-seen')) return;
-    sessionStorage.setItem('yuson:site-entry-seen', '1');
     if (localStorage.getItem('yuson-language') === 'zh') root.lang = 'zh-CN';
-  } catch { return; }
+  } catch { /* The entry still works when storage is blocked. */ }
 
-  const navigation = performance.getEntriesByType('navigation')[0]?.type;
-  if (path !== home || navigation === 'reload' || navigation === 'back_forward') return;
   root.dataset.siteEntry = 'loading';
   performance.mark('yuson-site-entry');
   const mark = shell.querySelector('.site-entry-mark');

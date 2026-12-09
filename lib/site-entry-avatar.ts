@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export type EntryAvatar = { readyAt: number; settle: () => Promise<void> };
+export type EntryAvatar = { settle: () => void };
 
 function disposeModel(model: Group) {
   const materials = new Set<Material>();
@@ -46,7 +46,6 @@ export async function createEntryAvatar(canvas: HTMLCanvasElement, bytes: ArrayB
   let observer: ResizeObserver | undefined;
   let frame = 0;
   let disposed = false;
-  let resolveSettle: (() => void) | undefined;
   function dispose() {
     if (disposed) return;
     disposed = true;
@@ -59,7 +58,6 @@ export async function createEntryAvatar(canvas: HTMLCanvasElement, bytes: ArrayB
     environment?.dispose();
     renderer?.dispose();
     renderer?.forceContextLoss();
-    resolveSettle?.();
   }
 
   function onContextLost(event: Event) {
@@ -127,7 +125,6 @@ export async function createEntryAvatar(canvas: HTMLCanvasElement, bytes: ArrayB
           + velocity * progress * hold * hold;
         if (progress === 1) {
           draw();
-          resolveSettle?.();
           return;
         }
       }
@@ -145,13 +142,11 @@ export async function createEntryAvatar(canvas: HTMLCanvasElement, bytes: ArrayB
     frame = requestAnimationFrame(rotate);
 
     return {
-      readyAt,
       settle: () => {
-        if (disposed || document.hidden) return Promise.resolve();
+        if (disposed || document.hidden) return;
         const angle = pivot.rotation.y;
         const front = .16;
         settle = { start: performance.now(), angle, target: front + Math.round((angle - front) / turn) * turn };
-        return new Promise<void>(resolve => { resolveSettle = resolve; });
       },
     };
   } catch (error) {

@@ -1,7 +1,7 @@
 .site-entry { display: none; }
 
 html[data-site-entry] { scrollbar-gutter: auto; overflow: hidden; }
-html:is([data-site-entry=loading], [data-site-entry=settling]) .reference-portfolio { visibility: hidden; }
+html[data-site-entry=loading] .reference-portfolio { visibility: hidden; }
 
 html[data-site-entry] .site-entry {
   position: fixed;
@@ -62,7 +62,7 @@ html[data-site-entry=leaving] .site-entry {
 
 @media (prefers-reduced-motion: reduce) {
   .site-entry-avatar, .site-entry-mark { transition: none; }
-  html[data-site-entry=leaving] .site-entry { animation: none; }
+  html[data-site-entry=leaving] .site-entry { animation: none; opacity: 0; }
 }
 
 @media (forced-colors: active) {
