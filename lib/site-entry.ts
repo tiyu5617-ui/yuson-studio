@@ -2,6 +2,8 @@ import type { EntryAvatar } from './site-entry-avatar';
 
 export const siteEntryTimeout = 4700;
 const homeLoadBudget = 2850;
+const desktopAvatarGrace = 750;
+const desktopAvatarDisplay = 950;
 const exitDuration = 460;
 
 type Startup = {
@@ -9,11 +11,23 @@ type Startup = {
   signal: AbortSignal;
   stop: () => void;
   avatar?: EntryAvatar;
+  model?: Promise<EntryAvatar | undefined>;
 };
 
 let startup: Startup | undefined;
 
-const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, Math.max(ms, 0)));
+function delay(ms: number, signal?: AbortSignal) {
+  if (ms <= 0 || signal?.aborted) return Promise.resolve();
+  return new Promise<void>(resolve => {
+    const timer = setTimeout(finish, ms);
+    function finish() {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', finish);
+      resolve();
+    }
+    signal?.addEventListener('abort', finish, { once: true });
+  });
+}
 
 export function startSiteEntry() {
   if (startup || document.documentElement.dataset.siteEntry !== 'loading') return;
@@ -32,7 +46,7 @@ export function startSiteEntry() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches) return;
   motion.addEventListener('change', stop, { once: true, signal });
-  void Promise.all([
+  run.model = Promise.all([
     fetch(canvas.dataset.src, { signal }).then(async response => {
       if (!response.ok) throw new Error(`Entry model HTTP ${response.status}`);
       return await response.arrayBuffer();
@@ -41,8 +55,9 @@ export function startSiteEntry() {
   ]).then(([bytes, { createEntryAvatar }]) => createEntryAvatar(canvas, bytes, signal))
     .then(avatar => {
       if (avatar && !signal.aborted) run.avatar = avatar;
+      return run.avatar;
     })
-    .catch(() => { /* Keep the wordmark if the model is unavailable. */ });
+    .catch(() => undefined);
 }
 
 export function revealSiteEntry() {
@@ -67,7 +82,22 @@ export function revealSiteEntry() {
     await home;
     if (cancelled || root.dataset.siteEntry !== 'loading') return;
 
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!motion.matches && !document.hidden && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      if (!run.avatar && run.model) {
+        const grace = Math.min(desktopAvatarGrace, homeLoadBudget - (performance.now() - run.started));
+        await Promise.race([run.model, delay(grace, run.signal)]);
+      }
+      if (run.avatar) {
+        const now = performance.now();
+        const remainingDisplay = desktopAvatarDisplay - (now - run.avatar.readyAt);
+        const remainingStartup = siteEntryTimeout - exitDuration - (now - run.started);
+        await delay(Math.min(remainingDisplay, remainingStartup), run.signal);
+      }
+    }
+
+    if (cancelled || root.dataset.siteEntry !== 'loading') return;
+    if (!motion.matches) {
       if (run.avatar && !run.signal.aborted) run.avatar.settle();
       else run.stop();
       root.dataset.siteEntry = 'leaving';

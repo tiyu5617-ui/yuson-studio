@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export type EntryAvatar = { settle: () => void };
+export type EntryAvatar = { readyAt: number; settle: () => void };
 
 function disposeModel(model: Group) {
   const materials = new Set<Material>();
@@ -142,6 +142,7 @@ export async function createEntryAvatar(canvas: HTMLCanvasElement, bytes: ArrayB
     frame = requestAnimationFrame(rotate);
 
     return {
+      readyAt,
       settle: () => {
         if (disposed || document.hidden) return;
         const angle = pivot.rotation.y;
