@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SiteEntry } from './components/site-entry';
+import { SiteEntry, SiteEntryPreload } from './components/site-entry';
 import { pagesPaths } from './scripts/pages-paths';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -20,8 +20,17 @@ export default defineConfig(({ mode }) => {
   },
   plugins: [base && pagesPaths(root, base), react(), {
     name: 'site-entry-shell',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { bundle }) {
       const shell = renderToStaticMarkup(createElement(SiteEntry, { basePath: base }));
+      const renderer = Object.values(bundle ?? {}).find(output =>
+        output.type === 'chunk' && output.facadeModuleId?.endsWith('/lib/site-entry-avatar.ts'));
+      if (renderer) {
+        const preload = renderToStaticMarkup(createElement(SiteEntryPreload, {
+          basePath: base,
+          rendererPath: `${base}/${renderer.fileName}`,
+        }));
+        html = html.replace('</title>', `</title>\n    ${preload}`);
+      }
       return html.replace('<!-- site-entry -->', shell);
     },
   }],
