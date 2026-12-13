@@ -4,13 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#121d22" />
-    <link rel="preload" href="/fonts/creato-display-regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/components/site-entry.css" />
+    <script>
+      (() => {
+        const hour = new Date().getHours();
+        let theme = hour < 6 || hour >= 18 ? 'black' : hour < 12 ? 'white' : 'gradient';
+        try {
+          const saved = localStorage.getItem('yuson-home-theme');
+          if (saved === 'black' || saved === 'white' || saved === 'gradient') theme = saved;
+        } catch {}
+        document.documentElement.dataset.homeTheme = theme;
+        const base = '%BASE_URL%'.replace(/\/$/, '');
+        const route = location.pathname.slice(base.length).replace(/\/$/, '');
+        if (['', '/about', '/archive', '/cases', '/contact', '/resume'].includes(route)) {
+          document.documentElement.setAttribute('data-home-boot', '');
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-608987c6.png" />
     <meta name="description" content="YUSON. Industrial design, intelligent hardware and everyday products." />
     <title>YUSON | Industrial Design Portfolio</title>
   </head>
   <body>
-    <!-- site-entry -->
     <div id="root"></div>
     <script type="module" src="/preview-entry.tsx"></script>
   </body>

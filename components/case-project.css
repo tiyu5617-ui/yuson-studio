@@ -71,7 +71,6 @@ html:has(.project-case) { scrollbar-width: none; }
   font-size: clamp(26px, 2.75vw, 44px);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -.048em;
   overflow-wrap: anywhere;
 }
 .project-case-titles h1:focus { outline: none; }
@@ -199,7 +198,6 @@ html:has(.project-case) { scrollbar-width: none; }
   font-size: clamp(19px, 2vw, 29px);
   font-weight: 500;
   line-height: 1.22;
-  letter-spacing: -.025em;
   text-wrap: pretty;
 }
 .project-case-intro p,

@@ -20,8 +20,7 @@ export function ArchiveMasonry({ items, onOpen, label }: {
       const gap = parseFloat(style.columnGap);
       const spacing = parseFloat(style.rowGap);
       const width = (list.clientWidth - gap * (columns - 1)) / columns;
-      // A small stagger lets the opening breathe even when several scans have identical proportions.
-      const heights = Array.from({length: columns}, (_, i) => [0, .72, .2, 1, .38, .8][i] * spacing);
+      const heights = Array<number>(columns).fill(0);
       Array.from(list.children).forEach((node, i) => {
         const tile = node as HTMLLIElement;
         const photo = items[i];

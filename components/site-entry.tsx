@@ -1,24 +1,25 @@
 import React from 'react';
 import { siteEntryTimeout } from '../lib/site-entry';
 
+const entryRoute = `
+  const path = location.pathname.replace(/\\/$/, '') || '/';
+  const query = new URLSearchParams(location.search);
+  const navigation = performance.getEntriesByType('navigation')[0]?.type;
+  if (path !== home || navigation === 'back_forward' || query.get('study') === 'kobo' ||
+    (window.parent !== window && query.get('preview') === 'home-editor')) return;
+`;
+
 const boot = `(() => {
   const shell = document.getElementById('site-entry');
   if (!shell) return;
-  const path = location.pathname.replace(/\\/$/, '') || '/';
   const home = shell.dataset.home.replace(/\\/$/, '') || '/';
-  const query = new URLSearchParams(location.search);
-  if (/^\\/editor$/.test(path) || (path === home &&
-    (query.get('study') === 'kobo' || (window.parent !== window && query.get('preview') === 'home-editor')))) return;
+  ${entryRoute}
 
   const root = document.documentElement;
   try {
-    if (sessionStorage.getItem('yuson:site-entry-seen')) return;
-    sessionStorage.setItem('yuson:site-entry-seen', '1');
     if (localStorage.getItem('yuson-language') === 'zh') root.lang = 'zh-CN';
-  } catch { return; }
+  } catch { /* The entry still works when storage is blocked. */ }
 
-  const navigation = performance.getEntriesByType('navigation')[0]?.type;
-  if (path !== home || navigation === 'reload' || navigation === 'back_forward') return;
   root.dataset.siteEntry = 'loading';
   performance.mark('yuson-site-entry');
   const mark = shell.querySelector('.site-entry-mark');
@@ -31,6 +32,25 @@ const boot = `(() => {
   setTimeout(clear, ${siteEntryTimeout});
   window.addEventListener('pagehide', clear, { once: true });
 })();`;
+
+export function SiteEntryPreload({ basePath, rendererPath }: { basePath: string; rendererPath: string }) {
+  const preload = `(() => {
+    const home = ${JSON.stringify(basePath || '/')};
+    ${entryRoute}
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const model = document.createElement('link');
+    model.rel = 'preload';
+    model.as = 'fetch';
+    model.crossOrigin = 'anonymous';
+    model.href = ${JSON.stringify(`${basePath}/models/entry-avatar.glb`)};
+    const renderer = document.createElement('link');
+    renderer.rel = 'modulepreload';
+    renderer.href = ${JSON.stringify(rendererPath)};
+    document.head.append(model, renderer);
+  })();`;
+  return <script dangerouslySetInnerHTML={{ __html: preload }}/>;
+}
 
 export function SiteEntry({ basePath = '' }: { basePath?: string }) {
   return <>

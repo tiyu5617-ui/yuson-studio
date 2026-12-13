@@ -1,12 +1,12 @@
-.kobo-study{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#f4f3f1;color:#242421;font-family:Geist,Inter,Arial,sans-serif}
+.kobo-study{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#f4f3f1;color:#242421;font-family:var(--font-primary)}
 .kobo-header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:clamp(20px,3.5vw,48px) clamp(22px,4vw,64px);z-index:1}
 .kobo-header a,.kobo-caption a{color:inherit;text-decoration:none}
 .kobo-return{font-size:12px}
 .kobo-stage{position:absolute;inset:13% 0 21%;transition:opacity 180ms}
 .kobo-stage[data-open=false]{opacity:0;visibility:hidden;pointer-events:none}
 .kobo-stage canvas{display:block}
-.kobo-caption{position:absolute;top:calc(50% + var(--card-height,220px)/2 + 20px);inset-inline:12px;display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:clamp(17px,1.55vw,25px);letter-spacing:-.04em}
-.kobo-caption span{font:10px/1.2 ui-monospace,monospace;letter-spacing:.025em;color:#64635e}
+.kobo-caption{position:absolute;top:calc(50% + var(--card-height,220px)/2 + 20px);inset-inline:12px;display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:clamp(17px,1.55vw,25px);letter-spacing:normal}
+.kobo-caption span{font:10px/1.2 var(--font-primary);letter-spacing:normal;color:#64635e}
 .kobo-control{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:clamp(82px,8vw,116px);aspect-ratio:1;background:transparent;border:0;padding:0;cursor:grab;touch-action:none}
 .kobo-control:active{cursor:grabbing}
 .kobo-control::before{content:"";position:absolute;inset:100% 24% -4%;border-radius:50%;background:#22212112;filter:blur(3px);pointer-events:none}

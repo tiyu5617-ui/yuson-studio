@@ -43,7 +43,6 @@
   font-size: clamp(27px, 2.45vw, 38px);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -.045em;
 }
 .portfolio-story-identity h1:focus { outline: none; }
 .portfolio-story-label {
@@ -52,7 +51,6 @@
   font-size: var(--story-label);
   font-weight: 450;
   line-height: 1.5;
-  letter-spacing: .025em;
 }
 .portfolio-story-meta { grid-column: span 4; }
 .portfolio-story-meta p { margin: 0; font-size: 14px; line-height: 1.35; }
@@ -101,7 +99,6 @@
   color: var(--portfolio-object-ink);
   font-size: var(--story-section-title);
   font-weight: 500;
-  letter-spacing: -.02em;
   line-height: 1.3;
   text-wrap: balance;
 }
@@ -182,7 +179,6 @@
   color: var(--portfolio-object-ink);
   font-size: clamp(18px, 2vw, 25px);
   font-weight: 500;
-  letter-spacing: -.022em;
 }
 .portfolio-story-next a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 
@@ -209,7 +205,6 @@
 .visoo-story .portfolio-story-label {
   font-size: 12px;
   font-weight: 450;
-  letter-spacing: 0;
 }
 .visoo-story .portfolio-story-text {
   margin-bottom: var(--visoo-subgroup-space);
@@ -227,7 +222,6 @@
   font-size: clamp(19px, 1.46vw, 23px);
   font-weight: 400;
   line-height: 1.4;
-  letter-spacing: -.018em;
   text-wrap: initial;
 }
 .visoo-story .portfolio-story-text-body h3 {
@@ -305,7 +299,6 @@
   font-size: clamp(28px, 2.1vw, 32px);
   line-height: 1.08;
   font-weight: 400;
-  letter-spacing: -.027em;
 }
 .visoo-story-identity h1:focus { outline: none; }
 .visoo-story .visoo-story-meta {

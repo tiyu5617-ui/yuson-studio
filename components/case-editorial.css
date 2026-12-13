@@ -7,7 +7,7 @@ html:has(.immersive-case) {scroll-padding-top:0}
 :root[data-theme=dark] .immersive-opening {background:#000}
 .immersive-panel {position:relative;isolation:isolate;margin:auto var(--rail-inset) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(144px,22vw);grid-template-rows:minmax(0,1fr);align-items:center;gap:24px;height:clamp(126px,16svh,154px);padding:16px 22px;overflow:visible;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,var(--paper));box-shadow:0 16px 64px rgb(0 0 0 / .045)}
 .immersive-project {position:static;top:auto;left:auto;width:auto;margin:0 var(--rail-inset);transform:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
-.immersive-project h1 {font-size:16px;font-weight:500;line-height:1.25;letter-spacing:-.025em;margin:0}
+.immersive-project h1 {font-size:16px;font-weight:500;line-height:1.25;margin:0}
 .immersive-project p {font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
 .immersive-project p span {white-space:nowrap}
 .immersive-project nav {display:flex;gap:6px}
@@ -37,7 +37,7 @@ html:has(.immersive-case) {scroll-padding-top:0}
 :is(.immersive-slide,.immersive-overview-media)>.case-hero video {object-fit:cover;background:var(--surface)}
 .immersive-annotation {min-width:0;max-width:65ch;max-height:100%;overflow:auto;scrollbar-width:thin}
 .immersive-eyebrow {font-size:10px!important;line-height:1.4!important;color:var(--muted);margin:0 0 12px!important}
-.immersive-annotation h2 {font-size:16px;font-weight:500;line-height:1.4;letter-spacing:-.018em;margin:0 0 12px;text-wrap:pretty}
+.immersive-annotation h2 {font-size:16px;font-weight:500;line-height:1.4;margin:0 0 12px;text-wrap:pretty}
 .immersive-annotation p {font-size:12px;line-height:1.6;letter-spacing:0;color:var(--muted);margin:0 0 10px;text-wrap:pretty}
 .immersive-source-links {display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .immersive-case .immersive-source-links .navigation-icon {--identity-control:32px}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { Camera, Grid2x2, House, Mail, UserRound } from 'lucide-react';
+import { Camera, Grid2x2, House, UserRound } from 'lucide-react';
+import { withBasePath } from '@/lib/base-path';
 import { localizedProject, type Language } from '@/lib/project-translations';
 import { projects, type Project } from '@/lib/projects';
 import { emptySiteContent, siteContentSnapshot, siteImage, siteText, subscribeSiteContent } from '@/lib/site-content';
@@ -225,24 +226,19 @@ export function ArchivePage({ language, canManagePhotos = false }: { language: L
   const content = useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
   return canManagePhotos ? <ArchiveEditor content={content}/> : <SpatialArchive language={language} content={content}/>;
 }
-export function MenuCards({ route, language, go, onClose, onContact, mobileFooter }: {
-  route: string; language: Language; go: Navigate; onClose: () => void; onContact: () => void;
+export function MenuCards({ route, language, go, onClose, mobileFooter }: {
+  route: string; language: Language; go: Navigate; onClose: () => void;
   mobileFooter: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [closeAction, setCloseAction] = useState<(() => void) | null>(null);
   const zh = language === 'zh';
   const title = zh ? '永聪个人作品集' : 'Yuson Studio.';
-  const cards = [
-    { path: '/cases', kind: 'work', title: zh ? '设计作品' : 'Work', label: zh ? '作品集' : 'Portfolio', description: zh ? '精选工业设计项目。' : 'Selected industrial design projects.', image: '/media/home-cutouts/visoo.webp' },
-    { path: '/archive', kind: 'archive', title: zh ? '摄影' : 'Archive', label: zh ? '个人记录' : 'Personal collection', description: zh ? '摄影与日常生活的观察记录。' : 'Photography and everyday observations.', image: '/archive-contax-g1.png' },
-    { path: '/about', kind: 'about', title: zh ? '关于我' : 'About', label: zh ? '个人信息' : 'Information', description: zh ? '个人背景、设计经历与方法。' : 'Background, experience and approach.', image: '/media/yuson-header-portrait.webp' },
-  ];
   const mobileLinks = [
     { path: '/', label: zh ? '首页' : 'Home', icon: House },
-    { path: '/cases', label: zh ? '设计作品' : 'Work', icon: Grid2x2 },
-    { path: '/archive', label: zh ? '摄影档案' : 'Archive', icon: Camera },
-    { path: '/about', label: zh ? '关于我' : 'About', icon: UserRound },
+    { path: '/cases', label: zh ? '作品' : 'Work', icon: Grid2x2 },
+    { path: '/archive', label: zh ? '记录' : 'Archive', icon: Camera },
+    { path: '/about', label: zh ? '关于' : 'About', icon: UserRound },
   ];
 
   useLayoutEffect(() => {
@@ -281,8 +277,7 @@ export function MenuCards({ route, language, go, onClose, onContact, mobileFoote
     data-closing={Boolean(closeAction) || undefined}
     onCancel={event => { event.preventDefault(); dismiss(); }}
     onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
-    <DesktopOverlayActions language={language} menu={!closeAction} contact={false}
-      onMenu={() => dismiss()} onContact={() => dismiss(onContact)}/>
+    <DesktopOverlayActions language={language} menu={!closeAction} onMenu={() => dismiss()}/>
     <section className="reference-menu-layout reference-menu-shell" inert={Boolean(closeAction)}>
       <header className="reference-menu-header">{zh ? '菜单' : 'Menu'}</header>
       <div className="reference-menu-content reference-menu-reveal">
@@ -291,17 +286,10 @@ export function MenuCards({ route, language, go, onClose, onContact, mobileFoote
           <p>{zh ? '设计作品、摄影记录与个人简介。' : 'Works, photographs and profile.'}</p>
         </div>
         <nav className="reference-menu-cards" aria-label={zh ? '网站导航' : 'Site navigation'}>
-          {cards.map(card => <a key={card.path} href={card.path} className={`reference-menu-card reference-menu-card--${card.kind}`}
-            aria-current={route === card.path ? 'page' : undefined}
-            onClick={event => follow(event, card.path, navigate, event.currentTarget)}>
-            <div className="reference-menu-card-copy">
-              <span>{card.label}</span>
-              <strong>{card.title}</strong>
-              <p>{card.description}</p>
-            </div>
-            <div className="reference-menu-media">
-              <img src={card.image} alt="" decoding="async" draggable={false}/>
-            </div>
+          {mobileLinks.map(({ path, label }) => <a key={path} href={withBasePath(path)} className="reference-menu-card"
+            aria-current={route === path ? 'page' : undefined}
+            onClick={event => follow(event, path, navigate, event.currentTarget)}>
+            {label}
           </a>)}
         </nav>
       </div>
@@ -309,13 +297,10 @@ export function MenuCards({ route, language, go, onClose, onContact, mobileFoote
     <div className="reference-menu-layout reference-menu-mobile" inert={Boolean(closeAction)}>
       <button type="button" className="reference-menu-toggle reference-menu-mobile-close studio-pill" onClick={() => dismiss()}>{zh ? '关闭' : 'Close'}</button>
       <nav className="reference-menu-mobile-links reference-menu-reveal" aria-label={zh ? '网站导航' : 'Site navigation'}>
-        {mobileLinks.map(({ path, label, icon: Icon }) => <a key={path} href={path} aria-current={route === path ? 'page' : undefined}
+        {mobileLinks.map(({ path, label, icon: Icon }) => <a key={path} href={withBasePath(path)} aria-current={route === path ? 'page' : undefined}
           onClick={event => follow(event, path, navigate, event.currentTarget)}>
           <span>{label}</span><Icon aria-hidden="true"/>
         </a>)}
-        <a href="/contact" aria-haspopup="dialog" onClick={event => follow(event, '/contact', () => dismiss(onContact))}>
-          <span>{zh ? '联系' : 'Contact'}</span><Mail aria-hidden="true"/>
-        </a>
       </nav>
       <footer className="reference-menu-mobile-footer">{mobileFooter}</footer>
     </div>

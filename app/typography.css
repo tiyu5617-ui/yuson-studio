@@ -1,0 +1,155 @@
+/* These are YUSON's editorial values. See /typography for the source notes. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-heading: var(--space-3);
+  --space-text-media: var(--space-6);
+  --space-photo: var(--space-3);
+  --space-section: clamp(var(--space-7), 7.8cqw, var(--space-9));
+  --space-page: clamp(var(--space-4), 5vw, var(--space-8));
+  --space-control: var(--space-2);
+  --type-measure: 66ch;
+}
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) {
+  font-family: var(--font-primary);
+  font-synthesis: none;
+  font-kerning: normal;
+}
+.portfolio.reference-portfolio {
+  --type-ink: #f1f3f2;
+  --type-muted: #b5c0bf;
+}
+.portfolio .case-viewer {
+  --type-ink: var(--viewer-ink);
+  --type-muted: var(--viewer-muted);
+}
+.portfolio .about-overlay {
+  --type-ink: var(--about-ink);
+  --type-muted: var(--about-muted);
+}
+.home-editor, .home-editor-login, .site-editor {
+  --type-ink: #202524;
+  --type-muted: #575e5c;
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='display'], .info-page h1, .visoo-information h1, .reference-archive-heading) {
+  font-family: var(--font-primary);
+  font-size: var(--type-display-size);
+  font-weight: var(--type-display-weight);
+  line-height: var(--type-display-leading);
+  letter-spacing: var(--type-display-tracking, normal);
+  color: var(--type-display-color, var(--type-ink));
+  --type-paragraph-gap: var(--type-display-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='project'], .c15-cover-title strong, .home-stack-notes h2, .case-map-identity h1, .project-case-title, .work-artboard-note h2, .vc-opening h1) {
+  font-family: var(--font-primary);
+  font-size: var(--type-project-size);
+  font-weight: var(--type-project-weight);
+  line-height: var(--type-project-leading);
+  letter-spacing: var(--type-project-tracking, normal);
+  color: var(--type-project-color, var(--type-ink));
+  --type-paragraph-gap: var(--type-project-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='section'], .c15-heading h2, .case-reader-content h2, .case-story-heading h2, .about-intro h2, .about-card-heading, .typography-section-title) {
+  font-family: var(--font-primary);
+  font-size: var(--type-section-size);
+  font-weight: var(--type-section-weight);
+  line-height: var(--type-section-leading);
+  letter-spacing: var(--type-section-tracking, normal);
+  color: var(--type-section-color, var(--type-ink));
+  --type-paragraph-gap: var(--type-section-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='subtitle'], .home-stack-guide-title, .reference-menu-intro h2, .case-reader-content h3, .case-story-heading h3, .work-index-title) {
+  font-family: var(--font-primary);
+  font-size: var(--type-subtitle-size);
+  font-weight: var(--type-subtitle-weight);
+  line-height: var(--type-subtitle-leading);
+  letter-spacing: var(--type-subtitle-tracking, normal);
+  color: var(--type-subtitle-color, var(--type-ink));
+  --type-paragraph-gap: var(--type-subtitle-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='body'], .c15-heading p, .force-intro p, .case-layout-copy p, .case-story-body p, .case-story-lead p, .about-prose p) {
+  font-family: var(--font-primary);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking, normal);
+  color: var(--type-body-color, var(--type-ink));
+  --type-paragraph-gap: var(--type-body-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='small'], .home-stack-guide li, .home-stack-guide-statement, .home-stack-summary, .c15-iteration-copy, .about-entry-role, .home-editor-source) {
+  font-family: var(--font-primary);
+  font-size: var(--type-small-size);
+  font-weight: var(--type-small-weight);
+  line-height: var(--type-small-leading);
+  letter-spacing: var(--type-small-tracking, normal);
+  color: var(--type-small-color, var(--type-muted));
+  --type-paragraph-gap: var(--type-small-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='caption'], figcaption, .c15-caption, .c15-cover-title > span, .home-project-caption) {
+  font-family: var(--font-primary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+  line-height: var(--type-caption-leading);
+  letter-spacing: var(--type-caption-tracking, normal);
+  color: var(--type-caption-color, var(--type-muted));
+  --type-paragraph-gap: var(--type-caption-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='label'], .home-stack-kicker, .home-stack-category, .c15-iteration-label, .case-viewer-identity p, .home-editor label) {
+  font-family: var(--font-primary);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-leading);
+  letter-spacing: var(--type-label-tracking, normal);
+  color: var(--type-label-color, var(--type-muted));
+  --type-paragraph-gap: var(--type-label-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='index'], .c15-index, .home-stack-counter, .work-index-number, .about-year, .work-artboard-meta, .reference-recognition-count) {
+  font-family: var(--font-primary);
+  font-size: var(--type-index-size);
+  font-weight: var(--type-index-weight);
+  line-height: var(--type-index-leading);
+  letter-spacing: var(--type-index-tracking, normal);
+  color: var(--type-index-color, var(--type-muted));
+  --type-paragraph-gap: var(--type-index-paragraphGap);
+}
+
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is([data-type-role='ui'], .reference-language button, .home-editor-toolbar button, .home-editor-toolbar a, .case-viewer-identity h1, .home-editor-pane-title h2) {
+  font-family: var(--font-primary);
+  font-size: var(--type-ui-size);
+  font-weight: var(--type-ui-weight);
+  line-height: var(--type-ui-leading);
+  letter-spacing: var(--type-ui-tracking, normal);
+  color: var(--type-ui-color, var(--type-ink));
+  --type-paragraph-gap: var(--type-ui-paragraphGap);
+}
+:is(.portfolio.reference-portfolio, .typography-guide, .home-editor, .home-editor-login, .site-editor) :is(.home-stack-guide-title, .home-stack-guide li, .c15-index, .force-title, figcaption) {
+  text-transform: none;
+}
+.portfolio.reference-portfolio :is(.case-layout-copy, .c15-heading, .force-intro) p + p {
+  margin-block-start: var(--type-paragraph-gap, var(--space-3));
+}
+.portfolio.reference-portfolio :is(.c15-heading p, .case-layout-copy p, .force-intro p) {
+  max-inline-size: var(--type-measure);
+}
+.portfolio.reference-portfolio :is(.c15-heading, .force-intro) h2 { margin-block-end: var(--space-heading); }
+.portfolio.reference-portfolio :is(.c15-heading, .force-intro) { margin-block-end: var(--space-text-media); }
+.home-canvas-text { overflow-wrap: anywhere; }
+.home-canvas-text .home-text-paragraph { display: block; }
+.home-text-paragraph + .home-text-paragraph { margin-block-start: var(--home-paragraph-gap, var(--space-3)); }
+

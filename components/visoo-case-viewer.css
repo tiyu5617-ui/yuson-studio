@@ -74,7 +74,6 @@
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: 10px;
-  letter-spacing: .05em;
   font-variant-numeric: tabular-nums;
 }
 .case-viewer-dial-number::after {

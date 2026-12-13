@@ -6,20 +6,28 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {editorMediaFile,handleSiteContent} from './local-site-content.mjs';
 import {createHomeHandler} from './local-home-page.mjs';
+import {serveLocalTypeface} from './local-oppo-font.mjs';
 const root=path.resolve(fileURLToPath(new URL('../dist/client/',import.meta.url)));
 const port=Number(process.argv[2]||5174);
 const handleHomePage=createHomeHandler();
+const handleWorkPage=createHomeHandler({page:'work'});
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.svg':'image/svg+xml','.mp4':'video/mp4','.wav':'audio/wav','.woff2':'font/woff2','.ttf':'font/ttf'};
 http.createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+    if(await serveLocalTypeface(req,res,pathname))return;
     if(await handleHomePage(req,res,pathname,port))return;
+    if(await handleWorkPage(req,res,pathname,port))return;
     if(await handleSiteContent(req,res,pathname,port))return;
     let file=path.resolve(root,`.${pathname}`);
     if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
     // Only page routes fall back. Missing media must report a real 404.
-    if(pathname==='/'||/^\/(about|resume|contact|editor|archive|cases)\/?$/.test(pathname)||/^\/(project|cases)\/[^/]+\/?$/.test(pathname))file=path.join(root,'index.html');
-    file=editorMediaFile(pathname,process.env.YUSON_HOME_EDITOR_STORAGE||undefined)??file;
+    if(pathname==='/'||/^\/(about|resume|contact|editor|archive|cases|typography)\/?$/.test(pathname)||/^\/(project|cases)\/[^/]+\/?$/.test(pathname))file=path.join(root,'index.html');
+    const localMedia=editorMediaFile(pathname,process.env.YUSON_HOME_EDITOR_STORAGE||undefined);
+    if(localMedia) file=await stat(localMedia).then(()=>localMedia,error=>{
+      if(error.code!=='ENOENT')throw error;
+      return file;
+    });
     const info=await stat(file);if(!info.isFile())throw Error('Not a file');
     const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache','Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff'};
     const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);

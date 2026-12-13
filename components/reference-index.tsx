@@ -7,8 +7,6 @@ import { HomeLayout } from './home-layout';
 import { homeStackStart, loadPublishedHome, usesHomeRail, usesHomeStack, type Device, type HomeDocument } from '@/lib/home-layout';
 import './reference-index.css';
 
-export { WorkPage } from './work-canvas';
-
 const subscribeViewport = (listener: () => void) => {
   const queries = [matchMedia('(max-width: 900px)'), matchMedia('(max-width: 540px)')];
   queries.forEach(query => query.addEventListener('change', listener));
@@ -17,10 +15,14 @@ const subscribeViewport = (listener: () => void) => {
 const currentDevice = (): Device => matchMedia('(max-width: 540px)').matches ? 'mobile' :
   matchMedia('(max-width: 900px)').matches ? 'tablet' : 'desktop';
 
-export function HomePage({ language, go, initialDocument, previewDocument, initialStackItem }:
-  { language: Language; go: Navigate; initialDocument?: HomeDocument; previewDocument?: HomeDocument; initialStackItem?: string }) {
+export function useLayoutDevice() {
+  return useSyncExternalStore(subscribeViewport, currentDevice, () => 'desktop' as const);
+}
+
+export function HomePage({ language, go, initialDocument, previewDocument, initialStackItem, entrance }:
+  { language: Language; go: Navigate; initialDocument?: HomeDocument; previewDocument?: HomeDocument; initialStackItem?: string; entrance?: boolean }) {
   const [document, setDocument] = useState(initialDocument ?? homeStackStart);
-  const device = useSyncExternalStore(subscribeViewport, currentDevice, () => 'desktop' as const);
+  const device = useLayoutDevice();
   useEffect(() => {
     if (previewDocument) return;
     const request = new AbortController();
@@ -37,11 +39,11 @@ export function HomePage({ language, go, initialDocument, previewDocument, initi
     if (!stack || previewDocument) return;
     const root = window.document.documentElement;
     root.setAttribute('data-home-stack', '');
-    return () => root.removeAttribute('data-home-stack');
+    return () => { root.removeAttribute('data-home-stack'); };
   }, [stack, previewDocument]);
   return <main id="main" className="reference-home reference-index" data-rail-home={rail || undefined} data-stack-home={stack || undefined}>
     {(stack || rail) && <h1 className="home-rail-description" tabIndex={-1}>YUSON · {language === 'zh' ? '工业设计师' : 'Industrial Designer'}</h1>}
-    <HomeLayout doc={layout} device={device} locale={language} initialStackItem={initialStackItem}
+    <HomeLayout doc={layout} device={device} locale={language} initialStackItem={initialStackItem} entrance={entrance}
       workClick={(event, route = '/cases') => follow(event, route, go,
         event.currentTarget.dataset.homeCaseOpener ? event.currentTarget :
           event.currentTarget.querySelector<HTMLElement>('.home-image-frame') ?? event.currentTarget)}/>

@@ -1,0 +1,32 @@
+.typography-guide { min-height: 100dvh; background: #fbfbfa; color-scheme: light; --type-ink: #202423; --type-muted: #59615d; --type-rule: #dfe3df; color: var(--type-ink); }
+.typography-guide[data-tone='dark'] { background: #151a1b; color-scheme: dark; --type-ink: #f1f3f2; --type-muted: #b3bfbc; --type-rule: #3b4442; }
+.type-guide-inner { max-width: 1180px; margin-inline: auto; padding: var(--space-5) var(--space-page) var(--space-9); }
+.type-guide-masthead, .type-guide-controls { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+.type-guide-masthead { justify-content: space-between; }
+.type-guide-controls button { border: 1px solid var(--type-rule); border-radius: 6px; padding: var(--space-2) var(--space-3); }
+.type-guide-controls button[aria-pressed='true'] { background: var(--type-rule); }
+.typography-guide section { margin-top: var(--space-section); }
+.typography-guide :is(h1,h2,h3) { margin: 0 0 var(--space-heading); }
+.typography-guide :is(p,dd) { margin: 0; }
+.typography-guide :is(p,h1,h2,h3) { overflow-wrap: anywhere; }
+.typography-guide p + p { margin-block-start: var(--type-paragraph-gap, var(--space-3)); }
+.typography-guide label { display: grid; gap: var(--space-1); max-inline-size: 18rem; }
+.typography-guide input { accent-color: #5e746c; }
+.type-guide-weights { display: grid; grid-template-columns: repeat(auto-fit,minmax(98px,1fr)); gap: var(--space-3); margin-block-end: var(--space-5); }
+.type-guide-weights > div { padding: var(--space-3) 0; border-top: 1px solid var(--type-rule); }
+.type-guide-weights p { font-size: clamp(19px,2vw,29px); line-height: 1.4; }
+.type-guide-mixed { font-size: clamp(17px,2.5vw,30px); line-height: 1.6; margin-block-start: var(--space-3) !important; }
+.type-guide-roles > div, .type-guide-measures > div { display: grid; grid-template-columns: minmax(80px,1fr) minmax(0,4fr); gap: var(--space-4); border-top: 1px solid var(--type-rule); padding-block: var(--space-4); }
+.type-guide-prose, .type-guide-sources { max-inline-size: var(--type-measure); }
+.type-guide-prose { margin-block-start: var(--space-5); }
+.type-guide-spacing { display: grid; gap: var(--space-2); }
+.type-guide-spacing > div { display: flex; gap: var(--space-4); align-items: center; }
+.type-guide-spacing span { min-width: 46px; }
+.type-guide-spacing i, .type-guide-measures i { display: block; block-size: 8px; border-radius: 2px; background: #738e84; }
+.type-guide-measures { margin-block: var(--space-6); }
+.type-guide-image-example { display: grid; gap: var(--space-text-media); max-width: 660px; }
+.type-guide-image-example figure { margin: 0; }
+.type-guide-image-example img { display: block; width: 100%; height: auto; }
+.type-guide-image-example figcaption { margin-top: var(--space-2); }
+.type-guide-sources h3 { margin-top: var(--space-5); }
+.type-guide-sources a { text-decoration: underline; }

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const directory = fileURLToPath(new URL('../work/site-content/', import.meta.url));
 const contentFile = path.join(directory, 'content.json');
+const publishedContent = new URL('../public/publication/site-content.json', import.meta.url);
+const publishedMedia = fileURLToPath(new URL('../public/editor-media/', import.meta.url));
 const imagePath = /^\/editor-media\/([a-f0-9]{64}\.(?:jpg|png|webp|gif))$/;
 
 export function editorMediaFile(pathname, storage = directory) {
@@ -18,7 +20,7 @@ function readContent() {
     return JSON.parse(readFileSync(contentFile, 'utf8'));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    return { revision: '', text: {}, images: {} };
+    return JSON.parse(readFileSync(publishedContent, 'utf8'));
   }
 }
 
@@ -111,7 +113,7 @@ export async function handleSiteContent(req, res, pathname, port, storage = dire
         !validEntries(draft.text, value => value.length <= 6000) ||
         !validEntries(draft.images, value => {
           const file = editorMediaFile(value);
-          return file && existsSync(file);
+          return file && (existsSync(file) || existsSync(path.join(publishedMedia, path.basename(file))));
         })) {
       respond(res, 400, { error: '修改格式无效，请检查文字和图片。' });
       return true;

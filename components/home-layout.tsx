@@ -2,12 +2,16 @@
 
 import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
 import { freeBox, inDeviceOrder, layerLayout, type Device, type HomeDocument, type Item, type Layer, type Layout, type Locale } from '@/lib/home-layout';
+import { resolveTypeStyle, typographyVariables, type Typography } from '@/lib/typography';
 import { projects } from '@/lib/projects';
 import { withBasePath } from '@/lib/base-path';
 import { HomeProjectRail } from './home-project-rail';
 import { HomeProjectStack } from './home-project-stack';
 import { ProjectCoverMedia } from './project-cover-media';
+import type { workProjectListing } from '@/lib/work-project-listing';
 import './home-layout.css';
+
+type WorkListing = ReturnType<typeof workProjectListing>;
 
 export type HomeCanvasControls = {
   selected: string;
@@ -55,11 +59,13 @@ function layerActions(layer: Layer, controls: HomeCanvasControls | undefined, pa
   };
 }
 
-function HomeElement({ item, device, locale, controls, section, parentLocked, eagerImage, firstImage, workClick, freeform, order, rail = false, video, videoActive = true }:
+function HomeElement({ item, device, locale, typography, controls, section, parentLocked, eagerImage, firstImage, workClick, workProject, freeform, order, rail = false, video, videoActive = true }:
   { item: Item; device: Device; locale: Locale; controls?: HomeCanvasControls; section: string;
     parentLocked: boolean; eagerImage: boolean; firstImage: boolean; workClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
-    freeform: boolean; order: number; rail?: boolean; video?: string; videoActive?: boolean }) {
+    freeform: boolean; order: number; rail?: boolean; video?: string; videoActive?: boolean; typography?: Typography; workProject?: WorkListing }) {
   const layout = layerLayout(item, device);
+  const role = item.heading === 'h1' ? 'display' : item.heading === 'h2' ? 'section' : 'body';
+  const type = item.type === 'text' ? resolveTypeStyle(typography, layout.typeStyle ?? role, locale, role) : undefined;
   const span = Math.min(layout.span ?? 1, 5 - (layout.column ?? 1));
   const locked = parentLocked || item.locked;
   const selected = controls?.selected === item.id;
@@ -86,9 +92,13 @@ function HomeElement({ item, device, locale, controls, section, parentLocked, ea
         node.focus();
       } : undefined}
       onBlur={controls && !locked ? event => {
-        if (!event.currentTarget.isContentEditable) return;
-        event.currentTarget.removeAttribute('contenteditable');
-        if (event.currentTarget.innerText !== copy) controls.write(item.id, event.currentTarget.innerText);
+        const node = event.currentTarget;
+        if (!node.isContentEditable) return;
+        node.removeAttribute('contenteditable');
+        const paragraphs = Array.from(node.children).filter(child => child.classList.contains('home-text-paragraph'));
+        const text = paragraphs.length && paragraphs.length === node.childNodes.length
+          ? paragraphs.map(paragraph => paragraph.textContent).join('\n\n') : node.innerText;
+        if (text !== copy) controls.write(item.id, text);
       } : undefined}
       onKeyDown={controls ? event => {
         if (event.currentTarget.isContentEditable && event.key === 'Escape') {
@@ -96,7 +106,18 @@ function HomeElement({ item, device, locale, controls, section, parentLocked, ea
           event.currentTarget.blur();
         }
       } : undefined}
-      suppressContentEditableWarning>{copy}</Tag>;
+      suppressContentEditableWarning>{copy.split(/\n{2,}/).map((paragraph, index) =>
+        <span className="home-text-paragraph" key={index}>{paragraph}</span>)}</Tag>;
+  }
+  if (item.src && workProject && !controls) {
+    const path = `/project/${workProject.id}`;
+    content = <a className="work-cover-link" href={withBasePath(path)}
+      aria-label={workProject.title} onClick={workClick} draggable={false}>
+      {content}
+      <span className="work-cover-caption" aria-hidden="true">
+        <span>{workProject.title}</span>{workProject.year && <span>{workProject.year}</span>}
+      </span>
+    </a>;
   }
   return <div
     className={`home-canvas-item home-canvas-${item.type}${item.type === 'image' ? ' home-fragment-media' : ''}`}
@@ -131,9 +152,11 @@ function HomeElement({ item, device, locale, controls, section, parentLocked, ea
       '--home-fit': layout.fit === 'natural' ? 'contain' : layout.fit ?? 'cover',
       '--home-object-position': `${layout.x ?? 50}% ${layout.y ?? 50}%`,
       '--home-crop-zoom': String(layout.fit && layout.fit !== 'cover' ? 1 : layout.cropZoom ?? 1),
-      fontFamily: layout.font ? `"${layout.font}", "Noto Sans SC", sans-serif` : undefined,
-      fontSize: layout.size, fontWeight: layout.weight, lineHeight: layout.leading,
-      letterSpacing: layout.tracking, color: layout.color, textAlign: layout.align,
+      '--home-paragraph-gap': layout.paragraphGap ?? type?.paragraphGap,
+      fontSize: layout.size ?? type?.size,
+      fontWeight: layout.weight === undefined ? type?.weight : Math.min(700, layout.weight),
+      lineHeight: layout.leading ?? type?.leading,
+      letterSpacing: layout.tracking ?? type?.tracking, color: layout.color ?? type?.color, textAlign: layout.align,
     })}>
     {content}
     {controls && selected && !controls.supplemental.length && !cropActive && <>
@@ -151,15 +174,16 @@ function HomeElement({ item, device, locale, controls, section, parentLocked, ea
   </div>;
 }
 
-export function HomeLayout({ doc, device, locale, controls, deviceHeight, workClick, initialStackItem }:
-  { doc: HomeDocument; device: Device; locale: Locale; controls?: HomeCanvasControls; deviceHeight?: number; initialStackItem?: string;
-    workClick?: (event: MouseEvent<HTMLAnchorElement>, route?: string) => void }) {
+export function HomeLayout({ doc, device, locale, controls, deviceHeight, workClick, initialStackItem, workProjects, entrance }:
+  { doc: HomeDocument; device: Device; locale: Locale; controls?: HomeCanvasControls; deviceHeight?: number; initialStackItem?: string; entrance?: boolean;
+    workClick?: (event: MouseEvent<HTMLAnchorElement>, route?: string) => void; workProjects?: ReadonlyMap<string, WorkListing> }) {
   const page = layerLayout(doc.page, device);
   const sections = inDeviceOrder(doc.sections, device).filter(section => controls || !section.hidden);
   const nearTop = sections.filter(section => !section.hidden).flatMap(section => inDeviceOrder(section.items, device))
     .filter(item => item.type === 'image' && item.src && !item.hidden).slice(0, 4);
   return <div className={`home-layout-root${controls ? ' home-layout-editing' : ''}`} data-device={device}
-    style={{ '--home-vh': deviceHeight ? `${deviceHeight / 100}px` : '1svh' } as CSSProperties}>
+    lang={locale === 'zh' ? 'zh-CN' : 'en'}
+    style={{ ...typographyVariables(doc.typography, locale), '--home-vh': deviceHeight ? `${deviceHeight / 100}px` : '1svh' } as CSSProperties}>
     <div className="home-layout-content" data-home-id={controls ? doc.page.id : undefined}
       onClick={controls ? () => controls.select(doc.page.id) : undefined}
       style={viewportLengths({ paddingBlockStart: page.top, paddingInlineEnd: page.right, paddingBlockEnd: page.bottom,
@@ -175,7 +199,7 @@ export function HomeLayout({ doc, device, locale, controls, deviceHeight, workCl
             onDrop={controls && !section.locked ? event => controls.drop(event, section.id) : undefined}
             style={viewportLengths({ minHeight: layout.height, '--home-stack-width': layout.width })}>
             <HomeProjectStack cards={cards} locale={locale} editing={Boolean(controls)} selected={controls?.selected}
-              select={controls?.select} open={workClick} initialItem={initialStackItem}
+              select={controls?.select} open={workClick} initialItem={initialStackItem} entrance={entrance}
               link={item => projects.some(project => project.id === item.projectId) ? `/project/${item.projectId}` : undefined}
               render={(item, active, depth) => {
                 const project = !controls && projects.find(project => project.id === item.projectId);
@@ -217,6 +241,7 @@ export function HomeLayout({ doc, device, locale, controls, deviceHeight, workCl
           </section>;
         }
         return <section key={section.id} className="home-canvas-section" data-home-id={controls ? section.id : undefined}
+          data-gallery-covers={workProjects && section.id === 'work-covers' || undefined}
           data-freeform={layout.freeform || undefined}
           aria-label={controls ? section.name : undefined} {...layerActions(section, controls)}
           onDragOver={controls && !section.locked ? event => { if (!event.dataTransfer.types.includes('Files')) event.preventDefault(); } : undefined}
@@ -227,9 +252,14 @@ export function HomeLayout({ doc, device, locale, controls, deviceHeight, workCl
             columnGap: layout.gap, rowGap: layout.rowGap,
           })}>
           {controls?.guides && <div className="home-grid-guides" aria-hidden="true">{[0, 1, 2, 3].map(column => <i key={column}/>)}</div>}
-          {inDeviceOrder(section.items, device).map((item, order) => (controls || !item.hidden) && <HomeElement key={item.id}
-            item={item} device={device} locale={locale} controls={controls} firstImage={item === nearTop[0]} eagerImage={nearTop.includes(item)}
-            section={section.id} parentLocked={Boolean(section.locked)} workClick={workClick} freeform={Boolean(layout.freeform)} order={order}/>)}
+          {inDeviceOrder(section.items, device).map((item, order) => {
+            const workProject = item.projectId ? workProjects?.get(item.projectId) : undefined;
+            return (controls || !item.hidden) && <HomeElement key={item.id}
+              item={item} device={device} locale={locale} typography={doc.typography} controls={controls} firstImage={item === nearTop[0]} eagerImage={nearTop.includes(item)}
+              section={section.id} parentLocked={Boolean(section.locked)}
+              workClick={workProject ? event => workClick?.(event, `/project/${workProject.id}`) : workClick}
+              workProject={workProject} freeform={Boolean(layout.freeform)} order={order}/>;
+          })}
           {controls && controls.selected === section.id && !section.locked &&
             <button className="home-layer-grab" type="button" draggable onDragStart={event => controls.drag(event, section.id)}
               onClick={event => event.stopPropagation()} title="拖动模块" aria-label="拖动模块">⋮⋮</button>}

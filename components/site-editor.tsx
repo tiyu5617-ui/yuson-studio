@@ -6,7 +6,7 @@ import { caseStoryboard } from '@/lib/case-storyboard';
 import { casePageRatio, casePresentation } from '@/lib/case-presentation';
 import { casePageKey } from '@/lib/editable-case';
 import { visooFinalCreditKeys } from '@/lib/visoo-story';
-import { contactCopy, contentEndpoint, identityCopy, loadSiteContent, type SiteContent } from '@/lib/site-content';
+import { contentEndpoint, identityCopy, loadSiteContent, type SiteContent } from '@/lib/site-content';
 import { displaySource } from '@/lib/project-layouts';
 import { aboutCopy } from './about-page';
 import './site-editor.css';
@@ -14,7 +14,6 @@ import './site-editor.css';
 const pages = [
   { id: 'home', title: '首页', href: '/' },
   { id: 'about', title: '关于', href: '/about' },
-  { id: 'contact', title: '联系', href: '/contact' },
 ];
 const imageLimit = 12 * 1024 * 1024;
 
@@ -149,6 +148,7 @@ export default function SiteEditor() {
         </div>
         <div className="editor-actions">
           <a className="editor-button" href="/editor?section=home">Home Page Editor</a>
+          <a className="editor-button" href="/editor?section=work">Work Gallery Editor</a>
           <a className="editor-button" href="/editor?section=archive">管理归档照片</a>
           <a className="editor-button" href={preview} target="_blank" rel="noopener">查看页面 <ArrowUpRight size={15} aria-hidden="true"/></a>
           <button className="editor-button editor-save" disabled={!draft || !dirty || busy}>保存修改</button>
@@ -184,11 +184,6 @@ export default function SiteEditor() {
           {field('home.name', '姓名', identityCopy[language].name)}
           {field('home.role', '职业称谓', identityCopy[language].role)}
           {field('about.biography', '个人介绍', aboutCopy[language].biography, true)}
-        </section>}
-        {page === 'contact' && <section className="editor-section">
-          <h2>联系</h2>
-          {field('contact.title', '标题', contactCopy[language].title)}
-          {field('contact.intro', '说明', contactCopy[language].intro, true)}
         </section>}
         {project && localized && <>
           <section className="editor-section">

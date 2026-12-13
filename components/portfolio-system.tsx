@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { projects } from '@/lib/projects';
 import type { Language } from '@/lib/project-translations';
@@ -9,16 +9,23 @@ import { usePageScroll } from '@/components/use-page-scroll';
 import { projectRoute } from '@/lib/reference-interactions';
 import { stripBasePath, withBasePath } from '@/lib/base-path';
 import { visooStoryImages } from '@/lib/visoo-story';
-import { revealSiteEntry } from '@/lib/site-entry';
-import { ContactPanel, PortfolioClock, PortfolioHeader, type ClickOrigin } from './reference-chrome';
+import { PortfolioClock, PortfolioHeader, type ClickOrigin } from './reference-chrome';
+import { HomePreferences, useHomeTheme } from './home-v5-navigation';
 import { ArchivePage, MenuCards } from './reference-gallery';
-import { HomePage, WorkPage } from './reference-index';
+import { HomePage } from './reference-index';
+import { WorkPage, type WorkMode } from './work-editorial';
+import { WorkPage as LegacyWorkPage } from './work-canvas';
 
 import type { HomeDocument } from '@/lib/home-layout';
+import { typographyVariables } from '@/lib/typography';
+import { TypographyGuide } from './typography-guide';
 import './reference-portfolio.css';
+import '../app/typography.css';
+import './home-v5.css';
+import './home-mobile.css';
 const labels = {
-    en: { index: 'Index', about: 'About', resume: 'Resume', contact: 'Contact', selected: 'Selected projects', discipline: 'Industrial design', back: '← Index', overview: 'Overview', development: 'Design approach', gallery: 'Gallery', year: 'Year', category: 'Category', role: 'Contribution', process: 'Development', decisions: 'Design decisions', sources: 'Project information', film: 'Product film', prev: 'Previous project', next: 'Next project', zoom: 'View full image', close: 'Close', skip: 'Skip to content', local: 'Local project archive', intro: 'An industrial designer shaping intelligent hardware, robotics and physical experiences for everyday life.', end: 'Thoughtful objects. Useful technology. Everyday life.', sourceLink: 'Original project', footer: 'Industrial design & physical experiences' },
-    zh: { index: '首页', about: '关于', resume: '简历', contact: '联系', selected: '精选项目', discipline: '工业设计', back: '← 首页', overview: '概览', development: '设计思路', gallery: '图像', year: '年份', category: '类别', role: '设计职责', process: '设计过程', decisions: '设计判断', sources: '项目信息', film: '产品影片', prev: '上一个项目', next: '下一个项目', zoom: '放大查看', close: '关闭', skip: '跳至内容', local: '本地项目档案', intro: '一名关注智能硬件、机器人，以及日常物理体验的工业设计师。', end: '有思考的物件，有用的技术，日常的生活。', sourceLink: '原始项目', footer: '工业设计与物理体验' }
+    en: { index: 'Index', about: 'About', resume: 'Resume', selected: 'Selected projects', discipline: 'Industrial design', back: '← Index', overview: 'Overview', development: 'Design approach', gallery: 'Gallery', year: 'Year', category: 'Category', role: 'Contribution', process: 'Development', decisions: 'Design decisions', sources: 'Project information', film: 'Product film', prev: 'Previous project', next: 'Next project', zoom: 'View full image', close: 'Close', skip: 'Skip to content', local: 'Local project archive', intro: 'An industrial designer shaping intelligent hardware, robotics and physical experiences for everyday life.', end: 'Thoughtful objects. Useful technology. Everyday life.', sourceLink: 'Original project', footer: 'Industrial design & physical experiences' },
+    zh: { index: '首页', about: '关于', resume: '简历', selected: '精选项目', discipline: '工业设计', back: '← 首页', overview: '概览', development: '设计思路', gallery: '图像', year: '年份', category: '类别', role: '设计职责', process: '设计过程', decisions: '设计判断', sources: '项目信息', film: '产品影片', prev: '上一个项目', next: '下一个项目', zoom: '放大查看', close: '关闭', skip: '跳至内容', local: '本地项目档案', intro: '一名关注智能硬件、机器人，以及日常物理体验的工业设计师。', end: '有思考的物件，有用的技术，日常的生活。', sourceLink: '原始项目', footer: '工业设计与物理体验' }
 } as const;
 type ViewTransition = {
     ready: Promise<void>;
@@ -30,11 +37,15 @@ type TransitionDocument = Document & {
 };
 function subscribeRoute(update: () => void) { window.addEventListener('yuson:navigate', update); return () => { window.removeEventListener('yuson:navigate', update); }; }
 function subscribeLanguage(update: () => void) { window.addEventListener('storage', update); window.addEventListener('yuson:language', update); return () => { window.removeEventListener('storage', update); window.removeEventListener('yuson:language', update); }; }
-const locationRoute = () => projectRoute(stripBasePath(window.location.pathname));
+const locationRoute = () => {
+    const path = stripBasePath(window.location.pathname);
+    return /^\/contact\/?$/.test(path) ? '/about' : projectRoute(path);
+};
 // Keep the visible route stable until the browser captures its outgoing frame.
 let committedRoute: string | undefined;
 const routeSnapshot = () => committedRoute ?? (committedRoute = locationRoute());
 const languageSnapshot = (): Language => localStorage.getItem('yuson-language') === 'zh' ? 'zh' : 'en';
+const workModeKey = 'yuson-work-mode';
 
 function clearEditorialState(root: HTMLElement) {
     delete root.dataset.routeMotion;
@@ -58,14 +69,23 @@ function editorialPaper() {
 }
 
 export default function PortfolioSystem({ initialHome, homePreview }:
-  { initialHome?: HomeDocument; homePreview?: { doc: HomeDocument; locale: Language } } = {}) {
+  { initialHome?: HomeDocument; homePreview?: { doc: HomeDocument; locale: Language; page?: 'home' | 'work' } } = {}) {
     const route = useSyncExternalStore(subscribeRoute, routeSnapshot, () => '/');
     const siteLanguage = useSyncExternalStore(subscribeLanguage, languageSnapshot, () => 'en' as Language);
     const [previewLanguage, setPreviewLanguage] = useState<Language | null>(null);
     const language = homePreview ? previewLanguage ?? homePreview.locale : siteLanguage;
     const [menu, setMenu] = useState(false);
-    const [menuMusicHost, setMenuMusicHost] = useState<HTMLDivElement | null>(null);
-    const [contact, setContact] = useState(route === '/contact');
+    const [workMode, setWorkMode] = useState<WorkMode>('gallery');
+    useLayoutEffect(() => {
+        try {
+            if (localStorage.getItem(workModeKey) === 'list') setWorkMode('list');
+        } catch { /* Keep the default when storage is unavailable. */ }
+    }, []);
+    function changeWorkMode(mode: WorkMode) {
+        setWorkMode(mode);
+        try { localStorage.setItem(workModeKey, mode); }
+        catch { /* The selection still applies in the current page. */ }
+    }
     useEffect(() => {
         if (!homePreview) return;
         setPreviewLanguage(null);
@@ -79,11 +99,15 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const navigationRef = useRef<((path: string, source?: HTMLElement | null, origin?: ClickOrigin, history?: 'pop') => void) | null>(null);
     const t = labels[language], project = projects.find(item => route === `/project/${item.id}`);
     const windowedCase = Boolean(project);
-    const aboutOpen = route === '/about';
+    const caseOrigin = windowedCase && typeof window !== 'undefined' ? window.history.state?.caseOrigin : undefined;
+    const showAbout = route === '/about' || caseOrigin === '/about';
     const visooFromHome = project?.id === 'visoo' && typeof window !== 'undefined' && window.history.state?.caseOrigin === '/';
-    const homeBackdrop = visooFromHome || aboutOpen;
-    const showHome = homeBackdrop || (!project && route !== '/archive' && route !== '/cases');
-    useEffect(revealSiteEntry, []);
+    const showHome = visooFromHome || (!project && route !== '/archive' && route !== '/cases' && !showAbout);
+    const showWork = route === '/cases' || caseOrigin === '/cases';
+    const showArchive = route === '/archive';
+    const sharedChrome = showHome || showWork || showArchive || showAbout;
+    const homeTheme = useHomeTheme();
+    const dialogMenu = menu && !sharedChrome;
     useEffect(() => {
         if (route !== '/' || visooHero.current) return;
         const hero = new Image();
@@ -91,17 +115,21 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         visooHero.current = hero;
         void hero.decode().catch(() => { visooHero.current = null; });
     }, [route]);
-    usePageScroll(route === '/archive' || aboutOpen || menu || contact ? '/' : route);
+    usePageScroll(route === '/archive' || route === '/cases' || showAbout || menu ? '/' : route);
     useEffect(() => {
-        const replaceLegacyResume = () => {
-            if (/^\/resume\/?$/.test(stripBasePath(window.location.pathname))) {
-                window.history.replaceState(window.history.state, '', withBasePath(`/about${window.location.search}${window.location.hash}`));
-            }
+        const replaceLegacyAboutRoute = () => {
+            const legacy = /^\/(resume|contact)\/?$/.exec(stripBasePath(window.location.pathname));
+            if (!legacy) return;
+            const anchor = legacy[1] === 'contact' ? '#contact' : window.location.hash;
+            window.history.replaceState(window.history.state, '', withBasePath(`/about${window.location.search}${anchor}`));
         };
-        replaceLegacyResume();
+        replaceLegacyAboutRoute();
+        const anchorFrame = window.location.hash === '#contact'
+            ? requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView())
+            : undefined;
         window.history.scrollRestoration = 'manual';
         const pop = () => {
-            replaceLegacyResume();
+            replaceLegacyAboutRoute();
             const path = locationRoute();
             if (path !== routeSnapshot()) {
                 navigationRef.current?.(path, null, undefined, 'pop');
@@ -120,6 +148,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         };
         window.addEventListener('popstate',pop);
         return () => {
+            if (anchorFrame !== undefined) cancelAnimationFrame(anchorFrame);
             epoch.current++;
             transition.current?.skipTransition();
             clearEditorialState(document.documentElement);
@@ -131,7 +160,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
         const title = route === '/' ? 'Industrial Design Portfolio'
             : route === '/cases' ? (language === 'zh' ? '作品' : 'Work')
-            : t[route.slice(1) as 'about' | 'resume' | 'contact'] ?? 'Portfolio';
+            : t[route.slice(1) as 'about' | 'resume'] ?? 'Portfolio';
         document.title = `${project?.title ?? title} — YUSON`;
     }, [language, route, project, t]);
     async function go(path: string, source?: HTMLElement | null, origin?: ClickOrigin, history?: 'pop') {
@@ -146,7 +175,6 @@ export default function PortfolioSystem({ initialHome, homePreview }:
                 clearEditorialState(document.documentElement);
             }
             setMenu(false);
-            setContact(path === '/contact');
             return;
         }
         if (!history && pendingPath.current === path) return;
@@ -159,7 +187,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         clearEditorialState(root);
 
         const destination = projects.find(item => path === `/project/${item.id}`);
-        const opensWindow = Boolean(destination) || path === '/about';
+        const opensWindow = Boolean(destination);
         const homeOpener = source?.closest<HTMLElement>('[data-home-case-opener]')?.dataset.homeCaseOpener;
         const coverFrame = homeOpener && source?.closest('.home-stack-stage')
             ?.querySelector<HTMLElement>('.home-stack-card[data-depth="0"]');
@@ -169,7 +197,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         const homeStack = from === '/' ? document.querySelector<HTMLElement>('.home-stack-stage[data-active-item]') : null;
         const savedY = history === 'pop' ? window.history.state?.yusonScrollY : undefined;
         const restoreY = typeof savedY === 'number' ? savedY
-            : path === '/about' ? (from === '/' ? window.scrollY : positions.current.get('/') ?? 0)
+            : destination && (from === '/cases' || from === '/about') ? window.scrollY
             : history === 'pop' || path === '/' ? positions.current.get(path) ?? 0 : 0;
         positions.current.set(from, window.scrollY);
         const commit = () => {
@@ -180,34 +208,27 @@ export default function PortfolioSystem({ initialHome, homePreview }:
                     yusonScrollY: window.scrollY,
                     ...(homeStack && { homeStackItem: homeStack.dataset.activeItem, homeCaseOpener: homeOpener }),
                 }, '');
-                window.history.pushState(destination ? { caseOrigin: from } : path === '/about'
-                    ? { aboutOrigin: from, yusonScrollY: restoreY, homeStackItem: homeStack?.dataset.activeItem }
-                    : {}, '', withBasePath(path));
+                window.history.pushState(destination ? { caseOrigin: from } : {}, '', withBasePath(path));
             }
             flushSync(() => {
                 committedRoute = path;
                 setMenu(false);
-                setContact(false);
                 window.dispatchEvent(new Event('yuson:navigate'));
             });
             window.scrollTo({ top: restoreY, behavior: 'instant' });
             if (history === 'pop' && window.location.hash) {
                 document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
             }
-            if (!keepDockFocus && !opensWindow && !(windowedCase && path === '/cases')) {
+            if (!keepDockFocus && !opensWindow && !(windowedCase && (path === '/cases' || path === '/about'))) {
                 const opener = path === '/' && windowedCase ? window.history.state?.homeCaseOpener : undefined;
                 const returnTarget = opener === 'cover' || opener === 'notes'
                     ? document.querySelector<HTMLElement>(`[data-home-case-opener="${opener}"]`) : null;
-                const restoredAboutFocus = aboutOpen && path === '/' &&
-                    document.activeElement?.closest('.reference-stage > :is(.reference-home, .reference-header)');
-                if (!restoredAboutFocus) {
-                    (returnTarget ?? document.querySelector<HTMLElement>('main h1'))?.focus({ preventScroll: true });
-                }
+                (returnTarget ?? document.querySelector<HTMLElement>('main h1'))?.focus({ preventScroll: true });
             }
         };
 
         const doc = document as TransitionDocument;
-        if (opensWindow || windowedCase || aboutOpen || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (opensWindow || windowedCase || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             commit();
             pendingPath.current = null;
             return;
@@ -268,35 +289,35 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         localStorage.setItem('yuson-language', next);
         window.dispatchEvent(new Event('yuson:language'));
     }
-    function closeContact() { setContact(false); if (route === '/contact') void go('/'); }
-    useEffect(() => { if (route === '/contact') setContact(true); }, [route]);
-    return <div className={`portfolio reference-portfolio lang-${language}${project && !windowedCase ? ' is-case' : ''}`}>
-    <div className="reference-stage">
+    const typography = (homePreview?.doc ?? initialHome)?.typography;
+    if (route.replace(/\/$/, '') === '/typography') return <TypographyGuide typography={typography}/>;
+    return <div className={`portfolio reference-portfolio lang-${language}${project && !windowedCase ? ' is-case' : ''}`}
+      style={typographyVariables(typography, language) as CSSProperties} lang={language === 'zh' ? 'zh-CN' : 'en'}>
+    <div className="reference-stage" data-home-v5-theme={sharedChrome ? homeTheme : undefined}
+      data-work-editorial={showWork || undefined} data-archive-editorial={showArchive || undefined} data-about-editorial={showAbout || undefined}>
       <a className="skip-link" href="#main">{t.skip}</a>
-      <PortfolioHeader route={homeBackdrop ? '/' : windowedCase ? '/cases' : route} language={language} go={go} menu={menu} contact={contact} onMenu={() => setMenu(true)}
-        onContact={() => setContact(true)} onLanguage={changeLanguage} menuMusicHost={menu ? menuMusicHost : null}/>
-      {(route === '/cases' || (windowedCase && !visooFromHome)) &&
-        <WorkPage language={language} go={go}/>}
+      <PortfolioHeader route={showAbout ? '/about' : visooFromHome ? '/' : windowedCase ? '/cases' : route} language={language} go={go} menu={menu} onMenu={() => setMenu(true)}
+        onLanguage={changeLanguage}
+        home={sharedChrome ? { theme: homeTheme, onOpen: setMenu, work: showWork ? { mode: workMode, onMode: changeWorkMode } : undefined } : undefined}/>
+      {showWork && <WorkPage language={language} go={go} mode={workMode}
+        preview={homePreview?.page === 'work' ? homePreview.doc : undefined}/>}
+      {windowedCase && !visooFromHome && !showWork && !showAbout && <LegacyWorkPage language={language} go={go}/>}
       {showHome && <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}
-        initialStackItem={typeof window === 'undefined' ? undefined : window.history.state?.homeStackItem}/>}
+        entrance={route === '/' && !homePreview && typeof window !== 'undefined' && locationRoute() === '/'}
+        initialStackItem={visooFromHome ? window.history.state?.homeStackItem : undefined}/>}
+      {showAbout && <AboutPage language={language} navigate={go}/>}
       {project ? <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
         onClose={() => {
           const origin = window.history.state?.caseOrigin;
           if (origin === '/' || origin === '/cases' || origin === '/about') window.history.back();
           else void go('/cases');
         }}/> :
-        route === '/archive' ? <ArchivePage language={language}/> : null}
-      {menu && <div className="reference-menu-glass" aria-hidden="true"/>}
+        showArchive ? <ArchivePage language={language}/> : null}
+      {dialogMenu && <div className="reference-menu-glass" aria-hidden="true"/>}
+      {sharedChrome && <HomePreferences language={language} theme={homeTheme} onLanguage={changeLanguage}
+        mobile hidden={menu} work={showWork ? { mode: workMode, onMode: changeWorkMode } : undefined}/>}
     </div>
-    {aboutOpen && <AboutPage language={language} navigate={go} onLanguage={changeLanguage}
-      onClose={() => {
-        if (window.history.state?.aboutOrigin) window.history.back();
-        else void go('/');
-      }}/>}
-    {menu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
-      onContact={() => { setMenu(false); setContact(true); }}
-      mobileFooter={<><PortfolioClock language={language}/><div ref={setMenuMusicHost}/></>}/>}
-    {contact && <ContactPanel language={language} onClose={closeContact}
-      onMenu={() => { setContact(false); setMenu(true); }}/>}
+    {dialogMenu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
+      mobileFooter={<PortfolioClock language={language}/>}/>}
   </div>;
 }

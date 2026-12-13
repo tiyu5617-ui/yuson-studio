@@ -33,7 +33,7 @@ await build({
   build: { outDir: output, emptyOutDir: true },
 });
 
-const routes = ['cases', 'archive', 'about', 'resume', 'contact'];
+const routes = ['cases', 'archive', 'about', 'resume', 'contact', 'typography'];
 for (const slug of [...slugs, 'node']) routes.push(`project/${slug}`, `cases/${slug}`);
 await Promise.all(routes.map(async route => {
   const directory = path.join(output, route);

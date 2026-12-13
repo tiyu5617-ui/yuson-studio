@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { c15BehanceSource } from '@/lib/c15-original-copy';
 import type { Language } from '@/lib/project-translations';
 import { behanceMarks, RecognitionBadge, type RecognitionMark } from './recognition-badge';
+import './about-recognition.css';
 
 type Localized = Record<Language, string>;
 type Recognition = {
@@ -14,7 +15,7 @@ type Recognition = {
   projects: readonly { name: string; credit: Localized; source: string }[];
 };
 
-const recognitions: readonly Recognition[] = [
+export const recognitions: readonly Recognition[] = [
   {
     id: 'if',
     name: { en: 'iF Design Award', zh: 'iF 设计奖' },
@@ -59,21 +60,13 @@ const recognitions: readonly Recognition[] = [
   },
 ];
 
-export function RecognitionCarousel({ language, placement = 'about' }: { language: Language; placement?: 'about' | 'home' | 'header' }) {
+export function RecognitionCarousel({ language, placement = 'about' }: { language: Language; placement?: 'about' | 'home' }) {
   const [selected, setSelected] = useState(2);
   const widget = useRef<HTMLElement>(null);
   const details = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const zh = language === 'zh';
   const recognition = recognitions[selected];
-
-  useEffect(() => {
-    if (placement === 'about') return;
-    const mobile = window.matchMedia('(max-width: 760px)');
-    const closeWhenHidden = () => { if (mobile.matches !== (placement === 'home')) details.current?.close(); };
-    mobile.addEventListener('change', closeWhenHidden);
-    return () => mobile.removeEventListener('change', closeWhenHidden);
-  }, [placement]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -89,7 +82,7 @@ export function RecognitionCarousel({ language, placement = 'about' }: { languag
     return () => window.clearInterval(timer);
   }, [placement, selected]);
 
-  const placementClass = {about: '', home: ' home-stack-recognition', header: ' reference-header-honors'}[placement];
+  const placementClass = placement === 'home' ? ' home-v5-recognition' : '';
   return <aside className={`about-recognition${placementClass}`} ref={widget}
     aria-label={zh ? '设计荣誉' : 'Design recognition'}>
     <RecognitionBadge marks={recognition.marks} count={recognition.projects.length || undefined} label={recognition.label[language]}

@@ -1,0 +1,57 @@
+.about-recognition .reference-header-recognition {
+  grid-template-rows: auto 1fr auto;
+  row-gap: 4px;
+  background: #f1f1f1;
+  color: #171717;
+}
+
+.about-recognition .reference-recognition-marks img { max-inline-size: 100%; object-fit: contain; object-position: left center; }
+.about-recognition .reference-recognition-label { align-self: end; color: inherit; }
+
+.about-recognition .about-recognition-trigger {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-block-size: 24px;
+  padding-inline: 8px;
+  border-radius: 100vw;
+  background: #202020;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.about-recognition-trigger:focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
+
+.about-recognition-dots { display: flex; justify-content: center; }
+.about-recognition-dots button { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 50%; }
+.about-recognition-dots button::before { content: ''; inline-size: 4px; block-size: 4px; border-radius: 50%; background: #929292; }
+.about-recognition-dots button[aria-pressed='true']::before { background: #171717; }
+
+.about-recognition-details {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(380px, calc(100% - 40px));
+  max-block-size: calc(100% - 40px);
+  overflow: auto;
+  padding: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 12px 42px rgb(0 0 0 / .18);
+}
+
+.about-recognition-details::backdrop { background: rgb(0 0 0 / .16); }
+.about-recognition-details header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-block-end: 16px; }
+.about-recognition-details h2 { margin: 0; font-size: 19px; font-weight: 500; }
+.about-recognition-details ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.about-recognition-details p { color: #535353; font-size: 13px; }
+.about-recognition-details :is(a, button):hover { opacity: .72; }
+.about-recognition-details button { min-block-size: 32px; padding-inline: 3px; font-size: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-recognition .reference-recognition-marks img { animation: about-recognition-appear 190ms ease-out both; }
+  .about-recognition-dots button::before { transition: background-color 160ms ease-out; }
+  @keyframes about-recognition-appear { from { opacity: .15; } to { opacity: 1; } }
+}

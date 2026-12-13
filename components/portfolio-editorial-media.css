@@ -62,7 +62,7 @@
 
 /* Opening spreads use the existing project identity as the anchor. */
 .project-case :is(.c15-hero-identity, .mova-identity) h1 {
-  font-size: clamp(38px, 5.5vw, 88px); line-height: .98; letter-spacing: -.065em;
+  font-size: clamp(38px, 5.5vw, 88px); line-height: .98;
 }
 .c15-story-copy { width: min(100%, 560px); }
 .c15-story-copy h2 { font-size: clamp(22px, 2.3vw, 34px); }

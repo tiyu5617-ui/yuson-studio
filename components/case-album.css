@@ -29,7 +29,6 @@
   font-size: clamp(28px, 2.1vw, 32px);
   font-weight: 400;
   line-height: 1.08;
-  letter-spacing: -.027em;
   overflow-wrap: anywhere;
 }
 .case-album .case-album-identity h1:focus { outline: none; }

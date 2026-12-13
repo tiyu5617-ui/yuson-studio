@@ -86,8 +86,8 @@
   color: var(--map-ink);
 }
 
-.case-map-node-heading h2 { font-size: 14px; letter-spacing: .004em; }
-.case-map-node[data-kind=overview] h2 { font-size: 16px; letter-spacing: .025em; }
+.case-map-node-heading h2 { font-size: 14px;  }
+.case-map-node[data-kind=overview] h2 { font-size: 16px;  }
 .case-map .case-map-expand {
   display: grid;
   flex: none;
@@ -134,7 +134,7 @@
 .case-map-side,
 .case-map-toolbar { position: absolute; }
 .case-map-identity { inset: var(--map-top) auto auto var(--map-inset); pointer-events: none; }
-.case-map-identity h1 { color: var(--map-ink); font-size: 26px; line-height: 1.25; margin-block: 4px 2px; letter-spacing: .01em; }
+.case-map-identity h1 { color: var(--map-ink); font-size: 26px; line-height: 1.25; margin-block: 4px 2px;  }
 .case-map-identity p { color: var(--map-secondary); font-size: 12px; }
 .case-map-identity p:first-child { color: var(--map-muted); font-size: 11px; }
 .case-map-back { inset: var(--map-top) var(--map-inset) auto auto; color: var(--map-ink); text-decoration: none; }
