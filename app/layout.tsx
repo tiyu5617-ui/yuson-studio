@@ -14,6 +14,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://www.oppo.com" crossOrigin="anonymous"/>
         <script dangerouslySetInnerHTML={{ __html: `(() => {
           const hour = new Date().getHours();
           let theme = hour < 6 || hour >= 18 ? 'black' : hour < 12 ? 'white' : 'gradient';
