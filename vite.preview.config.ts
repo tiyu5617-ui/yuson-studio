@@ -12,8 +12,8 @@ const localTypeface: Connect.NextHandleFunction = (req, res, next) => {
 };
 
 export default defineConfig(({ mode }) => {
-  const pages = mode === 'github-pages';
-  const base = pages ? '/yuson-studio' : '';
+  const pages = mode === 'github-pages' || mode === 'edgeone-pages';
+  const base = mode === 'github-pages' ? '/yuson-studio' : '';
   return {
   root,
   base: base + '/',
@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     __PORTFOLIO_BASE_PATH__: JSON.stringify(base),
     __PORTFOLIO_PAGES__: JSON.stringify(pages),
   },
-  plugins: [pages && pagesPaths(root, base), react(), {
+  plugins: [base && pagesPaths(root, base), react(), {
     name: 'local-typeface',
     configureServer(server) { server.middlewares.use(localTypeface); },
     configurePreviewServer(server) { server.middlewares.use(localTypeface); },
