@@ -21,7 +21,6 @@
 .brand {
   font-size:14px;
   font-weight:600;
-  letter-spacing:-.035em;
   display:inline-flex;
   align-items:center;
   min-height:44px}
@@ -104,7 +103,7 @@ html:has(.portfolio.is-home),html:has(.portfolio.is-about) {scrollbar-gutter:aut
   font-size:clamp(27px,2.35vw,58px);
   font-weight:500;
   line-height:1.12;
-  letter-spacing:-.035em}
+  }
 .identity-name {display:block}
 .designer-heading .identity-role {
   display:block;
@@ -112,7 +111,7 @@ html:has(.portfolio.is-home),html:has(.portfolio.is-about) {scrollbar-gutter:aut
   margin-top:.12em;
   font-size:.87em;
   line-height:1.18;
-  letter-spacing:-.03em}
+  }
 .lang-zh .designer-heading,.lang-zh .designer-heading .identity-role {letter-spacing:0}
 .home-summary,.carousel-announcement {
   position:absolute;
@@ -298,7 +297,6 @@ html:has(.portfolio.is-home),html:has(.portfolio.is-about) {scrollbar-gutter:aut
   color:#fff;
   font-size:clamp(15px,1.2vw,29px);
   font-weight:500;
-  letter-spacing:-.025em;
   text-shadow:0 1px 8px rgba(0,0,0,.16);
   opacity:var(--motion-label,1)}
 .project-slide:not(.is-active) .slide-title {opacity:var(--motion-label,0)}
@@ -343,7 +341,7 @@ html:has(.portfolio.is-home),html:has(.portfolio.is-about) {scrollbar-gutter:aut
 .shared-identity-overlay {position:fixed;z-index:99;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
 .shared-neighbors-overlay {position:fixed;z-index:98;pointer-events:none;transform-style:preserve-3d}
 .shared-neighbors-overlay .project-slide.is-active {visibility:hidden}
-.shared-media-caption {position:absolute;z-index:2;right:28px;bottom:28px;left:28px;color:#fff;font-size:16px;line-height:1.2;letter-spacing:-.025em;text-shadow:0 1px 8px #0004}
+.shared-media-caption {position:absolute;z-index:2;right:28px;bottom:28px;left:28px;color:#fff;font-size:16px;line-height:1.2;text-shadow:0 1px 8px #0004}
 .shared-media-shade {position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0006);pointer-events:none}
 html[data-case-motion] main {pointer-events:none}
 html[data-case-motion=travel] .case-identity,html[data-case-motion=travel] .case-column>:not(.case-hero),html[data-case-motion=travel] .home-identity {opacity:0}
@@ -358,7 +356,7 @@ html[data-case-motion=travel] .case-column>:not(.case-hero) {transform:translate
 /* Resume and Contact keep their quiet type system. About is scoped separately. */
 .info-page {max-width:1150px;padding:86px 0 100px}
 .info-label {margin-bottom:32px;color:var(--muted);font-size:11px}
-.info-page h1 {max-width:780px;font-size:clamp(38px,4.6vw,66px);font-weight:500;line-height:1.08;letter-spacing:-.045em}
+.info-page h1 {max-width:780px;font-size:clamp(38px,4.6vw,66px);font-weight:500;line-height:1.08;}
 .info-actions {display:flex;flex-wrap:wrap;gap:26px;margin-top:58px;font-size:12px}
 .info-actions a {display:inline-flex;align-items:center;min-height:44px}
 .resume-head {margin-bottom:64px}
@@ -377,7 +375,7 @@ html[data-case-motion=travel] .case-column>:not(.case-hero) {transform:translate
 .contact-page>p {margin-top:16px;color:var(--muted);font-size:15px;line-height:1.55;max-width:48ch}
 .contact-email-line {display:flex;width:fit-content;max-width:100%;align-items:center;gap:12px;margin-top:clamp(26px,3.5vw,50px);border-radius:var(--control-radius)}
 .contact-email-line .identity-icon {--identity-control:var(--control-size)}
-.contact-email {min-width:0;font-size:clamp(22px,3.2vw,44px);line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
+.contact-email {min-width:0;font-size:clamp(22px,3.2vw,44px);line-height:1.2;overflow-wrap:anywhere}
 .contact-email-line:is(:active,:focus-visible) .contact-email {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
 @media (hover:hover) and (pointer:fine) {.contact-email-line:hover .contact-email {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}}
 .contact-page .identity-actions {margin-top:clamp(26px,3.15vw,42px)}

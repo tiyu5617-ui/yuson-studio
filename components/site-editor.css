@@ -24,8 +24,8 @@
   background: var(--editor-paper);
   border-bottom: 1px solid var(--editor-line);
 }
-.editor-brand { font-size: 11px; letter-spacing: .12em; color: var(--editor-muted); margin: 0 0 8px; }
-.editor-header h1 { font-size: clamp(26px, 4vw, 40px); letter-spacing: -.045em; line-height: 1.1; margin: 0; }
+.editor-brand { font-size: 11px;  color: var(--editor-muted); margin: 0 0 8px; }
+.editor-header h1 { font-size: clamp(26px, 4vw, 40px);  line-height: 1.1; margin: 0; }
 .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .editor-button, .editor-upload {
   display: inline-flex;

@@ -1,6 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { SiteEntry } from "../components/site-entry";
-import "../components/site-entry.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +13,22 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body><SiteEntry />{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `(() => {
+          const hour = new Date().getHours();
+          let theme = hour < 6 || hour >= 18 ? 'black' : hour < 12 ? 'white' : 'gradient';
+          try {
+            const saved = localStorage.getItem('yuson-home-theme');
+            if (saved === 'black' || saved === 'white' || saved === 'gradient') theme = saved;
+          } catch {}
+          document.documentElement.dataset.homeTheme = theme;
+          const route = location.pathname.replace(/\\/$/, '');
+          if (['', '/about', '/archive', '/cases', '/contact', '/resume'].includes(route)) {
+            document.documentElement.setAttribute('data-home-boot', '');
+          }
+        })();` }}/>
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

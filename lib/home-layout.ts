@@ -1,6 +1,7 @@
 import initial from './home-start.json' with { type: 'json' };
 import railStart from './home-rail-start.json' with { type: 'json' };
 import { isPagesBuild, stripBasePath, withBasePath } from './base-path.ts';
+import { typeFields, typographyRoles, type Typography } from './typography.ts';
 
 export type Device = 'desktop' | 'tablet' | 'mobile';
 export type Locale = 'zh' | 'en';
@@ -15,7 +16,7 @@ export type Layout = {
   fit?: 'cover' | 'contain' | 'natural'; x?: number; y?: number;
   cropZoom?: number; gridX?: 'start' | 'center' | 'end'; gridY?: 'start' | 'center' | 'end';
   font?: string; size?: string; weight?: number; leading?: number;
-  tracking?: string; color?: string; align?: 'left' | 'center' | 'right';
+  tracking?: string; paragraphGap?: string; typeStyle?: string; color?: string; align?: 'left' | 'center' | 'right';
   gap?: string; rowGap?: string; flow?: 'start' | 'center' | 'baseline';
 };
 export type Layer = {
@@ -26,7 +27,7 @@ export type Item = Layer & {
   type: ElementType; copy?: Copy; src?: string; heading?: 'h1' | 'h2'; workLink?: boolean; projectId?: string;
 };
 export type Section = Layer & { type: 'section'; items: Item[]; presentation?: 'rail' | 'stack' };
-export type HomeDocument = { version: 1; page: Layer; sections: Section[] };
+export type HomeDocument = { version: 1; page: Layer; sections: Section[]; typography?: Typography };
 export type HomeState = { revision: string; draft: HomeDocument; published: HomeDocument; previous: HomeDocument | null };
 export type HomeAsset = { src: string; project: string; name: string };
 
@@ -57,8 +58,13 @@ export const usesHomeStack = (document: HomeDocument) =>
 export const homePreviewChannel = 'yuson:home-preview';
 export const devices: Device[] = ['desktop', 'tablet', 'mobile'];
 export const fonts = ['Geist', 'Inter', 'Arial', 'Noto Sans SC', 'Georgia', 'Courier New'];
-export const layerLayout = (layer: Layer, device: Device): Layout =>
-  device === 'desktop' ? layer.layout : { ...layer.layout, ...layer.overrides?.[device] };
+export function layerLayout(layer: Layer, device: Device): Layout {
+  if (device === 'desktop') return layer.layout;
+  const override = layer.overrides?.[device];
+  const layout = { ...layer.layout };
+  if (override?.typeStyle) for (const field of typeFields) delete layout[field];
+  return { ...layout, ...override };
+}
 export const inDeviceOrder = <T extends Layer>(layers: T[], device: Device): T[] =>
   layers.map((layer, index) => ({ layer, index }))
     .sort((a, b) => (layerLayout(a.layer, device).order ?? a.index + 1) -
@@ -120,6 +126,7 @@ const range = (min: number, max: number, integer = false) => (value: unknown) =>
 const string = (max: number) => (value: unknown): value is string => typeof value === 'string' && value.length <= max;
 const lengthValue = (value: unknown) => typeof value === 'string' && validLength(value);
 const oneOf = (options: string[]) => (value: unknown) => typeof value === 'string' && options.includes(value);
+const typeStyleId = (value: unknown) => typeof value === 'string' && /^[a-z][a-z0-9-]{0,79}$/.test(value);
 const layoutValidators: Record<keyof Layout, (value: unknown) => boolean> = {
   column: range(0, 4, true), span: range(1, 4, true), row: range(0, 1000, true), order: range(1, 1000, true),
   freeform: v => typeof v === 'boolean',
@@ -127,8 +134,9 @@ const layoutValidators: Record<keyof Layout, (value: unknown) => boolean> = {
   freeX: range(0, 100), freeY: range(0, 100), freeWidth: range(.1, 100), freeHeight: range(.1, 100),
   width: lengthValue, height: v => v === 'auto' || lengthValue(v), top: lengthValue, right: lengthValue, bottom: lengthValue, left: lengthValue,
   gap: lengthValue, rowGap: lengthValue, tracking: lengthValue, size: lengthValue,
+  paragraphGap: lengthValue, typeStyle: typeStyleId,
   ratio: v => typeof v === 'string' && validRatio(v), color: v => typeof v === 'string' && validColor(v),
-  font: oneOf(fonts), weight: range(100, 900, true), leading: range(.5, 5), x: range(0, 100), y: range(0, 100),
+  font: oneOf([...fonts, 'OPPO Sans 4.0']), weight: range(100, 900, true), leading: range(.5, 5), x: range(0, 100), y: range(0, 100),
   cropZoom: range(1, 4), gridX: oneOf(['start', 'center', 'end']), gridY: oneOf(['start', 'center', 'end']),
   fit: oneOf(['cover', 'contain', 'natural']), align: oneOf(['left', 'center', 'right']),
   flow: oneOf(['start', 'center', 'baseline']),
@@ -164,6 +172,17 @@ const validLayout = (value: unknown): value is Layout => record(value) &&
   Object.entries(value).every(([key, field]) => Object.hasOwn(layoutValidators, key) &&
     layoutValidators[key as keyof Layout](field));
 const validCopy = (value: unknown) => record(value) && string(8000)(value.zh) && string(8000)(value.en);
+const isRole = (value: unknown) => typographyRoles.some(([role]) => role === value);
+const validTypeTranslation = (value: unknown) => record(value) && Object.entries(value).every(([locale, style]) =>
+  (locale === 'zh' || locale === 'en') && record(style) && Object.entries(style).every(([field, fieldValue]) =>
+    typeFields.some(key => key === field) && (field === 'weight' ? range(100, 700, true)(fieldValue) :
+      layoutValidators[field as keyof Layout](fieldValue))));
+const validTypography = (value: unknown) => record(value) &&
+  (value.roles === undefined || (record(value.roles) && Object.entries(value.roles).every(([role, settings]) =>
+    isRole(role) && validTypeTranslation(settings)))) &&
+  (value.custom === undefined || (record(value.custom) && Object.keys(value.custom).length <= 80 &&
+    Object.entries(value.custom).every(([id, style]) => id.startsWith('custom-') && typeStyleId(id) && record(style) &&
+      string(80)(style.name) && isRole(style.base) && validTypeTranslation(style.values))));
 export const validSource = (src: string) => src === '' ||
   /^\/editor-media\/[a-f0-9]{64}\.(jpg|png|webp|gif)$/.test(src) ||
   (/^\/projects\/(?:[^/?#\\]+\/)*[^/?#\\]+\.(avif|gif|jpe?g|png|svg|webp)$/i.test(src) &&
@@ -187,6 +206,7 @@ export function validHome(value: unknown): value is HomeDocument {
     return true;
   }
   return record(value) && value.version === 1 && validLayer(value.page) &&
+    (value.typography === undefined || validTypography(value.typography)) &&
     Array.isArray(value.sections) && value.sections.length <= 150 && value.sections.every(section =>
       validLayer(section) && section.type === 'section' &&
       (section.presentation === undefined || section.presentation === 'rail' || section.presentation === 'stack') &&
@@ -212,9 +232,9 @@ export function updateHomeState(state: HomeState, action: 'save' | 'publish' | '
   return { revision, draft: document, published: document, previous: state.published };
 }
 
-export async function loadPublishedHome(signal?: AbortSignal): Promise<HomeDocument | undefined> {
-  const response = await fetch(isPagesBuild ? withBasePath('/publication/home-page.json') : '/api/home-page', { cache: 'no-store', signal });
+export async function loadPublishedHome(signal?: AbortSignal, page: 'home' | 'work' = 'home'): Promise<HomeDocument | undefined> {
+  const response = await fetch(isPagesBuild ? withBasePath(`/publication/${page}-page.json`) : `/api/${page}-page`, { cache: 'no-store', signal });
   if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
-  const { document } = await response.json();
-  if (validHome(document)) return document;
+  const payload = await response.json();
+  if (record(payload) && validHome(payload.document)) return payload.document;
 }

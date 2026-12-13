@@ -4,6 +4,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homeStackStart, updateHomeState, validHome } from '../lib/home-layout.ts';
+import { workGalleryStart } from '../lib/work-gallery-layout.ts';
 import { handleSiteContent, readBody, respond } from './local-site-content.mjs';
 
 const directory = fileURLToPath(new URL('../work/site-content/', import.meta.url));
@@ -44,8 +45,10 @@ async function imageFiles(directory) {
 }
 
 export function createHomeHandler({ storage = process.env.YUSON_HOME_EDITOR_STORAGE || directory,
-  projects = projectsDirectory, password = process.env.YUSON_HOME_EDITOR_PASSWORD } = {}) {
-  const stateFile = path.join(storage, 'home-page.json');
+  projects = projectsDirectory, password = process.env.YUSON_HOME_EDITOR_PASSWORD, page = 'home' } = {}) {
+  const stateFile = path.join(storage, page + '-page.json');
+  const editorPath = '/api/' + page + '-editor';
+  const publicPath = '/api/' + page + '-page';
   const keyFile = path.join(storage, 'home-editor.key');
   let failedLogin = { count: 0, until: 0 };
   let assets;
@@ -64,12 +67,12 @@ export function createHomeHandler({ storage = process.env.YUSON_HOME_EDITOR_STOR
   function state() {
     const saved = readJson(stateFile, null);
     if (saved) return saved;
-    const starter = structuredClone(homeStackStart);
+    const starter = structuredClone(page === 'work' ? workGalleryStart : homeStackStart);
     return { revision: '', draft: starter, published: starter, previous: null };
   }
   return async function handleHomePage(req, res, pathname, port) {
-    const editor = pathname === '/api/home-editor' || pathname.startsWith('/api/home-editor/');
-    if (!editor && pathname !== '/api/home-page') return false;
+    const editor = pathname === editorPath || pathname.startsWith(editorPath + '/');
+    if (!editor && pathname !== publicPath) return false;
     try {
       if (!editor) {
         if (req.method === 'GET') respond(res, 200, { document: state().published });
@@ -78,7 +81,7 @@ export function createHomeHandler({ storage = process.env.YUSON_HOME_EDITOR_STOR
       }
       if (![`localhost:${port}`, `127.0.0.1:${port}`].includes(req.headers.host) ||
         (req.method !== 'GET' && req.headers.origin !== `http://${req.headers.host}`)) {
-        respond(res, 403, { error: '请从本机的首页编辑器访问。' });
+        respond(res, 403, { error: '请从本机的版式编辑器访问。' });
         return true;
       }
       if (pathname.endsWith('/login') && req.method === 'POST') {
@@ -98,11 +101,11 @@ export function createHomeHandler({ storage = process.env.YUSON_HOME_EDITOR_STOR
         failedLogin = { count: 0, until: 0 };
         const ttl = 8 * 60 * 60;
         const token = `${Date.now() + ttl * 1000}.${randomBytes(12).toString('hex')}`;
-        res.setHeader('Set-Cookie', `${cookieName}=${token}.${signature(token, req.headers.host)}; HttpOnly; SameSite=Strict; Path=/api/home-editor; Max-Age=${ttl}`);
+        res.setHeader('Set-Cookie', `${cookieName}=${token}.${signature(token, req.headers.host)}; HttpOnly; SameSite=Strict; Path=${editorPath}; Max-Age=${ttl}`);
         respond(res, 200, state());
         return true;
       }
-      if (pathname === '/api/home-editor' && req.method === 'GET') secret();
+      if (pathname === editorPath && req.method === 'GET') secret();
       const cookie = req.headers.cookie?.split(/;\s*/).find(value => value.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
       const [expires, id, mac] = cookie?.split('.') ?? [];
       if (!expires || Number(expires) < Date.now() || !/^\d+$/.test(expires) || !/^[a-f0-9]{24}$/.test(id ?? '') ||
@@ -124,20 +127,20 @@ export function createHomeHandler({ storage = process.env.YUSON_HOME_EDITOR_STOR
         return true;
       }
       if (pathname.endsWith('/image') && req.method === 'POST') return handleSiteContent(req, res, '/api/site-image', port, storage);
-      if (pathname === '/api/home-editor' && req.method === 'GET') {
+      if (pathname === editorPath && req.method === 'GET') {
         respond(res, 200, state());
         return true;
       }
-      if (pathname === '/api/home-editor' && req.method === 'PUT') {
+      if (pathname === editorPath && req.method === 'PUT') {
         const body = await readBody(req, 5 * 1024 * 1024);
-        if (!body) { respond(res, 413, { error: '首页数据超出大小限制。' }); return true; }
+        if (!body) { respond(res, 413, { error: '页面数据超出大小限制。' }); return true; }
         const payload = JSON.parse(body.toString('utf8'));
         const existing = state();
         if (existing.revision !== payload?.revision) {
           respond(res, 409, { error: '另一个编辑器已保存。当前修改仍保留在画布，请避免覆盖另一个窗口。' });
         } else if (!['save', 'publish', 'restore'].includes(payload.action) ||
           (payload.action === 'restore' ? !existing.previous : !validHome(payload.document))) {
-          respond(res, 400, { error: '首页数据无效，或没有可恢复的版本。' });
+          respond(res, 400, { error: '页面数据无效，或没有可恢复的版本。' });
         } else {
           const next = updateHomeState(existing, payload.action, payload.document, randomUUID());
           mkdirSync(storage, { recursive: true });
@@ -151,7 +154,7 @@ export function createHomeHandler({ storage = process.env.YUSON_HOME_EDITOR_STOR
       respond(res, 405, { error: '请求方式不支持。' });
     } catch (error) {
       if (!(error instanceof SyntaxError)) console.error('Local home page:', error);
-      respond(res, error instanceof SyntaxError ? 400 : 500, { error: '首页数据读写失败，请重试。' });
+      respond(res, error instanceof SyntaxError ? 400 : 500, { error: '页面数据读写失败，请重试。' });
     }
     return true;
   };

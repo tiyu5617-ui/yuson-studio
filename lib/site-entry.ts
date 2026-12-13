@@ -73,7 +73,7 @@ export function revealSiteEntry() {
   const cover = document.querySelector<HTMLImageElement>('.reference-home .home-stack-card[data-depth="0"] img') ??
     document.querySelector<HTMLImageElement>('.reference-home img');
   const home = Promise.race([
-    Promise.allSettled([cover?.decode(), document.fonts.load('400 14px "Creato Display"')]),
+    Promise.allSettled([cover?.decode(), document.fonts.ready]),
     delay(homeLoadBudget - (performance.now() - run.started)),
   ]);
   let cancelled = false;

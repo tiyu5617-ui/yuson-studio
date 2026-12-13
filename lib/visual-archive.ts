@@ -2,18 +2,27 @@ import { withBasePath } from './base-path';
 import { withFilmPhoto, withoutFilmPhoto } from './film-archive';
 import type { SiteContent } from './site-content';
 import sizes from './archive-image-sizes.json';
+import featuredKeys from './archive-featured.json';
 
 export type ArchiveCategory = 'photography' | 'collection';
 export type ArchiveNotes = { author: string; source: string; description: string; tags: string };
 export type ArchiveItem = {
   key: string; src: string; category: ArchiveCategory; preview?: string;
-  width?: number; height?: number; gridOrder?: number;
+  width?: number; height?: number;
 } & ArchiveNotes;
 
 const collected = 'archive.collection.';
 const film = 'archive.film.';
 const imageSizes: Record<string, number[]> = sizes;
 export const blankNotes: ArchiveNotes = { author: '', source: '', description: '', tags: '' };
+
+export function featuredArchivePhotos(content: SiteContent) {
+  const items = new Map(archiveItems(content).map(item => [item.key, item]));
+  return featuredKeys.flatMap(key => {
+    const photo = items.get(key);
+    return photo ? [photo] : [];
+  });
+}
 
 export function archiveItems(content: SiteContent): ArchiveItem[] {
   return Object.entries(content.images).flatMap(([key, src]) => {
@@ -22,9 +31,8 @@ export function archiveItems(content: SiteContent): ArchiveItem[] {
     const size = imageSizes[file];
     return [{
       key, src, category: key.startsWith(collected) ? 'collection' : 'photography',
-      // The optional third value curates the grid opening without reordering the film sequence.
-      width: size?.[0], height: size?.[1], gridOrder: size?.[2],
-      preview: size ? withBasePath('/media/archive-previews/' + file) : undefined,
+      width: size?.[0], height: size?.[1],
+      preview: size && key.startsWith(film) ? withBasePath('/media/archive-previews/' + file) : undefined,
       author: content.text[key + '.author'] ?? '', source: content.text[key + '.source'] ?? '',
       description: content.text[key + '.description'] ?? '', tags: content.text[key + '.tags'] ?? '',
     }];

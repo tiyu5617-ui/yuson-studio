@@ -1,64 +1,15 @@
 @font-face {
-  font-family:'Noto Sans SC';
-  src:url('/fonts/NotoSansSC-400-subset.ttf') format('truetype');
-  font-weight:400;
-  font-style:normal;
-  font-display:swap}
-
-@font-face {
-  font-family:'Noto Sans SC';
-  src:url('/fonts/NotoSansSC-500-subset.ttf') format('truetype');
-  font-weight:500;
-  font-style:normal;
-  font-display:swap}
-
-@font-face {
-  font-family:'Noto Sans SC';
-  src:url('/fonts/NotoSansSC-600-subset.ttf') format('truetype');
-  font-weight:600;
-  font-style:normal;
-  font-display:swap}
-
-@font-face {
-  font-family:'Inter';
-  src:url('/fonts/InterVariable.woff2') format('woff2');
-  font-weight:100 900;
-  font-style:normal;
-  font-display:swap}
-
-@font-face {
-  font-family:'Creato Display';
-  src:url('/fonts/creato-display-regular.woff2') format('woff2');
-  font-weight:400;
-  font-style:normal;
-  font-display:swap}
-
-@font-face {
-  font-family:'Creato Display';
-  src:url('/fonts/creato-display-medium.woff2') format('woff2');
-  font-weight:500;
-  font-style:normal;
-  font-display:swap}
-
-@font-face {
-  font-family:'Creato Display';
-  src:url('/fonts/creato-display-bold.woff2') format('woff2');
-  font-weight:700;
-  font-style:normal;
-  font-display:swap}
-
-@font-face {
-  font-family:'Consola Mono';
-  src:url('/fonts/consola-mono-book.woff2') format('woff2');
-  font-weight:400;
+  font-family:'OPPO Sans 4.0';
+  src:local('OPPO Sans 4.0'),local('OPPOSans40');
+  font-weight:100 700;
   font-style:normal;
   font-display:swap}
 
 :root {
   color-scheme:light;
-  --font-chinese:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  --font-primary:"Creato Display",var(--font-chinese);
-  --font-mono:"Consola Mono","Noto Sans SC","PingFang SC","Microsoft YaHei",monospace;
+  --font-primary:"OPPO Sans 4.0",sans-serif;
+  --font-chinese:var(--font-primary);
+  --font-mono:var(--font-primary);
   --font-display:var(--font-primary);
   --ys-font-sans:var(--font-primary);
   --paper:#fff;
@@ -114,7 +65,7 @@ body {
   font-optical-sizing:auto;
   font-synthesis:none;
   -webkit-font-smoothing:antialiased}
-button,input {
+button,input,select,textarea {
   font:inherit}
 button {
   cursor:pointer;

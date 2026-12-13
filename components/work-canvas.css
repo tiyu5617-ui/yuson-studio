@@ -28,13 +28,15 @@
 
 .work-canvas-heading {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: baseline;
   gap: 8px 16px;
   flex-wrap: wrap;
   margin-inline: var(--work-gutter);
   padding-block: 5px 12px;
 }
+
+.reference-work[data-view="list"] .work-canvas-heading { padding: 0; }
 
 .reference-work h1 {
   margin: 0;
@@ -250,7 +252,6 @@
   color: var(--work-index-caption);
   font-size: 11px;
   line-height: 1.5;
-  letter-spacing: .025em;
   text-shadow: 0 1px 4px #15252a;
 }
 .work-index-intro p { color: var(--work-index-muted); font-size: 12px; line-height: 1.55; }

@@ -5,7 +5,7 @@
   --edit-line: #e0e3e8;
   --edit-hover: #edf1f6;
   --edit-selection: #e5eeff;
-  font: 13px/1.5 system-ui, "Noto Sans SC", sans-serif;
+  font: var(--type-ui-weight, 400) var(--type-ui-size, 13px)/var(--type-ui-leading, 1.45) var(--font-primary);
   color: var(--edit-ink);
 }
 .home-editor { height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--edit-paper); color-scheme: light; }
@@ -20,7 +20,7 @@
 .home-editor-brand { display: flex; align-items: center; gap: 8px; }
 .home-editor-brand h1 { font-size: 15px; font-weight: 650; white-space: nowrap; }
 .home-editor-brand a { display: grid; place-items: center; width: 28px; }
-.home-editor-toolset, .home-editor-tabbar, .home-editor-layer-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.home-editor-toolset, .home-editor-tabbar, .home-editor-layer-actions { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
 .home-editor-toolset :is(button,a), .home-editor-tabbar button, .home-editor-layer-actions button,
 .home-editor-outline, .home-editor-pane-title button, .home-editor-subtle, .home-editor-media-dialog button {
   display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 3px;
@@ -107,3 +107,15 @@
   .home-editor-toolbar { gap: 5px 10px; }
   .home-editor-publish { margin-inline-start: 0; }
 }
+
+.home-type-library {
+  display: grid;
+  gap: var(--space-control);
+  padding: var(--space-3);
+  border: 1px solid var(--edit-line);
+  border-radius: var(--space-1);
+}
+.home-type-library > summary { cursor: pointer; font-weight: 500; }
+.home-type-library[open] > :not(summary) { margin-block-start: var(--space-control); }
+.home-spacing-field { display: grid; gap: var(--space-1); min-width: 0; }
+.home-spacing-field input[type='range'] { width: 100%; min-height: 24px; padding: 0; accent-color: #3465df; }

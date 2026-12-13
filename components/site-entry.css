@@ -46,7 +46,6 @@ html[data-site-entry] .site-entry {
 
 .site-entry-status {
   font: 400 12px/1.35 var(--font-mono, monospace);
-  letter-spacing: .03em;
   color: #aeb4b3;
 }
 

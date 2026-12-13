@@ -4,8 +4,6 @@ import PortfolioSystem from './components/portfolio-system';
 import { ArchivePage } from './components/reference-gallery';
 import { loadSiteContent, setSiteContent } from './lib/site-content';
 import { loadPublishedHome } from './lib/home-layout';
-import { stripBasePath } from './lib/base-path';
-import { startSiteEntry } from './lib/site-entry';
 import './app/globals.css';
 import './app/portfolio-system.css';
 
@@ -13,10 +11,19 @@ const root = createRoot(document.getElementById('root')!);
 declare const __PORTFOLIO_PAGES__: boolean;
 const localTools = typeof __PORTFOLIO_PAGES__ !== 'boolean' || !__PORTFOLIO_PAGES__;
 
+if (['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) {
+  const face = new FontFace('OPPO Sans 4.0',
+    'local("OPPO Sans 4.0"), local("OPPOSans40"), url("/local-fonts/oppo-sans-4.0.ttf") format("truetype")',
+    { weight: '100 700', display: 'swap' });
+  document.fonts.add(face);
+}
+
 async function start() {
-  if (localTools && location.pathname === '/' && window.parent !== window && new URLSearchParams(location.search).get('preview') === 'home-editor') {
+  if (localTools && window.parent !== window &&
+    ((location.pathname === '/' && new URLSearchParams(location.search).get('preview') === 'home-editor') ||
+      (location.pathname === '/cases' && new URLSearchParams(location.search).get('preview') === 'work-editor'))) {
     const { default: HomePreviewFrame } = await import('./components/home-preview-frame');
-    root.render(<HomePreviewFrame />);
+    root.render(<HomePreviewFrame page={location.pathname === '/cases' ? 'work' : 'home'} />);
     return;
   }
   if (localTools && location.pathname === '/' && new URLSearchParams(location.search).get('study') === 'kobo') {
@@ -25,12 +32,13 @@ async function start() {
     return;
   }
   if (localTools && /^\/editor\/?$/.test(location.pathname)) {
-    if (new URLSearchParams(location.search).get('section') === 'home' &&
+    const editing = new URLSearchParams(location.search).get('section');
+    if ((editing === 'home' || editing === 'work') &&
       ['127.0.0.1', 'localhost'].includes(location.hostname)) {
-      document.title = 'Home Page Editor — YUSON';
+      document.title = editing === 'work' ? 'Work Gallery Editor — YUSON' : 'Home Page Editor — YUSON';
       document.documentElement.lang = 'zh-CN';
       const { default: HomeEditor } = await import('./components/home-editor');
-      root.render(<HomeEditor />);
+      root.render(<HomeEditor page={editing} />);
       return;
     }
     const archiveEditor = new URLSearchParams(location.search).get('section') === 'archive';
@@ -57,11 +65,10 @@ async function start() {
   }
   const [content, home] = await Promise.allSettled([
     loadSiteContent(AbortSignal.timeout(1600)),
-    stripBasePath(location.pathname) === '/' ? loadPublishedHome(AbortSignal.timeout(1600)) : undefined,
+    loadPublishedHome(AbortSignal.timeout(1600)),
   ]);
   if (content.status === 'fulfilled') setSiteContent(content.value);
   root.render(<PortfolioSystem initialHome={home.status === 'fulfilled' ? home.value : undefined}/>);
 }
 
-startSiteEntry();
 void start();

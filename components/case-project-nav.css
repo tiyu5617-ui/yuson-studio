@@ -144,7 +144,6 @@
   display: block;
   font-size: clamp(18px, 1.34vw, 20px);
   line-height: 1.2;
-  letter-spacing: -.02em;
   font-weight: 400;
   color: var(--project-nav-color);
   text-decoration: none;
@@ -183,7 +182,6 @@
   color: var(--project-nav-muted);
   font-size: 12px;
   line-height: 1.45;
-  letter-spacing: 0;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-3px);

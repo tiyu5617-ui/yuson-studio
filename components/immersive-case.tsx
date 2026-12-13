@@ -242,13 +242,9 @@ export function CaseStudy({ project, language, go, onLanguage, onClose, windowSo
 
   return <CaseEditorialContext value={{ projectId: p.id, title, year: p.year, category, zh, onLanguage, onClose, windowSource }}>
     {p.id === 'eufy-c15' ? <C15EditorialStory
-      project={p} title={title} category={category} pages={slides} language={language} go={go}
+      project={p} language={language} go={go} onExpand={expand}
       previous={{ href: `/project/${previous.id}`, title: localizedProject(previous, language).title }}
       next={{ href: `/project/${next.id}`, title: localizedProject(next, language).title }}
-      renderImage={(item, options) => <CaseMedia item={{ ...item, film: undefined }} title={title} zh={zh}
-        opening={options?.priority ?? false}
-        previewSrc={options?.previewSrc}
-        suspended={Boolean(expanded)} onExpand={expand}/>}
       renderVideo={(src, poster, label) => <CaseVideo src={src} poster={poster} label={label} zh={zh}
         suspended={Boolean(expanded)} preload="metadata"/>}/> : p.id === 'moca' ? <MocaCaseContent
       title={title} category={category} language={language} pages={slides} go={go}

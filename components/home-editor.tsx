@@ -7,9 +7,14 @@ import { alignedPositions, copyLayer, cropOffset, devices, freeBox, freePercent,
   type Item, type Layer, type Layout, type Locale, type Section } from '@/lib/home-layout';
 import { HomeLayout } from './home-layout';
 import { HomeAlignTools, HomeInspector } from './home-editor-inspector';
+import { selectedTypeFields, typeFields, typographyVariables, type TypeRole, type TypeStyle } from '@/lib/typography';
 import './home-editor.css';
 
-const endpoint = '/api/home-editor';
+type EditorPage = 'home' | 'work';
+const pageLabels = {
+  home: { title: 'Home Page Editor', name: '首页', path: '/' },
+  work: { title: 'Work Gallery Editor', name: '作品画廊', path: '/cases' },
+} as const;
 const dragType = 'application/x-yuson-home-layer';
 const assetType = 'application/x-yuson-home-asset';
 const screen = {
@@ -21,10 +26,10 @@ const typeLabel = { image: '图片', text: '文字', space: '留白', section: '
 type History = { past: HomeDocument[]; present: HomeDocument; future: HomeDocument[] };
 type Located = { layer: Layer | Item | Section; section?: Section; item?: Item };
 
-async function request<T>(path = '', options?: RequestInit): Promise<T> {
-  const response = await fetch(endpoint + path, { cache: 'no-store', ...options });
-  if (!response.headers.get('content-type')?.includes('application/json')) throw Error('请使用支持首页编辑的本地预览服务。');
-  const value = await response.json();
+async function request<T>(page: EditorPage, path = '', options?: RequestInit): Promise<T> {
+  const response = await fetch(`/api/${page}-editor${path}`, { cache: 'no-store', ...options });
+  if (!response.headers.get('content-type')?.includes('application/json')) throw Error('请使用支持版式编辑的本地预览服务。');
+  const value = await response.json() as T & { error?: string };
   if (!response.ok) throw Object.assign(Error(value.error ?? '操作失败，请重试。'), { status: response.status });
   return value;
 }
@@ -63,30 +68,30 @@ function reorder<T extends Layer>(layers: T[], id: string, device: Device, befor
   return device === 'desktop' ? result : layers;
 }
 
-export default function HomeEditor() {
+export default function HomeEditor({ page = 'home' }: { page?: EditorPage }) {
   const [initial, setInitial] = useState<HomeState | null>(null);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState('');
   const [password, setPassword] = useState('');
   useEffect(() => {
     let current = true;
-    request<HomeState>().then(result => { if (current) setInitial(result); })
+    request<HomeState>(page).then(result => { if (current) setInitial(result); })
       .catch(error => { if (current && error.status !== 401) setError(error.message); })
       .finally(() => { if (current) setChecking(false); });
     return () => { current = false; };
-  }, []);
+  }, [page]);
   async function login(event: FormEvent) {
     event.preventDefault();
     setChecking(true);
     setError('');
-    try { setInitial(await request<HomeState>('/login', json('POST', { password }))); }
+    try { setInitial(await request<HomeState>(page, '/login', json('POST', { password }))); }
     catch (error) { setError((error as Error).message); }
     finally { setPassword(''); setChecking(false); }
   }
-  if (initial) return <Workspace initial={initial}/>;
+  if (initial) return <Workspace initial={initial} page={page}/>;
   return <main className="home-editor-login">
     <a href="/editor">← 返回网页编辑器</a>
-    <h1>Home Page Editor</h1>
+    <h1>{pageLabels[page].title}</h1>
     <form onSubmit={login}>
       <label>本机管理员密钥<input required type="password" autoComplete="current-password"
         value={password} onChange={event => setPassword(event.target.value)}/></label>
@@ -97,7 +102,8 @@ export default function HomeEditor() {
   </main>;
 }
 
-function Workspace({ initial }: { initial: HomeState }) {
+function Workspace({ initial, page }: { initial: HomeState; page: EditorPage }) {
+  const labelsForPage = pageLabels[page];
   const [state, setState] = useState(initial);
   const [history, setHistory] = useState<History>({ past: [], present: initial.draft, future: [] });
   const current = useRef(history);
@@ -107,6 +113,7 @@ function Workspace({ initial }: { initial: HomeState }) {
   const [cropId, setCropId] = useState('');
   const [device, setDevice] = useState<Device>('desktop');
   const [locale, setLocale] = useState<Locale>('zh');
+  const [copiedType, setCopiedType] = useState<Partial<Layout> | null>(null);
   const [guides, setGuides] = useState(true);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -157,10 +164,10 @@ function Workspace({ initial }: { initial: HomeState }) {
   }, []);
   useEffect(() => {
     let current = true;
-    request<HomeAsset[]>('/assets').then(result => { if (current) setAssets(result); })
+    request<HomeAsset[]>(page, '/assets').then(result => { if (current) setAssets(result); })
       .catch(error => { if (current) setError(error.message); });
     return () => { current = false; };
-  }, []);
+  }, [page]);
   useEffect(() => {
     if (!preview) return;
     function send() {
@@ -225,6 +232,37 @@ function Workspace({ initial }: { initial: HomeState }) {
   }
   function patch(id: string, value: Partial<Item>) { editLayer(id, layer => Object.assign(layer, value)); }
   function layout(id: string, value: Partial<Layout>) { editLayer(id, layer => updateLayout(layer, device, value)); }
+  function updateTypeStyle(id: string, values: TypeStyle | null) {
+    commit(next => {
+      const typography = next.typography ??= {};
+      if (typography.custom?.[id]) {
+        if (values) typography.custom[id].values[locale] = values;
+        else delete typography.custom[id].values[locale];
+      } else {
+        const role = id as TypeRole;
+        const entries = (typography.roles ??= {});
+        const language = entries[role] ??= {};
+        if (values) language[locale] = values;
+        else delete language[locale];
+      }
+    });
+  }
+  function applyType(id: string) {
+    layout(selectedId, { ...Object.fromEntries(typeFields.map(field => [field, undefined])), typeStyle: id });
+  }
+  function createType(name: string, base: TypeRole, values: TypeStyle) {
+    if (Object.keys(doc.typography?.custom ?? {}).length >= 80) {
+      setError('文字样式已达到 80 个。');
+      return;
+    }
+    const id = 'custom-' + crypto.randomUUID();
+    commit(next => {
+      const styles = (next.typography ??= {}).custom ??= {};
+      styles[id] = { name, base, values: { [locale]: values } };
+      const layer = locate(next, selectedId)?.item;
+      if (layer) updateLayout(layer, device, { ...Object.fromEntries(typeFields.map(field => [field, undefined])), typeStyle: id });
+    });
+  }
   function reset() { editLayer(selectedId, layer => { if (device !== 'desktop') delete layer.overrides?.[device]; }); }
   function toggleFreeform(id: string) {
     const board = canvas.current?.querySelector<HTMLElement>(`[data-home-id="${id}"]`);
@@ -504,7 +542,7 @@ function Workspace({ initial }: { initial: HomeState }) {
     setError('');
     for (const file of Array.from(files)) {
       try {
-        const { src } = await request<{ src: string }>('/image', { method: 'POST',
+        const { src } = await request<{ src: string }>(page, '/image', { method: 'POST',
           headers: { 'Content-Type': 'application/octet-stream' }, body: file });
         const asset = { src, name: file.name, project: '独立上传' };
         setAssets(previous => [asset, ...previous.filter(item => item.src !== src)]);
@@ -526,11 +564,11 @@ function Workspace({ initial }: { initial: HomeState }) {
     setBusy(true);
     setError('');
     try {
-      const result = await request<HomeState>('', json('PUT', { action, revision: latestState.current.revision, document: snapshot }));
+      const result = await request<HomeState>(page, '', json('PUT', { action, revision: latestState.current.revision, document: snapshot }));
       lastFailed.current = null;
       latestState.current = result;
       setState(result);
-      setStatus(action === 'publish' ? '首页已发布' : action === 'restore' ? '已恢复上一次发布，当前草稿仍保留' :
+      setStatus(action === 'publish' ? labelsForPage.name + '已发布' : action === 'restore' ? '已恢复上一次发布，当前草稿仍保留' :
         JSON.stringify(result.draft) === JSON.stringify(result.published) ? '草稿已保存' : '草稿已保存 · 待发布');
     } catch (error) {
       lastFailed.current = snapshot;
@@ -740,9 +778,10 @@ function Workspace({ initial }: { initial: HomeState }) {
     </div>;
   }
 
-  return <main className="home-editor" onKeyDown={keyboard} onDragEnd={() => { dragLayer.current = ''; dragAsset.current = ''; }}>
+  return <main className="home-editor" style={typographyVariables(doc.typography, 'zh') as CSSProperties}
+    onKeyDown={keyboard} onDragEnd={() => { dragLayer.current = ''; dragAsset.current = ''; }}>
     <header className="home-editor-toolbar">
-      <div className="home-editor-brand"><a href="/editor" aria-label="返回网页编辑器">←</a><h1>Home Page Editor</h1></div>
+      <div className="home-editor-brand"><a href="/editor" aria-label="返回网页编辑器">←</a><h1>{labelsForPage.title}</h1></div>
       <div className="home-editor-toolset" aria-label="撤销重做">
         <button type="button" aria-label="撤销" disabled={!history.past.length} onClick={undo}>↶</button>
         <button type="button" aria-label="重做" disabled={!history.future.length} onClick={redo}>↷</button>
@@ -757,12 +796,13 @@ function Workspace({ initial }: { initial: HomeState }) {
         <button type="button" disabled={!dirty || busy} onClick={() => void persist('save')}>保存草稿</button>
         <button type="button" disabled={!unpublished || busy} onClick={() => void persist('publish')}>发布</button>
         <button type="button" disabled={busy || !state.previous} onClick={() => void persist('restore')}>恢复上次发布</button>
-        <a href="/" target="_blank" rel="noreferrer">正式首页 ↗</a>
+        <a href={labelsForPage.path} target="_blank" rel="noreferrer">{labelsForPage.name} ↗</a>
+        <a href="/typography/" target="_blank" rel="noreferrer">排版规范 ↗</a>
       </div>
     </header>
     <div className="home-editor-status" role="status">{error ? <strong>{error}</strong> :
       <span>{busy ? '正在保存…' : dirty ? '有修改，等待自动保存' :
-        status || (unpublished ? '草稿已保存 · 待发布' : '当前布局与正式首页一致')}</span>}
+        status || (unpublished ? '草稿已保存 · 待发布' : '当前布局与发布版本一致')}</span>}
       <span>{screen[device].width} × {screen[device].height} · {Math.round(scale * 100)}%</span>
     </div>
     <div className={`home-editor-workspace${preview ? ' home-editor-previewing' : ''}`}>
@@ -780,7 +820,7 @@ function Workspace({ initial }: { initial: HomeState }) {
           <button type="button" aria-pressed={sidebar === 'assets'} onClick={() => setSidebar('assets')}>素材库</button>
         </div>
         {sidebar === 'layers' ? <>
-          <button type="button" className="home-editor-page-layer" data-active={selectedId === doc.page.id} onClick={() => select(doc.page.id, true)}>首页布局</button>
+          <button type="button" className="home-editor-page-layer" data-active={selectedId === doc.page.id} onClick={() => select(doc.page.id, true)}>{labelsForPage.name}布局</button>
           <ul className="home-editor-tree">
             {inDeviceOrder(doc.sections, device).map(section => <li key={section.id}>
               {layerRow(section, section)}
@@ -807,10 +847,10 @@ function Workspace({ initial }: { initial: HomeState }) {
           {limit < filtered.length && <button className="home-editor-outline" type="button" onClick={() => setLimit(limit + 48)}>继续加载 · {Math.min(limit, filtered.length)} / {filtered.length}</button>}
         </>}
       </aside>}
-      <div ref={viewport} className="home-editor-viewport" aria-label="首页画布">
-        {preview ? <iframe ref={frame} className="home-editor-frame" title="首页草稿预览"
-          src="/?preview=home-editor" style={{ width: screen[device].width, height: screen[device].height, zoom: scale }}/> :
-        <div ref={canvas} className="home-editor-paper portfolio reference-portfolio"
+      <div ref={viewport} className="home-editor-viewport" aria-label={labelsForPage.name + '画布'}>
+        {preview ? <iframe ref={frame} className="home-editor-frame" title={labelsForPage.name + '草稿预览'}
+          src={`${labelsForPage.path}?preview=${page}-editor`} style={{ width: screen[device].width, height: screen[device].height, zoom: scale }}/> :
+        <div ref={canvas} className={`home-editor-paper portfolio reference-portfolio${page === 'work' ? ' work-editorial-canvas' : ''}`}
           data-rail-home={usesHomeRail(doc) || undefined} data-stack-home={usesHomeStack(doc) || undefined}
           style={{ width: screen[device].width, zoom: scale, minHeight: screen[device].height,
             '--stack-viewport': `${screen[device].height}px` } as CSSProperties}>
@@ -845,6 +885,13 @@ function Workspace({ initial }: { initial: HomeState }) {
           {!coverSection && <p className="home-editor-source">对齐以第一个选中的图层为基准。</p>}
         </> : <HomeInspector layer={active.layer} device={device} locale={locale} disabled={locked} railSection={coverSection} stackSection={stackSection}
           parent={active.item ? active.section : undefined} sections={doc.sections}
+          typography={doc.typography} updateTypeStyle={updateTypeStyle} applyType={applyType} createType={createType}
+          copyType={() => {
+            const style = layerLayout(active.layer, device);
+            setCopiedType({ ...selectedTypeFields(style), typeStyle: style.typeStyle ?? (active.item?.heading === 'h1' ? 'display' : active.item?.heading === 'h2' ? 'section' : 'body'), align: style.align });
+          }} pasteType={copiedType ? () => layout(selectedId, {
+            ...Object.fromEntries(typeFields.map(field => [field, undefined])), ...copiedType,
+          }) : undefined}
           patch={value => patch(selectedId, value)} layout={value => layout(selectedId, value)}
           reset={reset} move={section => moveLayer(selectedId, section)}
           toggleFreeform={() => toggleFreeform(active.section?.id ?? selectedId)}

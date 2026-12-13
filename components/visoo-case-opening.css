@@ -42,10 +42,10 @@
 }
 .visoo-information-topline {display:flex;justify-content:space-between;gap:16px;font-size:11px;line-height:1.3}
 .visoo-information-copy {padding:24px 0}
-.visoo-information h1 {font-size:clamp(28px,2.5vw,38px);font-weight:500;line-height:1;letter-spacing:-.04em}
+.visoo-information h1 {font-size:clamp(28px,2.5vw,38px);font-weight:500;line-height:1;}
 .visoo-information .visoo-information-category {margin-top:6px;color:var(--muted);font-size:13px;line-height:1.3}
-.visoo-information .visoo-information-intro {max-width:25ch;margin-top:24px;font-size:clamp(21px,1.9vw,28px);font-weight:500;line-height:1.22;letter-spacing:-.035em;text-wrap:balance}
-.visoo-information .visoo-information-intent {max-width:40ch;margin-top:16px;font-size:13px;line-height:1.45;letter-spacing:-.01em}
+.visoo-information .visoo-information-intro {max-width:25ch;margin-top:24px;font-size:clamp(21px,1.9vw,28px);font-weight:500;line-height:1.22;text-wrap:balance}
+.visoo-information .visoo-information-intent {max-width:40ch;margin-top:16px;font-size:13px;line-height:1.45;}
 .visoo-contribution {max-width:46ch;margin-top:22px;font-size:11px;line-height:1.45}
 .visoo-contribution dt {margin-bottom:5px;color:var(--muted)}
 .visoo-information .visoo-section-links {padding:0;border:0;color:var(--ink)}
@@ -60,19 +60,19 @@
 /* Keep the existing case narrative, in a single aligned column below the composition. */
 .case-experience[data-project=visoo] .case-column {max-width:1120px;margin:0 auto;padding:48px 24px 24px}
 .case-experience[data-project=visoo] .case-overview {padding-block:0 32px;gap:12px}
-.case-experience[data-project=visoo] .overview-main {max-width:62ch;font-size:16px;line-height:1.45;letter-spacing:-.015em}
+.case-experience[data-project=visoo] .overview-main {max-width:62ch;font-size:16px;line-height:1.45;}
 .case-experience[data-project=visoo] .overview-side,
-.case-experience[data-project=visoo] .gallery-description {max-width:68ch;font-size:13px;line-height:1.5;letter-spacing:-.01em}
+.case-experience[data-project=visoo] .gallery-description {max-width:68ch;font-size:13px;line-height:1.5;}
 .case-experience[data-project=visoo] .gallery-description {margin-bottom:16px}
 .case-experience[data-project=visoo] .gallery-heading {gap:6px;margin-bottom:12px}
 .case-experience[data-project=visoo] .gallery-heading h2 {padding-top:0;line-height:1.3;letter-spacing:0}
-.case-experience[data-project=visoo] .gallery-heading p {max-width:38ch;font-size:21px;line-height:1.2;letter-spacing:-.025em}
+.case-experience[data-project=visoo] .gallery-heading p {max-width:38ch;font-size:21px;line-height:1.2;}
 .case-experience[data-project=visoo] .gallery-caption {margin-top:7px;line-height:1.35}
 .case-experience[data-project=visoo] .case-development {gap:14px;padding:8px 0 32px}
 .case-experience[data-project=visoo] .development-content {gap:22px}
-.case-experience[data-project=visoo] .development-content h3 {margin-bottom:8px;font-size:16px;line-height:1.25;letter-spacing:-.02em}
+.case-experience[data-project=visoo] .development-content h3 {margin-bottom:8px;font-size:16px;line-height:1.25;}
 .case-experience[data-project=visoo] .development-content p,
-.case-experience[data-project=visoo] .development-content li {font-size:13px;line-height:1.5;letter-spacing:-.01em}
+.case-experience[data-project=visoo] .development-content li {font-size:13px;line-height:1.5;}
 .case-experience[data-project=visoo] .development-content li+li {margin-top:6px}
 .case-experience[data-project=visoo] .development-outcome {font-size:18px!important;line-height:1.35!important}
 .case-experience[data-project=visoo] .case-sources {gap:14px;padding:24px 0 32px;line-height:1.5}

@@ -37,7 +37,6 @@
   font-size: var(--force-title-size);
   font-weight: 400;
   line-height: 1.5;
-  letter-spacing: .07em;
 }
 .navos-dark .force-intro p { color: #aaa; font-size: 12px; line-height: 1.9; font-weight: 400; }
 .case-reader-content .navos-dark figcaption {
@@ -48,7 +47,6 @@
   text-align: center;
   font-size: 10px;
   font-weight: 400;
-  letter-spacing: .045em;
   line-height: 1.5;
 }
 .navos-dark .project-case-image {
@@ -74,6 +72,7 @@
 .navos-dark .force-bleed { width: 100%; max-width: none; }
 .navos-dark .force-bleed .force-intro { width: 90%; }
 .navos-dark .force-last { margin-bottom: 0; }
+.navos-dark .force-last > figure + figure { margin-top: 28px; }
 .navos-dark .force-last .project-case-video { background: #000; border-radius: 0; }
 .navos-dark .force-footer nav { display: flex; justify-content: space-between; gap: 16px; padding: 42px 0 60px; font-size: 10px; }
 .navos-dark .force-footer a { color: #aaa; }

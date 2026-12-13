@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { withBasePath } from '@/lib/base-path';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { stripBasePath, withBasePath } from '@/lib/base-path';
+import { playHomeEntrance } from '@/lib/home-entrance';
 import type { Item, Locale } from '@/lib/home-layout';
 import { localizedProject } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
-import { RecognitionCarousel } from './about-recognition';
-import { HomeStackFooter, HomeStackProjectInfo, stackNumber, stackTitle } from './home-stack-editorial';
+import { HomeStackName, stackNumber, stackTitle } from './home-stack-editorial';
 
-type Position = { current: string; outgoing?: string; previous?: string; direction: 1 | -1 };
+type Position = { current: string; outgoing?: string; direction: 1 | -1; namePosition: number };
 
 const projectCutouts: Record<string, string> = {
   '/projects/visoo/visoo-hero.webp': '/media/home-cutouts/visoo.webp',
@@ -16,7 +16,7 @@ const projectCutouts: Record<string, string> = {
   '/projects/c15/c15-landscape-hero.webp': '/media/home-cutouts/eufy-c15.webp',
   '/projects/node/node-hero.webp': '/projects/navos-fx20/home-cutout.webp',
   '/projects/navos-fx20/product-still.webp': '/projects/navos-fx20/home-cutout.webp',
-  '/projects/moca/moca-suit-three-view.webp': '/media/home-cutouts/moca.webp',
+  '/projects/moca/moca-suit-three-view.webp': '/media/home-cutouts/moca-motion-capture.png',
   '/projects/qinliy/qinliy-01.webp': '/media/home-cutouts/qinliy-flow.webp',
   '/projects/origo/colorful-laptop-01.webp': '/media/home-cutouts/origo-silver-black.webp',
   '/projects/mova-vision.webp': '/media/home-cutouts/mova-vision-silver.webp',
@@ -25,29 +25,30 @@ const projectCutouts: Record<string, string> = {
 };
 
 const greetingCopy = {
-  zh: ['哈喽，我是永聪。', '一名在深圳工作的工业设计师。'],
-  en: ['Hello, I’m Yuson.', 'An industrial designer based in Shenzhen.'],
+  zh: ['你好，我是 Yuson。', '始终保持好奇。'],
+  en: ['Hi, I’m Yuson.', 'Always curious.'],
+} as const;
+const mobileGreetingCopy = {
+  zh: ['保持好奇，', '仍在探索。'],
+  en: ['Always curious.', 'Still exploring.'],
 } as const;
 
-function HomeGreeting({ locale, editing }: { locale: Locale; editing: boolean }) {
-  const [greeting, role] = greetingCopy[locale];
-  return <p className="home-stack-intro" data-typing={!editing || undefined}>
-    <span className="home-stack-intro-accessible">{greeting} {role}</span>
-    <span key={locale} aria-hidden="true">
-      {[greeting, role].map((line, row) => <span key={line} className="home-stack-intro-line">
-        {Array.from(line, (letter, index) => <span key={index} className="home-stack-intro-letter"
-          style={{ '--letter-index': index + (row ? greeting.length + 4 : 0) } as CSSProperties}>{letter}</span>)}
-      </span>)}
-    </span>
-  </p>;
+function HomeGreeting({ locale }: { locale: Locale }) {
+  return ([greetingCopy[locale], mobileGreetingCopy[locale]] as const).map(([greeting, statement], index) =>
+    <p key={index} className={`home-stack-intro${index ? ' home-stack-intro-mobile' : ' home-stack-intro-desktop'}`}>
+      <span className="home-stack-intro-line">{greeting}</span>
+      <span className="home-stack-intro-line">{statement}</span>
+      <span className="home-stack-entrance-caret" hidden aria-hidden="true"/>
+    </p>);
 }
 
-export function HomeProjectStack({ cards, locale, editing, selected, select, link, open, render, initialItem }: {
+export function HomeProjectStack({ cards, locale, editing, selected, select, link, open, render, initialItem, entrance }: {
   cards: Item[];
   locale: Locale;
   editing: boolean;
   selected?: string;
   initialItem?: string;
+  entrance?: boolean;
   select?: (id: string) => void;
   link: (item: Item) => string | undefined;
   open?: (event: MouseEvent<HTMLAnchorElement>, path: string) => void;
@@ -55,25 +56,63 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
 }) {
   const region = useRef<HTMLDivElement>(null);
   const touch = useRef<{ id: number; x: number; y: number; startedAt: number; cover?: HTMLAnchorElement } | null>(null);
-  const [position, setPosition] = useState<Position>({ current: initialItem ?? '', direction: 1 });
+  const [position, setPosition] = useState<Position>({ current: initialItem ?? '', direction: 1, namePosition: 0 });
   const zh = locale === 'zh';
   const length = cards.length;
   const selectedIndex = selected ? cards.findIndex(card => card.id === selected) : -1;
   const current = selectedIndex < 0 ? Math.max(0, cards.findIndex(card => card.id === position.current)) : selectedIndex;
   const active = cards[current];
+  const stopEntrance = useRef<ReturnType<typeof playHomeEntrance>>(undefined);
+  const restoredHistory = useRef(false);
+  const pendingHistoryItem = useRef<string | undefined>(undefined);
+  const entranceLocale = useRef(locale);
+  useLayoutEffect(() => {
+    if (editing || !entrance || !active?.id || restoredHistory.current) return;
+    restoredHistory.current = true;
+    const saved = window.history.state?.homeStackItem;
+    if (saved !== active.id && cards.some(card => card.id === saved)) {
+      pendingHistoryItem.current = saved;
+      setPosition({ current: saved, direction: 1, namePosition: 0 });
+    }
+  }, [active?.id, cards, editing, entrance]);
+  useLayoutEffect(() => {
+    if (editing || !entrance || !active?.id || !region.current) return;
+    if (pendingHistoryItem.current && pendingHistoryItem.current !== active.id) return;
+    pendingHistoryItem.current = undefined;
+    if (window.history.state?.homeStackItem !== active.id) {
+      try { window.history.replaceState({ ...window.history.state, homeStackItem: active.id }, ''); }
+      catch { /* The carousel remains interactive if the browser throttles history writes. */ }
+    }
+    const stop = playHomeEntrance(region.current);
+    stopEntrance.current = stop;
+    return () => {
+      stop?.();
+      stopEntrance.current = undefined;
+    };
+  }, [active?.id, active?.projectId, active?.src, editing, entrance]);
+  useLayoutEffect(() => {
+    if (entranceLocale.current !== locale) stopEntrance.current?.(true);
+    entranceLocale.current = locale;
+  }, [locale]);
 
   function step(direction: 1 | -1) {
     if (length < 2) return;
+    stopEntrance.current?.(true);
     if (editing) {
       const next = cards[(current + direction + length) % length];
-      setPosition({ current: next.id, direction });
+      setPosition({ current: next.id, direction, namePosition: 0 });
       select?.(next.id);
       return;
     }
     setPosition(previous => {
       const index = Math.max(0, cards.findIndex(card => card.id === previous.current));
       const next = cards[(index + direction + length) % length];
-      return { current: next.id, previous: cards[index].id, outgoing: direction === 1 ? cards[index].id : undefined, direction };
+      return {
+        current: next.id,
+        outgoing: direction === 1 ? cards[index].id : undefined,
+        direction,
+        namePosition: previous.namePosition + direction,
+      };
     });
   }
   const stepRef = useRef(step);
@@ -86,7 +125,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     let distance = 0;
     let advanced = false;
     const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || event.metaKey || (event.target instanceof Element && event.target.closest('.home-stack-recognition'))) return;
+      if (event.ctrlKey || event.metaKey || document.querySelector('dialog[open], .home-v5-navigation[data-open]')) return;
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
       if (!horizontal && document.documentElement.scrollHeight > window.innerHeight + 3) return;
       const delta = (horizontal ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 80 : 1);
@@ -117,10 +156,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     const project = projects.find(project => project.id === card.projectId);
     return project && localizedProject(project, locale);
   };
-  const project = projectFor(active);
-  const previous = cards.find(card => card.id === position.previous && card.id !== active.id);
-  const outgoing = previous && { id: previous.id, title: stackTitle(previous, locale), project: projectFor(previous) };
-  const path = link(active);
+  const project = editing ? projectFor(active) : undefined;
 
   function change(event: MouseEvent<HTMLButtonElement>, direction: 1 | -1) {
     if (editing) event.stopPropagation();
@@ -130,7 +166,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
   return <div ref={region} className="home-stack-stage" data-editorial={!editing || undefined} tabIndex={editing ? undefined : 0}
     data-active-item={active.id} role="region" aria-label={zh ? '首页作品，可滑动或使用方向键切换' : 'Featured projects, swipe or use the arrow keys to browse'}
     onKeyDown={event => {
-      if (editing || event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof Element && event.target.closest('.home-stack-recognition'))) return;
+      if (editing || event.altKey || event.ctrlKey || event.metaKey) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
         event.preventDefault();
         if (event.target instanceof HTMLAnchorElement) event.currentTarget.focus({ preventScroll: true });
@@ -141,7 +177,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
       const finger = event.touches[0];
       const target = event.target instanceof Element ? event.target : null;
       const cover = target?.closest<HTMLAnchorElement>('.home-stack-target');
-      touch.current = event.touches.length === 1 && !target?.closest('.home-stack-recognition') ? {
+      touch.current = event.touches.length === 1 ? {
         id: finger.identifier, x: finger.clientX, y: finger.clientY, startedAt: event.timeStamp, cover: cover ?? undefined,
       } : null;
     }}
@@ -155,7 +191,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     onTouchEnd={editing ? undefined : event => {
       const start = touch.current;
       touch.current = null;
-      if (!start || event.touches.length) return;
+      if (!start || event.touches.length || document.querySelector('.home-v5-navigation[data-open]')) return;
       const finger = Array.from(event.changedTouches).find(item => item.identifier === start.id);
       if (!finger) return;
       const dx = finger.clientX - start.x;
@@ -174,39 +210,43 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     <div className="home-stack-deck">
       {layers.map(({ item, depth }) => {
         const path = depth === 0 && !editing ? link(item) : undefined;
-        const cutout = !editing && item.src ? projectCutouts[withBasePath(item.src)] : undefined;
+        const cutout = !editing && item.src ? projectCutouts[stripBasePath(item.src)] : undefined;
         const mova = item.projectId === 'mova-fresh-20';
+        const content = <>
+          {cutout ? <div className="home-stack-cutout">
+            <img src={withBasePath(cutout)} alt={stackTitle(item, locale)} draggable={false}
+              fetchPriority={depth === 0 && item.projectId === 'visoo' ? 'high' : undefined}/>
+            {mova && <img src={withBasePath('/media/home-cutouts/mova-neo.webp')} alt={zh ? '浅蓝色 MOVA 牙刷' : 'Pale blue MOVA toothbrush'} draggable={false}/>}
+          </div> :
+            render(item, depth === 0, depth === 'exit' ? 4 : depth)}
+          {path && <a className="home-stack-target" data-home-case-opener="cover" href={withBasePath(path)} onClick={event => {
+            stopEntrance.current?.(true);
+            open?.(event, path);
+          }}
+            aria-label={zh ? `查看 ${title}` : `View ${title}`}/>}
+        </>;
         return <div key={item.id} className="home-stack-card" data-depth={depth} data-cutout={cutout ? item.projectId : undefined}
           data-entering={depth === 0 && position.direction === -1 ? 'back' : undefined}
           aria-hidden={depth !== 0 || undefined} inert={depth !== 0}>
-          {cutout ? <div className="home-stack-cutout">
-            <img src={cutout} alt={stackTitle(item, locale)} draggable={false}/>
-            {mova && <img src="/media/home-cutouts/mova-neo.webp" alt={zh ? '浅蓝色 MOVA 牙刷' : 'Pale blue MOVA toothbrush'} draggable={false}/>}
-          </div> :
-            render(item, depth === 0, depth === 'exit' ? 4 : depth)}
-          {path && <a className="home-stack-target" data-home-case-opener="cover" href={path} onClick={event => open?.(event, path)}
-            aria-label={zh ? `查看 ${title}` : `View ${title}`}/>}
+          {!editing && item.projectId === 'visoo' ? <div className="home-stack-entrance-product">{content}</div> : content}
         </div>;
       })}
     </div>
     <div className="home-stack-info">
-      {!editing && <p className="home-stack-kicker">{zh ? '个人介绍' : 'About'}</p>}
-      <HomeGreeting locale={locale} editing={editing}/>
-      {!editing && <RecognitionCarousel language={locale} placement="home"/>}
-      {!editing && <a className="home-stack-text-link" href="/about" onClick={event => open?.(event, '/about')}>{zh ? '关于我' : 'About me'}</a>}
-      <div className={editing ? 'home-stack-caption' : 'reference-visually-hidden'} aria-live={editing ? undefined : 'polite'} aria-atomic="true">
+      <HomeGreeting locale={locale}/>
+      {editing && <div className="home-stack-caption">
         <span className="home-stack-count"><span>{stackNumber(current + 1)}</span> / {stackNumber(length)}</span>
         <span className="home-stack-title">{title}</span>
-      </div>
+      </div>}
     </div>
     <div className="home-stack-side">
       {editing ? project && <p className="home-stack-summary">{project.intro}</p> :
-        <HomeStackProjectInfo title={title} project={project} outgoing={outgoing} locale={locale} index={current} path={path} open={open}/>}
+        <HomeStackName cards={cards} current={current} namePosition={position.namePosition} locale={locale}/>}
+      {!editing && <span className="reference-visually-hidden" role="status" aria-atomic="true">{title}</span>}
       {editing && length > 1 && <div className="home-stack-controls" role="group" aria-label={zh ? '切换作品' : 'Switch projects'}>
         <button type="button" onClick={event => change(event, -1)}>{zh ? '上一件' : 'Prev'}</button>
         <button type="button" onClick={event => change(event, 1)}>{zh ? '下一件' : 'Next'}</button>
       </div>}
     </div>
-    {!editing && <HomeStackFooter total={length} current={current} locale={locale} changed={Boolean(outgoing)} next={() => step(1)}/>}
   </div>;
 }

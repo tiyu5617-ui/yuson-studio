@@ -771,7 +771,7 @@ export function WorkPage({ language, go }: { language: Language; go: Navigate })
 
   return <main id="main" className="reference-work" data-view={mode}>
     <div className="work-canvas-heading">
-      <h1 tabIndex={-1}>{zh ? '作品' : 'Work'}</h1>
+      <h1 className="work-canvas-sr" tabIndex={-1}>{zh ? '作品' : 'Work'}</h1>
       {mode === 'canvas' && <p id="work-canvas-help">
         <span className="work-canvas-help-pointer">{zh ? '拖动浏览 · 滚轮缩放 · 双击打开' : 'Drag to explore · Scroll to zoom · Double-click to open'}</span>
         <span className="work-canvas-help-touch">{zh ? '拖动浏览 · 双指缩放 · 点按打开' : 'Drag to explore · Pinch to zoom · Tap to open'}</span>

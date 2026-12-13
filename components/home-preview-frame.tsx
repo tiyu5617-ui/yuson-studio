@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { homePreviewChannel, validHome, type HomeDocument, type Locale } from '@/lib/home-layout';
 import PortfolioSystem from './portfolio-system';
 
-export default function HomePreviewFrame() {
+export default function HomePreviewFrame({ page = 'home' }: { page?: 'home' | 'work' }) {
   const [preview, setPreview] = useState<{ doc: HomeDocument; locale: Locale }>();
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -18,5 +18,5 @@ export default function HomePreviewFrame() {
     window.parent.postMessage({ channel: homePreviewChannel, ready: true }, location.origin);
     return () => window.removeEventListener('message', receive);
   }, []);
-  return preview ? <PortfolioSystem homePreview={preview}/> : null;
+  return preview ? <PortfolioSystem homePreview={{ ...preview, page }}/> : null;
 }
