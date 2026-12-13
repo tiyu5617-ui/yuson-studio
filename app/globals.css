@@ -5,9 +5,31 @@
   font-style:normal;
   font-display:swap}
 
+/* Use OPPO's hosted webfonts on devices without the local 4.0 family. */
+@font-face {
+  font-family:'OPPO Sans Web';
+  src:url('https://www.oppo.com/content/dam/statics/fonts/cn/OPPOSans3.0cn-Regular.woff2') format('woff2');
+  font-weight:400;
+  font-style:normal;
+  font-display:swap}
+
+@font-face {
+  font-family:'OPPO Sans Web';
+  src:url('https://www.oppo.com/content/dam/statics/fonts/cn/OPPOSans3.0cn-Medium.woff2') format('woff2');
+  font-weight:500;
+  font-style:normal;
+  font-display:swap}
+
+@font-face {
+  font-family:'OPPO Sans Web';
+  src:url('https://www.oppo.com/content/dam/statics/fonts/cn/OPPOSans3.0cn-Bold.woff2') format('woff2');
+  font-weight:700;
+  font-style:normal;
+  font-display:swap}
+
 :root {
   color-scheme:light;
-  --font-primary:"OPPO Sans 4.0",sans-serif;
+  --font-primary:"OPPO Sans 4.0","OPPO Sans Web",sans-serif;
   --font-chinese:var(--font-primary);
   --font-mono:var(--font-primary);
   --font-display:var(--font-primary);
