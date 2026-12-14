@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     __PORTFOLIO_BASE_PATH__: JSON.stringify(base),
     __PORTFOLIO_PAGES__: JSON.stringify(pages),
   },
-  plugins: [base && pagesPaths(root, base), react(), {
+  plugins: [Boolean(base) && pagesPaths(root, base), react(), {
     name: 'local-typeface',
     configureServer(server) { server.middlewares.use(localTypeface); },
     configurePreviewServer(server) { server.middlewares.use(localTypeface); },

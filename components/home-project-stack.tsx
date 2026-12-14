@@ -9,6 +9,7 @@ import { projects } from '@/lib/projects';
 import { HomeStackName, stackNumber, stackTitle } from './home-stack-editorial';
 
 type Position = { current: string; outgoing?: string; direction: 1 | -1; namePosition: number };
+let openedHomeInDocument = false;
 
 const projectCutouts: Record<string, string> = {
   '/projects/visoo/visoo-hero.webp': '/media/home-cutouts/visoo.webp',
@@ -69,7 +70,9 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
   useLayoutEffect(() => {
     if (editing || !entrance || !active?.id || restoredHistory.current) return;
     restoredHistory.current = true;
-    const saved = window.history.state?.homeStackItem;
+    // A full visit opens on VISOO. In-page back navigation restores the carousel position.
+    const saved = openedHomeInDocument ? window.history.state?.homeStackItem : cards.find(card => card.projectId === 'visoo')?.id;
+    openedHomeInDocument = true;
     if (saved !== active.id && cards.some(card => card.id === saved)) {
       pendingHistoryItem.current = saved;
       setPosition({ current: saved, direction: 1, namePosition: 0 });
