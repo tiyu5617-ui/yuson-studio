@@ -57,21 +57,22 @@ const themeLabels = {
 
 type WorkViews = { mode: WorkMode; onMode: (mode: WorkMode) => void };
 
-function HomePreferences({ language, theme, onLanguage, mobile }: {
+function HomePreferences({ language, theme, onLanguage, mobile, showTheme = true }: {
   language: Language; theme: HomeTheme; onLanguage: (value: Language) => void;
-  mobile?: boolean;
+  mobile?: boolean; showTheme?: boolean;
 }) {
   const zh = language === 'zh';
-  return <div className={mobile ? 'home-mobile-preferences' : 'home-v5-preferences'}>
-    <div className="home-v5-swatches" role="group" aria-label={zh ? '页面背景' : 'Page background'}>
-      {mobile && <span className="home-mobile-theme-label">{zh ? '切换背景' : 'Switch background'}</span>}
+  return <div className={mobile ? 'home-mobile-preferences' : 'home-v5-preferences'}
+    data-combined={mobile && showTheme || undefined}>
+    {showTheme && <div className="home-v5-swatches" role="group" aria-label={zh ? '页面背景' : 'Page background'}>
+      {mobile && <span className="home-mobile-theme-label">{zh ? '切换背景' : 'Theme'}</span>}
       {themes.map((choice, index) => <button key={choice} type="button" data-swatch={choice}
         aria-label={themeLabels[language][index]} title={themeLabels[language][index]}
         aria-pressed={theme === choice} onClick={event => selectTheme(choice, event.currentTarget, Boolean(mobile))}><span/></button>)}
-    </div>
+    </div>}
     {mobile ? <button type="button" className="home-mobile-language-toggle" onClick={() => onLanguage(zh ? 'en' : 'zh')}
       aria-label={zh ? '切换至英文' : 'Switch to Chinese'}>
-      {zh ? '中文 / English' : 'English / 中文'}
+      {showTheme ? (zh ? 'EN' : '中文') : (zh ? '中文 / English' : 'English / 中文')}
     </button> : <div className="home-v5-language" role="group" aria-label={zh ? '语言' : 'Language'}>
       <button type="button" lang="zh-CN" aria-pressed={zh} onClick={() => onLanguage('zh')}>中文</button>
       <span aria-hidden="true">/</span>
@@ -116,11 +117,11 @@ function MobileSocials({ language }: { language: Language }) {
   </div>;
 }
 
-export function HomeV5Navigation({ route, language, theme, open, onOpen, onLanguage, go, work }: {
+export function HomeV5Navigation({ route, language, theme, open, onOpen, onLanguage, go, work, casePage }: {
   route: string;
   language: Language; theme: HomeTheme; open: boolean; onOpen: (value: boolean) => void;
   onLanguage: (language: Language) => void; go: Navigate;
-  work?: WorkViews;
+  work?: WorkViews; casePage?: boolean;
 }) {
   const panelId = useId();
   const navigation = useRef<HTMLElement>(null);
@@ -173,6 +174,7 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
     aria-label={zh ? '网站导航' : 'Site navigation'}>
     <div className="home-v5-capsule">
       <button ref={toggle} type="button" className="home-v5-menu-toggle" aria-controls={panelId}
+        aria-label={open ? (zh ? '关闭菜单' : 'Close menu') : (zh ? '打开菜单' : 'Open menu')}
         aria-expanded={open} onClick={() => onOpen(!open)}>
         <span className="home-v5-menu-icon" aria-hidden="true"/>
         <span className="home-v5-menu-label">{open ? 'Close' : 'Menu'}</span>
@@ -180,7 +182,7 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
           {open ? (zh ? '关闭菜单' : 'Close menu') : (zh ? '打开菜单' : 'Open menu')}
         </span>
       </button>
-      <HomePreferences language={language} theme={theme} onLanguage={onLanguage}/>
+      {!casePage && <HomePreferences language={language} theme={theme} onLanguage={onLanguage}/>}
     </div>
     <div className="home-v5-menu" id={panelId} inert={!open}
       onClick={event => { if (event.target === event.currentTarget) { onOpen(false); toggle.current?.focus(); } }}>
@@ -194,7 +196,7 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
           toggle.current?.focus({ preventScroll: true });
         }}/>}
       </div>
-      <HomePreferences language={language} theme={theme} onLanguage={onLanguage} mobile/>
+      <HomePreferences language={language} theme={theme} onLanguage={onLanguage} mobile showTheme={!casePage}/>
       <MobileSocials language={language}/>
     </div>
   </nav>;

@@ -217,6 +217,11 @@ function FeaturedWorkTitle({ language }: { language: Language }) {
   </span></h2>;
 }
 
+const featuredPosters = new Map([
+  ['/projects/work-gallery/visoo.webp', '/projects/visoo/visoo-hero.webp'],
+  ['/projects/work-gallery/eufy-c15.webp', '/projects/c15/c15-landscape-hero.webp'],
+]);
+
 function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
   const [work, setWork] = useState(workGalleryStart);
   useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
@@ -230,8 +235,7 @@ function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
     const item = covers.find(entry => entry.projectId === id && entry.type === 'image' && entry.src && !entry.hidden);
     const project = projects.find(entry => entry.id === id);
     if (!item?.src || !project) return [];
-    const poster = item.src === '/projects/work-gallery/eufy-c15.webp' ? '/projects/c15/c15-landscape-hero.webp' : item.src;
-    return [{ item, project, src: poster }];
+    return [{ item, project, src: featuredPosters.get(item.src) ?? item.src }];
   });
   if (!featured.length) return null;
 

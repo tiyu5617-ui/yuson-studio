@@ -113,6 +113,15 @@ h1,h2,h3,p,figure,dl,dd {
   outline:2px solid var(--focus-ring);
   outline-offset:5px}
 h1[tabindex='-1']:focus{outline:none}
+html[data-portfolio-input] { --portfolio-keyboard-focus: #3a6173; }
+html[data-portfolio-input][data-home-theme='black'] { --portfolio-keyboard-focus: #b6d9e6; }
+html[data-portfolio-input] .reference-stage[data-home-v5-theme='gradient'] .home-v5-header {
+  --portfolio-keyboard-focus: #b6d9e6;
+}
+html[data-portfolio-input] :focus-visible { outline-color: var(--portfolio-keyboard-focus) !important; }
+html[data-portfolio-input='pointer'] :focus:not(:is(input, select, textarea, [contenteditable])) {
+  outline: none !important;
+}
 button:disabled {
   cursor:wait}
 html:lang(zh-CN) {

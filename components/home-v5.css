@@ -248,6 +248,7 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
   transition: opacity 180ms ease;
 }
 .home-v5-navigation[data-open] .home-v5-menu-inner { opacity: 1; transition-delay: 80ms; }
+.home-v5-navigation[data-open] .home-v5-menu-inner > a[aria-current='page'] { color: #ff0000; }
 .home-v5-menu a {
   display: block;
   inline-size: fit-content;

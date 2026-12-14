@@ -1,7 +1,9 @@
 import type { HomeDocument, Item } from './home-layout';
 
 const revisedCoverFiles = new Map([
+  ['visoo/visoo-hero.webp', 'work-gallery/visoo.webp'],
   ['c15/c15-landscape-hero.webp', 'work-gallery/eufy-c15.webp'],
+  ['navos-fx20/studio-stick-red.webp', 'work-gallery/navos-fx20.webp'],
   ['origo/hero-silver-angle.webp', 'work-gallery/origo.webp'],
   ['mova-display/mova-07-usage.webp', 'work-gallery/mova-fresh-20.webp'],
   ['moca/moca-suit-three-view.webp', 'work-gallery/moca.webp'],

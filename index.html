@@ -16,6 +16,9 @@
         document.documentElement.dataset.homeTheme = theme;
         const base = '%BASE_URL%'.replace(/\/$/, '');
         const route = location.pathname.slice(base.length).replace(/\/$/, '');
+        if (route === '/project/visoo' || route === '/cases/visoo') {
+          document.documentElement.setAttribute('data-visoo-boot', '');
+        }
         if (['', '/about', '/archive', '/cases', '/contact', '/resume'].includes(route)) {
           document.documentElement.setAttribute('data-home-boot', '');
         }
