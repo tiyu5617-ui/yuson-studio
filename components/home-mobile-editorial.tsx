@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { withBasePath } from '@/lib/base-path';
+import { homeEntranceReadyEvent } from '@/lib/home-entrance';
 import { layerLayout, loadPublishedHome } from '@/lib/home-layout';
 import type { Language } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
@@ -42,24 +43,33 @@ function MobileIntroduction({ language }: { language: Language }) {
     if (!node || typedIntroductionInDocument || motion.matches || !('IntersectionObserver' in window)) return;
     const content = node.firstChild;
     const paragraph = node.parentElement;
-    if (!content || !paragraph) return;
+    const introduction = paragraph?.parentElement;
+    const home = introduction?.closest('.reference-home');
+    if (!content || !paragraph || !introduction || !home) return;
 
     const letters = Array.from(first);
     const range = document.createRange();
     let index = 0;
     let offset = 0;
     let timer: number | undefined;
+    let inView = false;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+      inView = entry.isIntersecting;
+      startWhenReady();
+    }, { threshold: .18 });
+
+    function startWhenReady() {
+      if (!inView || motion.matches || typedIntroductionInDocument || home?.querySelector('[data-entrance-pending]')) return;
       observer.disconnect();
       typedIntroductionInDocument = true;
       timer = window.setTimeout(reveal, 100);
-    }, { threshold: .18 });
+    }
 
     function finish() {
       observer.disconnect();
       window.clearTimeout(timer);
       node?.style.removeProperty('clip-path');
+      introduction?.removeAttribute('data-copy-starting');
     }
 
     function reveal() {
@@ -74,14 +84,18 @@ function MobileIntroduction({ language }: { language: Language }) {
       const y = Math.max(0, glyph.top - bounds.top);
       const bottom = glyph.bottom - bounds.top;
       node.style.clipPath = `polygon(0 0, 100% 0, 100% ${y}px, ${x}px ${y}px, ${x}px ${bottom}px, 0 ${bottom}px)`;
+      if (index === 1) introduction?.removeAttribute('data-copy-starting');
       timer = window.setTimeout(reveal, /[，,.。]/.test(letter) ? 110 : language === 'zh' ? 52 : 36);
     }
 
     node.style.clipPath = 'inset(0 100% 0 0)';
+    introduction.setAttribute('data-copy-starting', '');
     observer.observe(paragraph);
+    home.addEventListener(homeEntranceReadyEvent, startWhenReady);
     motion.addEventListener('change', finish);
     return () => {
       motion.removeEventListener('change', finish);
+      home.removeEventListener(homeEntranceReadyEvent, startWhenReady);
       finish();
     };
   }, [first, language]);

@@ -27,6 +27,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           if (['', '/about', '/archive', '/cases', '/contact', '/resume'].includes(route)) {
             document.documentElement.setAttribute('data-home-boot', '');
           }
+          if (!route && matchMedia('(max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse)').matches) {
+            const preloadImage = path => {
+              const preload = document.createElement('link');
+              preload.rel = 'preload';
+              preload.as = 'image';
+              preload.href = path;
+              document.head.appendChild(preload);
+            };
+            preloadImage('/media/home-cutouts/visoo.webp');
+            const size = matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) preloadImage('/media/visoo-assembly-' + size + '.webp');
+          }
         })();` }}/>
       </head>
       <body>{children}</body>
