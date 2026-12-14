@@ -12,7 +12,7 @@ import type { WorkMode } from './work-editorial';
 const themes = ['gradient', 'white', 'black'] as const;
 export type HomeTheme = (typeof themes)[number];
 const themeKey = 'yuson-home-theme';
-const mobileNavigationQuery = '(max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse)';
+export const mobileNavigationQuery = '(max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse)';
 
 function readTheme(): HomeTheme {
   const root = document.documentElement;
@@ -45,8 +45,8 @@ export function useHomeTheme() {
 
 const links = [
   ['/', '首页', 'Home'],
-  ['/cases', '作品', 'Work'],
-  ['/archive', '记录', 'Archive'],
+  ['/cases', '作品', 'Work', 'Works'],
+  ['/archive', '记录', 'Archive', 'Journal'],
   ['/about', '关于', 'About'],
 ] as const;
 
@@ -57,27 +57,30 @@ const themeLabels = {
 
 type WorkViews = { mode: WorkMode; onMode: (mode: WorkMode) => void };
 
-export function HomePreferences({ language, theme, onLanguage, mobile, hidden, work }: {
+function HomePreferences({ language, theme, onLanguage, mobile }: {
   language: Language; theme: HomeTheme; onLanguage: (value: Language) => void;
-  mobile?: boolean; hidden?: boolean; work?: WorkViews;
+  mobile?: boolean;
 }) {
   const zh = language === 'zh';
-  return <div className={mobile ? 'home-mobile-preferences' : 'home-v5-preferences'} inert={hidden}>
+  return <div className={mobile ? 'home-mobile-preferences' : 'home-v5-preferences'}>
     <div className="home-v5-swatches" role="group" aria-label={zh ? '页面背景' : 'Page background'}>
+      {mobile && <span className="home-mobile-theme-label">{zh ? '切换背景' : 'Switch background'}</span>}
       {themes.map((choice, index) => <button key={choice} type="button" data-swatch={choice}
         aria-label={themeLabels[language][index]} title={themeLabels[language][index]}
         aria-pressed={theme === choice} onClick={event => selectTheme(choice, event.currentTarget, Boolean(mobile))}><span/></button>)}
     </div>
-    <div className="home-v5-language" role="group" aria-label={zh ? '语言' : 'Language'}>
+    {mobile ? <button type="button" className="home-mobile-language-toggle" onClick={() => onLanguage(zh ? 'en' : 'zh')}
+      aria-label={zh ? '切换至英文' : 'Switch to Chinese'}>
+      {zh ? '中文 / English' : 'English / 中文'}
+    </button> : <div className="home-v5-language" role="group" aria-label={zh ? '语言' : 'Language'}>
       <button type="button" lang="zh-CN" aria-pressed={zh} onClick={() => onLanguage('zh')}>中文</button>
       <span aria-hidden="true">/</span>
       <button type="button" lang="en" aria-label="English" aria-pressed={!zh} onClick={() => onLanguage('en')}>EN</button>
-    </div>
-    {mobile && work && <WorkViewButtons language={language} work={work}/>}
+    </div>}
   </div>;
 }
 
-function WorkViewButtons({ language, work, afterSelect }: {
+export function WorkViewButtons({ language, work, afterSelect }: {
   language: Language; work: WorkViews; afterSelect?: () => void;
 }) {
   const zh = language === 'zh';
@@ -182,13 +185,16 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
     <div className="home-v5-menu" id={panelId} inert={!open}
       onClick={event => { if (event.target === event.currentTarget) { onOpen(false); toggle.current?.focus(); } }}>
       <div className="home-v5-menu-inner">
-        {links.map(([path, chinese, english]) => <a key={path} href={withBasePath(path)} aria-current={route === path ? 'page' : undefined}
-          onClick={event => navigate(event, path)}>{zh ? chinese : english}</a>)}
+        {links.map(([path, chinese, english, mobileEnglish]) => <a key={path} href={withBasePath(path)} aria-current={route === path ? 'page' : undefined}
+          onClick={event => navigate(event, path)}>{zh ? chinese : mobileEnglish ? <>
+            <span className="home-desktop-route-label">{english}</span><span className="home-mobile-route-label">{mobileEnglish}</span>
+          </> : english}</a>)}
         {work && <WorkViewButtons language={language} work={work} afterSelect={() => {
           onOpen(false);
           toggle.current?.focus({ preventScroll: true });
         }}/>}
       </div>
+      <HomePreferences language={language} theme={theme} onLanguage={onLanguage} mobile/>
       <MobileSocials language={language}/>
     </div>
   </nav>;

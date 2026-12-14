@@ -10,7 +10,7 @@ import { projectRoute } from '@/lib/reference-interactions';
 import { stripBasePath, withBasePath } from '@/lib/base-path';
 import { visooStoryImages } from '@/lib/visoo-story';
 import { PortfolioClock, PortfolioHeader, type ClickOrigin } from './reference-chrome';
-import { HomePreferences, useHomeTheme } from './home-v5-navigation';
+import { WorkViewButtons, useHomeTheme } from './home-v5-navigation';
 import { ArchivePage, MenuCards } from './reference-gallery';
 import { HomePage } from './reference-index';
 import { WorkPage, type WorkMode } from './work-editorial';
@@ -314,8 +314,9 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         }}/> :
         showArchive ? <ArchivePage language={language}/> : null}
       {dialogMenu && <div className="reference-menu-glass" aria-hidden="true"/>}
-      {sharedChrome && <HomePreferences language={language} theme={homeTheme} onLanguage={changeLanguage}
-        mobile hidden={menu} work={showWork ? { mode: workMode, onMode: changeWorkMode } : undefined}/>}
+      {sharedChrome && showWork && <div className="home-mobile-work-preferences" inert={menu}>
+        <WorkViewButtons language={language} work={{ mode: workMode, onMode: changeWorkMode }}/>
+      </div>}
     </div>
     {dialogMenu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
       mobileFooter={<PortfolioClock language={language}/>}/>}

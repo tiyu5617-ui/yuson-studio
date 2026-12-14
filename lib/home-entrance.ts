@@ -23,7 +23,8 @@ export function playHomeEntrance(stage: HTMLElement) {
   const caret = greeting?.querySelector<HTMLElement>('.home-stack-entrance-caret');
   const lines = Array.from(greeting?.querySelectorAll<HTMLElement>('.home-stack-intro-line') ?? []);
   const image = product?.querySelector('img');
-  if (!greeting || !caret || !lines.length) return;
+  const canType = Boolean(caret && lines.length);
+  if (!image && !canType) return;
 
   const controller = new AbortController();
   const {signal} = controller;
@@ -31,6 +32,7 @@ export function playHomeEntrance(stage: HTMLElement) {
   signal.addEventListener('abort', () => realtime.abort(), { once: true });
   let realtimeReady = false;
   let fallbackStarted = false;
+  let started = false;
   if (image) image.style.opacity = '0';
   let timeout: number | undefined;
   function whenVisible(action: () => void) {
@@ -44,9 +46,12 @@ export function playHomeEntrance(stage: HTMLElement) {
   }
   function ready() {
     window.clearTimeout(timeout);
-    if (stopped || timer !== undefined) return;
-    stopTime = performance.now() + 650;
-    timer = window.setTimeout(typeNext, 650);
+    if (stopped || started) return;
+    started = true;
+    if (canType) {
+      stopTime = performance.now() + 650;
+      timer = window.setTimeout(typeNext, 650);
+    }
     nameAnimation?.play();
   }
   function finishProduct() {
