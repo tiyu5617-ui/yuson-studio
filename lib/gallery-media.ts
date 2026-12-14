@@ -21,6 +21,7 @@ const imageSizes: Record<string, readonly [number, number]> = {
   "/projects/visoo/form-reference-01.jpg": [510, 974],
   "/projects/visoo/form-reference-02.jpg": [960, 1200],
   "/projects/visoo/system-overview.png": [2048, 1535],
+  "/projects/visoo/visoo-system-original.webp": [3200, 2400],
   "/projects/carebene/studio-folded.webp": [970, 1210],
   "/projects/carebene/studio-grip.webp": [961, 1203],
   "/projects/carebene/prototype-frame-open.webp": [1279, 1706],

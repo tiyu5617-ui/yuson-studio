@@ -1,7 +1,8 @@
 import type { HomeDocument, Item } from './home-layout';
 
 const revisedCoverFiles = new Map([
-  ['visoo/visoo-hero.webp', 'work-gallery/visoo.webp'],
+  ['visoo/visoo-hero.webp', 'work-gallery/visoo-system.webp'],
+  ['work-gallery/visoo.webp', 'work-gallery/visoo-system.webp'],
   ['c15/c15-landscape-hero.webp', 'work-gallery/eufy-c15.webp'],
   ['navos-fx20/studio-stick-red.webp', 'work-gallery/navos-fx20.webp'],
   ['origo/hero-silver-angle.webp', 'work-gallery/origo.webp'],

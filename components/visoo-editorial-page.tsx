@@ -140,7 +140,7 @@ export function VisooEditorialPage({ project, language, go }: { project: Project
         <VisooImage image={original('visoo-08.webp', media.system.main.alt[language])}/>
         <VisooImage image={original('visoo-09.webp', t.caseAlt)}/>
       </div>
-      <VisooImage image={localized(media.system.overview)}/>
+      <VisooImage image={original('visoo-system-original.webp', media.system.overview.alt[language])}/>
     </section>
 
     {p.video && <section className="visoo-page-inset visoo-page-section" aria-labelledby="visoo-film">

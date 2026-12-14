@@ -39,8 +39,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               document.head.appendChild(preload);
             };
             preloadImage('/media/home-cutouts/visoo.webp');
-            const size = matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) preloadImage('/media/visoo-assembly-' + size + '.webp');
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              preloadImage('/media/visoo-phone-assembly-0.webp');
+              preloadImage('/media/visoo-phone-assembly-1.webp');
+            }
           }
         })();` }}/>
       </head>

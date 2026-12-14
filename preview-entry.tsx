@@ -64,7 +64,9 @@ async function start() {
     root.render(<SiteEditor />);
     return;
   }
-  if (stripBasePath(location.pathname) === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const isHome = stripBasePath(location.pathname) === '/';
+  const phone = matchMedia('(max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse)').matches;
+  if (isHome && !phone && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const model = document.createElement('link');
     model.rel = 'preload';
     model.as = 'fetch';
@@ -72,6 +74,7 @@ async function start() {
     model.crossOrigin = 'anonymous';
     document.head.appendChild(model);
   }
+  if (isHome) root.render(<PortfolioSystem/>);
   const [content, home] = await Promise.allSettled([
     loadSiteContent(AbortSignal.timeout(1600)),
     loadPublishedHome(AbortSignal.timeout(1600)),
