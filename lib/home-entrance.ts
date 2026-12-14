@@ -1,6 +1,7 @@
 import { withBasePath } from './base-path';
 
 let seenInDocument = false;
+const assemblyDuration = 3144;
 
 function releaseWhenFinished(animation: Animation) {
   void animation.finished.then(() => animation.cancel(), () => {});
@@ -26,8 +27,21 @@ export function playHomeEntrance(stage: HTMLElement) {
 
   const controller = new AbortController();
   const {signal} = controller;
+  const realtime = new AbortController();
+  signal.addEventListener('abort', () => realtime.abort(), { once: true });
+  let realtimeReady = false;
+  let fallbackStarted = false;
   if (image) image.style.opacity = '0';
-  const timeout = image ? window.setTimeout(finishProduct, 1800) : undefined;
+  let timeout: number | undefined;
+  function whenVisible(action: () => void) {
+    if (!document.hidden) { action(); return; }
+    const resume = () => {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', resume);
+      action();
+    };
+    document.addEventListener('visibilitychange', resume, { signal });
+  }
   function ready() {
     window.clearTimeout(timeout);
     if (stopped || timer !== undefined) return;
@@ -45,18 +59,67 @@ export function playHomeEntrance(stage: HTMLElement) {
     if (!product || !image) return ready();
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
-    if (!context) return finishProduct();
+    if (!context) return useRecording();
     const release = () => queueMicrotask(() => context.getExtension('WEBGL_lose_context')?.loseContext());
-    signal.addEventListener('abort',release,{once:true});
+    realtime.signal.addEventListener('abort',release,{once:true});
     const [module,data] = await Promise.all([
       import('./visoo-assembly'),
-      fetch(withBasePath('/media/visoo.glb'), {signal}).then(response => {
+      fetch(withBasePath('/media/visoo.glb'), {signal:realtime.signal}).then(response => {
         if (!response.ok) throw Error('VISOO unavailable');
         return response.arrayBuffer();
       }),
       image.decode(),
     ]);
-    if (!signal.aborted) return module.assemble(product,image,data,canvas,context,signal,ready,finishProduct);
+    if (!realtime.signal.aborted) return module.assemble(product,image,data,canvas,context,realtime.signal,() => {
+      realtimeReady = true;
+      ready();
+    },finishProduct);
+  }
+  function useRecording() {
+    if (!product || !image || signal.aborted || fallbackStarted || realtimeReady) return;
+    fallbackStarted = true;
+    window.clearTimeout(timeout);
+    realtime.abort();
+    const recording = new Image();
+    recording.alt = '';
+    recording.className = 'home-visoo-recording';
+    recording.setAttribute('aria-hidden', 'true');
+    const small = matchMedia('(max-width: 760px)').matches;
+    recording.src = withBasePath(small ? '/media/visoo-assembly-mobile.webp' : '/media/visoo-assembly-desktop.webp');
+    // Keep the gallery visible if the recording itself takes time to arrive.
+    const showPoster = window.setTimeout(() => image.style.removeProperty('opacity'), 700);
+    const recordingDeadline = window.setTimeout(finishProduct, 5000);
+    const clearRecordingTimers = () => {
+      window.clearTimeout(showPoster);
+      window.clearTimeout(recordingDeadline);
+    };
+    signal.addEventListener('abort', clearRecordingTimers, { once: true });
+
+    const playRecording = () => {
+      const posterOpacity = Number(getComputedStyle(image).opacity);
+      product.appendChild(recording);
+      ready();
+      const poster = image.animate([
+        { opacity: posterOpacity, offset: 0 },
+        { opacity: 0, offset: .05 },
+        { opacity: 0, offset: .87 },
+        { opacity: 1, offset: 1 },
+      ], { duration: assemblyDuration, fill: 'forwards' });
+      const overlay = recording.animate([
+        { opacity: 1, offset: 0 }, { opacity: 1, offset: .87 }, { opacity: 0, offset: 1 },
+      ], { duration: assemblyDuration, fill: 'forwards' });
+      signal.addEventListener('abort', () => {
+        poster.cancel();
+        overlay.cancel();
+        recording.remove();
+      }, { once: true });
+      void overlay.finished.then(finishProduct, () => {});
+    };
+    void recording.decode().then(() => {
+      if (signal.aborted) return;
+      clearRecordingTimers();
+      whenVisible(playRecording);
+    }).catch(finishProduct);
   }
   const nameAnimation = image && name ? releaseWhenFinished(name.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: 550, delay: 1200, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both',
@@ -79,7 +142,10 @@ export function playHomeEntrance(stage: HTMLElement) {
     if (stopped) return;
     if (seenInDocument) return stop();
     seenInDocument = true;
-    void startAssembly().catch(finishProduct);
+    whenVisible(() => {
+      if (image) timeout = window.setTimeout(useRecording, 2200);
+      void startAssembly().catch(useRecording);
+    });
   });
 
   function typeNext() {
@@ -124,14 +190,13 @@ export function playHomeEntrance(stage: HTMLElement) {
   function stop(settle = false) {
     if (stopped) return;
     stopped = true;
-    document.removeEventListener('pointerdown', interrupt, true);
     motion.removeEventListener('change', onMotionChange);
     const interrupted = settle && image && !signal.aborted;
-    const canvas = product?.querySelector('canvas');
-    const current = image?.style.opacity;
+    const overlay = product?.querySelector('canvas, .home-visoo-recording');
+    const current = image && getComputedStyle(image).opacity;
     const opacity = settle && nameAnimation && name && getComputedStyle(name).opacity;
-    if (interrupted && canvas) {
-      const fade = canvas.animate([{ opacity: getComputedStyle(canvas).opacity }, { opacity: 0 }],
+    if (interrupted && overlay) {
+      const fade = overlay.animate([{ opacity: getComputedStyle(overlay).opacity }, { opacity: 0 }],
         { duration: 120, fill: 'forwards' });
       void fade.finished.then(finishProduct, finishProduct);
     } else finishProduct();
@@ -143,8 +208,6 @@ export function playHomeEntrance(stage: HTMLElement) {
     }
   }
 
-  function interrupt() { stop(true); }
-  document.addEventListener('pointerdown', interrupt, true);
   function onMotionChange() { stop(); }
   motion.addEventListener('change', onMotionChange);
   return stop;

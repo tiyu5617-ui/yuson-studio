@@ -4,6 +4,7 @@ import PortfolioSystem from './components/portfolio-system';
 import { ArchivePage } from './components/reference-gallery';
 import { loadSiteContent, setSiteContent } from './lib/site-content';
 import { loadPublishedHome } from './lib/home-layout';
+import { stripBasePath, withBasePath } from './lib/base-path';
 import './app/globals.css';
 import './app/portfolio-system.css';
 
@@ -62,6 +63,14 @@ async function start() {
     const { default: SiteEditor } = await import('./components/site-editor');
     root.render(<SiteEditor />);
     return;
+  }
+  if (stripBasePath(location.pathname) === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const model = document.createElement('link');
+    model.rel = 'preload';
+    model.as = 'fetch';
+    model.href = withBasePath('/media/visoo.glb');
+    model.crossOrigin = 'anonymous';
+    document.head.appendChild(model);
   }
   const [content, home] = await Promise.allSettled([
     loadSiteContent(AbortSignal.timeout(1600)),
