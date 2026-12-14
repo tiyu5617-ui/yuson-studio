@@ -15,6 +15,11 @@ import './work-editorial.css';
 
 export type WorkMode = 'gallery' | 'list';
 
+const unreleasedProjects = [
+  { id: 'tennis-robot', title: { zh: '网球机器人', en: 'Tennis Robot' } },
+  { id: 'lawn-mower', title: { zh: '割草机', en: 'Lawn Mower' } },
+] as const;
+
 export function WorkPage({ language, go, mode, preview }: {
   language: Language; go: Navigate; mode: WorkMode; preview?: HomeDocument;
 }) {
@@ -39,6 +44,15 @@ export function WorkPage({ language, go, mode, preview }: {
     })).values()] : [];
   return <main id="main" className="work-editorial" data-work-mode={mode}>
     <HomeLayout doc={mode === 'gallery' ? doc : intro} device={device} locale={language} workProjects={listings}
+      workGalleryEnd={mode === 'gallery' && unreleasedProjects.map(({ id, title }) => (
+        <article key={id} className="home-canvas-item home-canvas-image work-unreleased" aria-labelledby={`work-unreleased-${id}`}>
+          <div className="home-image-frame">{language === 'zh' ? '未上市' : 'Unreleased'}</div>
+          <div className="work-cover-caption">
+            <span className="work-cover-title" id={`work-unreleased-${id}`}>{title[language]}</span>
+            <span className="work-cover-detail">{language === 'zh' ? '不公开' : 'Undisclosed'}</span>
+          </div>
+        </article>
+      ))}
       workClick={(event, route = '/cases') => follow(event, route, go,
         event.currentTarget.querySelector<HTMLElement>('.home-image-frame') ?? event.currentTarget)}/>
     {mode === 'list' && <ul className="work-editorial-list" aria-label={language === 'zh' ? '设计作品' : 'Design projects'}>

@@ -504,7 +504,8 @@ html:has(.reference-menu[open]) { overflow: hidden; }
     line-height: 1.35;
     text-decoration: none;
   }
-  .reference-menu-mobile-links a[aria-current="page"], .reference-menu-mobile-links a:active { color: var(--menu-ink); }
+  .reference-menu-mobile-links a:active { color: var(--menu-ink); }
+  .reference-menu-mobile-links a[aria-current="page"] { color: #ff0000; }
   .reference-menu-mobile-links a:focus-visible {
     outline: 1px solid var(--studio-focus-color);
     outline-offset: 2px;

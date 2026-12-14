@@ -80,7 +80,8 @@ export function DesktopOverlayActions(props: ActionProps) {
 export function PortfolioHeader({ route, language, go, menu, onMenu, onLanguage, home }: {
   route: string; language: Language; go: Navigate; menu: boolean; onMenu: () => void;
   onLanguage: (language: Language) => void;
-  home?: { theme: HomeTheme; onOpen: (open: boolean) => void; work?: { mode: WorkMode; onMode: (mode: WorkMode) => void } };
+  home?: { theme: HomeTheme; onOpen: (open: boolean) => void; casePage?: boolean;
+    work?: { mode: WorkMode; onMode: (mode: WorkMode) => void } };
 }) {
   const zh = language === 'zh';
   const identity = identityCopy[language];
@@ -95,12 +96,12 @@ export function PortfolioHeader({ route, language, go, menu, onMenu, onLanguage,
       <img src={withBasePath('/media/yuson-wordmark.png')} width="408" height="144" alt=""/>
     </a>
     {home ? <HomeV5Navigation route={route} language={language} theme={home.theme} open={menu}
-      onOpen={home.onOpen} onLanguage={onLanguage} go={go} work={home.work}/> :
+      onOpen={home.onOpen} onLanguage={onLanguage} go={go} work={home.work} casePage={home.casePage}/> :
       <PortfolioActions language={language} menu={menu} onMenu={onMenu}/>}
     <div className="reference-header-tools">
       <PortfolioClock language={language}/>
       <PortfolioLanguage language={language} onLanguage={onLanguage}/>
     </div>
-    {home && !home.work && route !== '/archive' && route !== '/about' && <RecognitionCarousel language={language} placement="home"/>}
+    {home && !home.work && !home.casePage && route !== '/archive' && route !== '/about' && <RecognitionCarousel language={language} placement="home"/>}
   </header>;
 }

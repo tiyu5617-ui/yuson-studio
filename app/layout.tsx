@@ -27,6 +27,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           if (['', '/about', '/archive', '/cases', '/contact', '/resume'].includes(route)) {
             document.documentElement.setAttribute('data-home-boot', '');
           }
+          if (route === '/project/visoo' || route === '/cases/visoo') {
+            document.documentElement.setAttribute('data-visoo-boot', '');
+          }
           if (!route && matchMedia('(max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse)').matches) {
             const preloadImage = path => {
               const preload = document.createElement('link');

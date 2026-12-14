@@ -179,9 +179,10 @@ function HomeElement({ item, device, locale, typography, controls, section, pare
   </div>;
 }
 
-export function HomeLayout({ doc, device, locale, controls, deviceHeight, workClick, initialStackItem, workProjects, entrance }:
+export function HomeLayout({ doc, device, locale, controls, deviceHeight, workClick, initialStackItem, workProjects, workGalleryEnd, entrance }:
   { doc: HomeDocument; device: Device; locale: Locale; controls?: HomeCanvasControls; deviceHeight?: number; initialStackItem?: string; entrance?: boolean;
-    workClick?: (event: MouseEvent<HTMLAnchorElement>, route?: string) => void; workProjects?: ReadonlyMap<string, WorkListing> }) {
+    workClick?: (event: MouseEvent<HTMLAnchorElement>, route?: string) => void; workProjects?: ReadonlyMap<string, WorkListing>;
+    workGalleryEnd?: ReactNode }) {
   const page = layerLayout(doc.page, device);
   const sections = inDeviceOrder(doc.sections, device).filter(section => controls || !section.hidden);
   const nearTop = sections.filter(section => !section.hidden).flatMap(section => inDeviceOrder(section.items, device))
@@ -265,6 +266,7 @@ export function HomeLayout({ doc, device, locale, controls, deviceHeight, workCl
               workClick={workProject ? event => workClick?.(event, `/project/${workProject.id}`) : workClick}
               workProject={workProject} freeform={Boolean(layout.freeform)} order={order}/>;
           })}
+          {section.id === 'work-covers' && workGalleryEnd}
           {controls && controls.selected === section.id && !section.locked &&
             <button className="home-layer-grab" type="button" draggable onDragStart={event => controls.drag(event, section.id)}
               onClick={event => event.stopPropagation()} title="拖动模块" aria-label="拖动模块">⋮⋮</button>}
