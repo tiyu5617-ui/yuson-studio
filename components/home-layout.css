@@ -318,8 +318,8 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   .home-stack-card[data-depth="0"][data-entering="back"] { transform: translateY(72%) scale(.985); }
 }
 .home-stack-entrance-product { position: absolute; inset: 0; }
-.home-stack-entrance-product:has(> .home-visoo-recording) { isolation: isolate; }
-.home-visoo-recording {
+.home-stack-entrance-product:has(> :is(.home-visoo-recording, .home-visoo-frames)) { isolation: isolate; }
+:is(.home-visoo-recording, .home-visoo-frames) {
   position: absolute;
   inset: 50% auto auto 50%;
   inline-size: 190.8%;
@@ -332,6 +332,7 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
 @media (max-width: 760px) {
   .home-visoo-recording { inline-size: 119.63%; }
 }
+.home-visoo-frames { inline-size: 119.63%; filter: none; }
 :is(.home-stack-card, .home-stack-entrance-product) > .home-canvas-item { position: absolute; inset: 0; }
 .home-stack-card .home-image-frame { position: absolute; inset: 0; transition: opacity 310ms ease-out; }
 .home-stack-card[data-depth="1"] .home-image-frame { opacity: .76; }

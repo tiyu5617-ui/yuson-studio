@@ -46,7 +46,11 @@ export function WorkPage({ language, go, mode, preview }: {
     <HomeLayout doc={mode === 'gallery' ? doc : intro} device={device} locale={language} workProjects={listings}
       workGalleryEnd={mode === 'gallery' && unreleasedProjects.map(({ id, title }) => (
         <article key={id} className="home-canvas-item home-canvas-image work-unreleased" aria-labelledby={`work-unreleased-${id}`}>
-          <div className="home-image-frame">{language === 'zh' ? '未上市' : 'Unreleased'}</div>
+          <div className="home-image-frame">
+            <img src={withBasePath(`/projects/work-gallery/${id}-preview.webp`)} alt=""
+              width={1500} height={841} loading="lazy" decoding="async"/>
+            <span>{language === 'zh' ? '未上市' : 'Unreleased'}</span>
+          </div>
           <div className="work-cover-caption">
             <span className="work-cover-title" id={`work-unreleased-${id}`}>{title[language]}</span>
             <span className="work-cover-detail">{language === 'zh' ? '不公开' : 'Undisclosed'}</span>

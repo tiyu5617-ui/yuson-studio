@@ -219,6 +219,7 @@ function FeaturedWorkTitle({ language }: { language: Language }) {
 
 const featuredPosters = new Map([
   ['/projects/work-gallery/visoo.webp', '/projects/visoo/visoo-hero.webp'],
+  ['/projects/work-gallery/visoo-system.webp', '/projects/visoo/visoo-hero.webp'],
   ['/projects/work-gallery/eufy-c15.webp', '/projects/c15/c15-landscape-hero.webp'],
 ]);
 
