@@ -243,6 +243,7 @@
     align-items: center;
     gap: 0;
     padding: 0;
+    border-inline-start: 0;
   }
   .home-mobile-theme-label {
     margin-inline-end: 5px;
