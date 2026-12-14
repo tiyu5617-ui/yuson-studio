@@ -24,6 +24,8 @@ export const aboutCopy = {
     intern: 'Industrial Design Intern',
     photoAlt: 'Black-and-white portrait of Yuson',
     unverified: 'The awarded project, year and count are awaiting verification.',
+    diaProject: 'DAISCH MOCA Motion Capture Suit',
+    diaAward: 'Design Intelligence Award (DIA)',
   },
   zh: {
     biography: '我是永聪，一名在深圳工作的工业设计师。我享受将想法变成实物，关注形态、材料与日常使用。对新技术保持好奇，也从胶片摄影、电影和科幻中寻找灵感。',
@@ -37,6 +39,8 @@ export const aboutCopy = {
     intern: '工业设计实习生',
     photoAlt: '永聪的黑白肖像',
     unverified: '获奖项目、年份与数量待官方记录核实。',
+    diaProject: '戴世 MOCA 动捕服',
+    diaAward: 'DIA 中国设计智造大奖',
   },
 } as const;
 
@@ -212,6 +216,11 @@ export function AboutPage({ language, navigate }: { language: Language; navigate
         })}
       </ResumeGroup>
       <ResumeGroup id="about-recognition-title" title={t.recognition}>
+        <ResumeRow detail={t.diaAward} title={
+          <a href={withBasePath('/project/moca')} onClick={event => follow(event, '/project/moca', navigate, event.currentTarget)}>
+            {t.diaProject}
+          </a>
+        }/>
         {recognitions.map(recognition => recognition.projects.length ? recognition.projects.map(project => {
           const credit = project.credit[language];
           const year = /^\d{4}/.exec(credit)?.[0];

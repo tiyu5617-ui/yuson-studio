@@ -6,7 +6,7 @@ import { inDeviceOrder, loadPublishedHome, type HomeDocument } from '@/lib/home-
 import { projects } from '@/lib/projects';
 import type { Language } from '@/lib/project-translations';
 import { emptySiteContent, siteContentSnapshot, subscribeSiteContent } from '@/lib/site-content';
-import { workGalleryStart } from '@/lib/work-gallery-layout';
+import { updateWorkCoverPhotos, workGalleryStart } from '@/lib/work-gallery-layout';
 import { workProjectListing } from '@/lib/work-project-listing';
 import { HomeLayout } from './home-layout';
 import { follow, type Navigate } from './reference-chrome';
@@ -24,7 +24,7 @@ export function WorkPage({ language, go, mode, preview }: {
   useEffect(() => {
     if (preview) return;
     const request = new AbortController();
-    loadPublishedHome(request.signal, 'work').then(value => { if (value) setPublished(value); }).catch(() => {});
+    loadPublishedHome(request.signal, 'work').then(value => { if (value) setPublished(updateWorkCoverPhotos(value)); }).catch(() => {});
     return () => request.abort();
   }, [preview]);
   const doc = preview ?? published;

@@ -57,6 +57,8 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
   signal.addEventListener('abort', () => realtime.abort(), { once: true });
   let realtimeReady = false;
   let fallbackStarted = false;
+  let recordingFailed = false;
+  let usingPoster = false;
   let started = false;
   if (image) image.style.opacity = '0';
   const releaseIntroduction = image && mobile ? holdIntroduction(stage) : undefined;
@@ -93,7 +95,7 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     if (!product || !image) return ready();
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
-    if (!context) return useRecording();
+    if (!context) return withoutRealtime();
     const release = () => queueMicrotask(() => context.getExtension('WEBGL_lose_context')?.loseContext());
     realtime.signal.addEventListener('abort',release,{once:true});
     const [module,data] = await Promise.all([
@@ -109,20 +111,45 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
       ready();
     },finishProduct);
   }
+  function withoutRealtime() {
+    if (signal.aborted || realtimeReady || usingPoster) return;
+    realtime.abort();
+    if (mobile && recordingFailed) useAnimatedPoster();
+    else useRecording();
+  }
+  function useAnimatedPoster() {
+    if (signal.aborted || realtimeReady || usingPoster || !image) return;
+    usingPoster = true;
+    realtime.abort();
+    afterPoster(image, () => whenVisible(() => {
+      if (signal.aborted || stopped) return;
+      if (!image.naturalWidth) return finishProduct();
+      const distance = Math.max(image.getBoundingClientRect().bottom + 20, 40);
+      const motion = image.animate([
+        { transform: `translateY(${-distance}px) rotate(-7deg)`, offset: 0, easing: 'cubic-bezier(.42, 0, .82, 1)' },
+        { transform: 'translateY(10px) rotate(1deg)', offset: .64, easing: 'ease-out' },
+        { transform: 'translateY(-3px) rotate(-.35deg)', offset: .82, easing: 'ease-in-out' },
+        { transform: 'translateY(0) rotate(0)', offset: 1 },
+      ], { duration: 1250, fill: 'both' });
+      image.style.removeProperty('opacity');
+      signal.addEventListener('abort', () => motion.cancel(), { once: true });
+      ready();
+      void motion.finished.then(finishProduct, () => {});
+    }));
+  }
   function useRecording() {
-    if (!product || !image || signal.aborted || fallbackStarted || realtimeReady) return;
+    if (!product || !image || signal.aborted || fallbackStarted || realtimeReady || usingPoster) return;
     fallbackStarted = true;
     window.clearTimeout(timeout);
-    realtime.abort();
+    if (!mobile) realtime.abort();
     const recording = new Image();
     recording.alt = '';
     recording.className = 'home-visoo-recording';
     recording.setAttribute('aria-hidden', 'true');
     const small = matchMedia('(max-width: 760px)').matches;
-    recording.src = withBasePath(small ? '/media/visoo-assembly-mobile.webp' : '/media/visoo-assembly-desktop.webp');
     // Keep the desktop handoff as before. On mobile, settle once if neither animation can start in time.
     const showPoster = mobile ? undefined : window.setTimeout(() => image.style.removeProperty('opacity'), 700);
-    const recordingDeadline = window.setTimeout(finishProduct, mobile ? 2400 : 5000);
+    const recordingDeadline = window.setTimeout(mobile ? useAnimatedPoster : finishProduct, mobile ? 2400 : 5000);
     const clearRecordingTimers = () => {
       window.clearTimeout(showPoster);
       window.clearTimeout(recordingDeadline);
@@ -130,6 +157,8 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     signal.addEventListener('abort', clearRecordingTimers, { once: true });
 
     const playRecording = () => {
+      if (signal.aborted || realtimeReady || started || usingPoster) return;
+      realtime.abort();
       const posterOpacity = Number(getComputedStyle(image).opacity);
       product.appendChild(recording);
       ready();
@@ -149,11 +178,24 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
       }, { once: true });
       void overlay.finished.then(finishProduct, () => {});
     };
-    void recording.decode().then(() => {
-      if (signal.aborted) return;
+    let recordingReady = false;
+    const onRecordingReady = () => {
+      if (recordingReady || signal.aborted || realtimeReady || recordingFailed || usingPoster) return;
+      recordingReady = true;
       clearRecordingTimers();
       whenVisible(playRecording);
-    }).catch(finishProduct);
+    };
+    recording.addEventListener('load', onRecordingReady, { once: true, signal });
+    recording.addEventListener('error', () => {
+      recordingFailed = true;
+      if (!mobile) finishProduct();
+      else if (realtime.signal.aborted && !realtimeReady) {
+        clearRecordingTimers();
+        useAnimatedPoster();
+      }
+    }, { once: true, signal });
+    recording.src = withBasePath(small ? '/media/visoo-assembly-mobile.webp' : '/media/visoo-assembly-desktop.webp');
+    void recording.decode?.().then(onRecordingReady, () => {});
   }
   const nameAnimation = image && name ? releaseWhenFinished(name.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: 550, delay: 1200, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both',
@@ -178,7 +220,7 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     seenInDocument = true;
     whenVisible(() => {
       if (image) timeout = window.setTimeout(useRecording, mobile ? 850 : 2200);
-      void startAssembly().catch(useRecording);
+      void startAssembly().catch(withoutRealtime);
     });
   });
 

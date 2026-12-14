@@ -105,7 +105,37 @@
   block-size: auto;
 }
 
-@media (max-width: 640px) {
-  .about-editorial { padding-block: 100px var(--space-8); }
-  .about-resume-content { --about-column-gap: var(--space-2); }
+@media (max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse) {
+  .about-editorial {
+    --about-inset: max(clamp(20px, 6.25vw, 32px), env(safe-area-inset-left), env(safe-area-inset-right));
+    padding-block: 100px var(--space-8);
+  }
+
+  .about-resume-content {
+    gap: clamp(86px, 27vw, 124px);
+    font-size: clamp(15px, 4.1vw, 18px);
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: .015em;
+  }
+
+  .about-resume-content:lang(zh) { letter-spacing: .025em; }
+
+  .about-editorial .about-resume-content h2 {
+    margin: 0 0 clamp(20px, 6.7vw, 30px);
+    font-weight: 600;
+  }
+
+  .about-resume-entries { gap: clamp(22px, 6.4vw, 30px); }
+
+  .about-resume-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    overflow-wrap: break-word;
+  }
+
+  .about-resume-year:empty { display: none; }
+  .about-resume-year, .about-resume-detail { color: inherit; }
+  .about-resume-contact { padding-block-start: 0; }
+  .about-resume-contact > div { grid-column: 1; }
 }

@@ -1,5 +1,13 @@
 import type { HomeDocument, Item } from './home-layout';
 
+const revisedCoverFiles = new Map([
+  ['c15/c15-landscape-hero.webp', 'work-gallery/eufy-c15.webp'],
+  ['origo/hero-silver-angle.webp', 'work-gallery/origo.webp'],
+  ['mova-display/mova-07-usage.webp', 'work-gallery/mova-fresh-20.webp'],
+  ['moca/moca-suit-three-view.webp', 'work-gallery/moca.webp'],
+  ['hyperpet/work-card.jpg', 'work-gallery/hyperpet.webp'],
+]);
+
 const covers = [
   ['visoo', 'VISOO', 'visoo/visoo-hero.webp', '8 / 5', 50, 50, 1],
   ['eufy-c15', 'eufy C15', 'c15/c15-landscape-hero.webp', '8 / 5', 51, 50, 1.01],
@@ -35,9 +43,22 @@ export const workGalleryStart: HomeDocument = {
     { id: 'work-covers', name: '作品封面', type: 'section', layout: {},
       items: covers.map(([projectId, name, file, ratio, x, y, cropZoom]): Item => ({
         id: `work-${projectId}`, type: 'image', name, projectId,
-        src: `/projects/${file}`,
+        src: `/projects/${revisedCoverFiles.get(file) ?? file}`,
         layout: { span: 2, ratio, fit: 'cover', x, y, cropZoom },
         overrides: { mobile: { span: 4 } },
       })) },
   ],
 };
+
+export function updateWorkCoverPhotos(document: HomeDocument): HomeDocument {
+  return {
+    ...document,
+    sections: document.sections.map(section => section.id !== 'work-covers' ? section : {
+      ...section,
+      items: section.items.map(item => {
+        const file = item.src?.startsWith('/projects/') && revisedCoverFiles.get(item.src.slice('/projects/'.length));
+        return file ? { ...item, src: `/projects/${file}` } : item;
+      }),
+    }),
+  };
+}

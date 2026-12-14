@@ -112,10 +112,15 @@ function HomeElement({ item, device, locale, typography, controls, section, pare
   if (item.src && workProject && !controls) {
     const path = `/project/${workProject.id}`;
     content = <a className="work-cover-link" href={withBasePath(path)}
+      data-work-photo={item.src.startsWith('/projects/work-gallery/') ? workProject.id : undefined}
       aria-label={workProject.title} onClick={workClick} draggable={false}>
       {content}
       <span className="work-cover-caption" aria-hidden="true">
-        <span>{workProject.title}</span>{workProject.year && <span>{workProject.year}</span>}
+        <span className="work-cover-title">{workProject.title}</span>
+        {(workProject.credit || workProject.year) && <span className="work-cover-detail">
+          {workProject.credit && <span className="work-cover-credit">{workProject.credit}</span>}
+          {workProject.year && <span>{workProject.year}</span>}
+        </span>}
       </span>
     </a>;
   }
