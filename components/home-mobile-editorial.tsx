@@ -10,6 +10,7 @@ import { emptySiteContent, siteContentSnapshot, subscribeSiteContent } from '@/l
 import { workGalleryStart } from '@/lib/work-gallery-layout';
 import { workProjectListing } from '@/lib/work-project-listing';
 import { mobileNavigationQuery } from './home-v5-navigation';
+import { ProjectCoverMedia } from './project-cover-media';
 import { follow, type Navigate } from './reference-chrome';
 
 const introduction = {
@@ -135,6 +136,87 @@ function BrandMarquee({ language }: { language: Language }) {
   </div>;
 }
 
+function FeaturedWorkTitle({ language }: { language: Language }) {
+  const holder = useRef<HTMLSpanElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+  const title = language === 'zh' ? '我做过的一些东西' : "Some Things I've Made";
+
+  useLayoutEffect(() => {
+    const group = holder.current;
+    const text = label.current?.firstChild;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!group || !text || !('IntersectionObserver' in window)) return;
+
+    const offsets = [0];
+    for (const letter of title) offsets.push(offsets[offsets.length - 1] + letter.length);
+    const length = offsets.length - 1;
+    const selection = document.createRange();
+    selection.setStart(text, 0);
+    let index = 0;
+    let step = 1;
+    let delay = 140;
+    let visible = false;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .55;
+      updatePlayback();
+    }, { rootMargin: '-56px 0px -8% 0px', threshold: .55 });
+
+    function updatePlayback() {
+      window.clearTimeout(timer);
+      if (!group) return;
+      if (motion.matches) {
+        group.removeAttribute('data-typing');
+        return;
+      }
+      const playing = visible && !document.hidden;
+      group.dataset.typing = playing ? 'active' : 'pending';
+      if (playing) timer = window.setTimeout(typeNext, delay);
+    }
+
+    function typeNext() {
+      if (!group || !text) return;
+      index += step;
+      selection.setEnd(text, offsets[index]);
+      const width = selection.getBoundingClientRect().right - group.getBoundingClientRect().left;
+      group.style.setProperty('--typed-width', index === length ? '100%' : `${Math.max(0, width)}px`);
+      if (index === length) {
+        step = -1;
+        delay = 1500;
+      } else if (index === 0) {
+        step = 1;
+        delay = 360;
+      } else {
+        delay = step < 0 ? 28 : language === 'zh' ? 70 : 40;
+      }
+      updatePlayback();
+    }
+
+    updatePlayback();
+    observer.observe(group);
+    motion.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', updatePlayback);
+      document.removeEventListener('visibilitychange', updatePlayback);
+      window.clearTimeout(timer);
+      group.removeAttribute('data-typing');
+      group.style.removeProperty('--typed-width');
+    };
+  }, [language, title]);
+
+  return <h2 id="home-selected-works"><span className="home-mobile-feature-heading">
+    <svg className="home-mobile-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M11.1 4.8a7.4 7.4 0 1 0 8.2 8m-2.2 5.2 4 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="m18.2 1.6 1.36 3.29 3.35 1.42-3.35 1.36L18.2 11l-1.43-3.33-3.28-1.36 3.28-1.42L18.2 1.6Z" fill="currentColor"/>
+    </svg>
+    <span className="home-mobile-feature-title" ref={holder}>
+      <span ref={label}>{title}</span><span className="home-mobile-feature-caret" aria-hidden="true"/>
+    </span>
+  </span></h2>;
+}
+
 function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
   const [work, setWork] = useState(workGalleryStart);
   useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
@@ -152,7 +234,7 @@ function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
   if (!featured.length) return null;
 
   return <section className="home-mobile-works" aria-labelledby="home-selected-works">
-    <h2 id="home-selected-works">{language === 'zh' ? '精选作品' : 'Selected works.'}</h2>
+    <FeaturedWorkTitle language={language}/>
     <ul>
       {featured.map(({ item, project, src }) => {
         const { id, title, year } = workProjectListing(project, language);
@@ -161,8 +243,8 @@ function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
         return <li key={id}>
           <a href={withBasePath(path)} onClick={event => follow(event, path, go, event.currentTarget.querySelector<HTMLElement>('.home-mobile-work-image'))}>
             <div className="home-mobile-work-image" style={{ aspectRatio: ratio }}>
-              <img src={withBasePath(src)} alt="" loading="lazy" decoding="async" draggable={false}
-                style={{ objectFit: fit === 'contain' ? fit : 'cover', objectPosition: `${x ?? 50}% ${y ?? 50}%`, scale: cropZoom }}/>
+              <ProjectCoverMedia id={id} cover={withBasePath(src)} video={withBasePath(project.video)} active near={false} featured
+                position={`${x ?? 50}% ${y ?? 50}%`} fit={fit === 'contain' ? fit : 'cover'} cropZoom={cropZoom}/>
             </div>
             <div className="home-mobile-work-caption"><span>{title}</span>{year && <span>{year}</span>}</div>
           </a>

@@ -12,12 +12,14 @@ type ProjectCoverMediaProps = {
     position: string;
     fit?: 'contain' | 'cover';
     rail?: boolean;
+    featured?: boolean;
+    cropZoom?: number;
     alt?: string;
 };
 
 /** Homepage-only media. Case-study media and carousel geometry stay unchanged. */
 export function ProjectCoverMedia({ id, cover, video: source, active, autoplay = true, near, position, fit = 'cover',
-    rail = false, alt = '' }: ProjectCoverMediaProps) {
+    rail = false, featured = false, cropZoom, alt = '' }: ProjectCoverMediaProps) {
     const container = useRef<HTMLSpanElement>(null);
     const video = useRef<HTMLVideoElement>(null);
 
@@ -27,7 +29,8 @@ export function ProjectCoverMedia({ id, cover, video: source, active, autoplay =
         if (!player || !frame || !source) return;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let disposed = false;
-        let inView = !rail;
+        const watchViewport = rail || featured;
+        let inView = !watchViewport;
         const showPoster = () => { if (!disposed) frame.dataset.videoReady = 'false'; };
         const canPlay = () => autoplay && active && inView && !reducedMotion.matches && !document.hidden;
         const showVideo = () => {
@@ -48,12 +51,13 @@ export function ProjectCoverMedia({ id, cover, video: source, active, autoplay =
         };
         player.addEventListener('playing', showVideo);
         player.addEventListener('error', showPoster);
-        const observer = rail ? new IntersectionObserver(([entry]) => {
-            const visible = entry.intersectionRatio >= .15;
+        const threshold = featured ? .45 : .15;
+        const observer = watchViewport && 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+            const visible = entry.intersectionRatio >= threshold;
             if (visible === inView) return;
             inView = visible;
             update();
-        }, { root: frame.closest('.home-project-viewport'), threshold: .15 }) : undefined;
+        }, { root: rail ? frame.closest('.home-project-viewport') : null, threshold }) : undefined;
         observer?.observe(frame);
         reducedMotion.addEventListener('change', update);
         document.addEventListener('visibilitychange', update);
@@ -68,14 +72,17 @@ export function ProjectCoverMedia({ id, cover, video: source, active, autoplay =
             reducedMotion.removeEventListener('change', update);
             document.removeEventListener('visibilitychange', update);
         };
-    }, [active, autoplay, source, rail]);
+    }, [active, autoplay, source, rail, featured]);
 
+    const crop = { objectPosition: position, objectFit: fit, scale: cropZoom };
     const media = <>
             <img src={cover} alt={alt} draggable={false} loading={near ? 'eager' : 'lazy'} decoding="async"
-                fetchPriority={(rail ? near : active) ? 'high' : 'auto'} style={rail ? undefined : { objectPosition: position, objectFit: fit }}/>
-            {source && <video ref={video} className="slide-video" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} disablePictureInPicture/>}
+                fetchPriority={!featured && (rail ? near : active) ? 'high' : 'auto'} style={rail ? undefined : crop}/>
+            {source && <video ref={video} className="slide-video" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}
+                style={featured ? crop : undefined} disablePictureInPicture/>}
     </>;
-    return <span ref={container} className={rail ? 'home-image-frame' : 'slide-image'} data-shared={id} data-video-ready="false">
-        {rail ? media : <span className="slide-media">{media}</span>}
+    return <span ref={container} className={rail ? 'home-image-frame' : featured ? 'home-mobile-feature-media' : 'slide-image'}
+        data-shared={id} data-video-ready="false">
+        {rail || featured ? media : <span className="slide-media">{media}</span>}
     </span>;
 }
