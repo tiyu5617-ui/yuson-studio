@@ -82,7 +82,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
       try { window.history.replaceState({ ...window.history.state, homeStackItem: active.id }, ''); }
       catch { /* The carousel remains interactive if the browser throttles history writes. */ }
     }
-    const stop = playHomeEntrance(region.current);
+    const stop = playHomeEntrance(region.current, matchMedia(mobileNavigationQuery).matches);
     stopEntrance.current = stop;
     return () => {
       stop?.();

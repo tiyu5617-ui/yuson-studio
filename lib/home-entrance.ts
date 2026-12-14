@@ -2,27 +2,52 @@ import { withBasePath } from './base-path';
 
 let seenInDocument = false;
 const assemblyDuration = 3144;
+const productLead = 650;
+export const homeEntranceReadyEvent = 'yuson:home-entrance-ready';
 
 function releaseWhenFinished(animation: Animation) {
   void animation.finished.then(() => animation.cancel(), () => {});
   return animation;
 }
 
-export function playHomeEntrance(stage: HTMLElement) {
+function holdIntroduction(stage: HTMLElement) {
+  stage.setAttribute('data-entrance-pending', '');
+  return () => {
+    if (!stage.hasAttribute('data-entrance-pending')) return;
+    stage.removeAttribute('data-entrance-pending');
+    stage.dispatchEvent(new Event(homeEntranceReadyEvent, { bubbles: true }));
+  };
+}
+
+function afterPoster(image: HTMLImageElement, action: () => void) {
+  let pending = true;
+  const timer = window.setTimeout(finish, 1500);
+  function finish() {
+    if (!pending) return;
+    pending = false;
+    window.clearTimeout(timer);
+    action();
+  }
+  void image.decode().then(finish, finish);
+  return finish;
+}
+
+export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
   if (seenInDocument) return;
+  const product = stage.querySelector<HTMLElement>('.home-stack-card[data-depth="0"][data-cutout="visoo"] > .home-stack-entrance-product');
+  const image = product?.querySelector('img');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || !stage.animate) {
     seenInDocument = true;
+    if (mobile && image && !image.complete) return afterPoster(image, holdIntroduction(stage));
     return;
   }
 
-  const product = stage.querySelector<HTMLElement>('.home-stack-card[data-depth="0"][data-cutout="visoo"] > .home-stack-entrance-product');
   const name = stage.querySelector<HTMLElement>('.home-v5-name-rail');
   const greeting = [...stage.querySelectorAll<HTMLElement>('.home-stack-intro')]
     .find(element => element.getClientRects().length > 0);
   const caret = greeting?.querySelector<HTMLElement>('.home-stack-entrance-caret');
   const lines = Array.from(greeting?.querySelectorAll<HTMLElement>('.home-stack-intro-line') ?? []);
-  const image = product?.querySelector('img');
   const canType = Boolean(caret && lines.length);
   if (!image && !canType) return;
 
@@ -34,7 +59,9 @@ export function playHomeEntrance(stage: HTMLElement) {
   let fallbackStarted = false;
   let started = false;
   if (image) image.style.opacity = '0';
+  const releaseIntroduction = image && mobile ? holdIntroduction(stage) : undefined;
   let timeout: number | undefined;
+  let introductionTimer: number | undefined;
   function whenVisible(action: () => void) {
     if (!document.hidden) { action(); return; }
     const resume = () => {
@@ -49,16 +76,18 @@ export function playHomeEntrance(stage: HTMLElement) {
     if (stopped || started) return;
     started = true;
     if (canType) {
-      stopTime = performance.now() + 650;
-      timer = window.setTimeout(typeNext, 650);
+      stopTime = performance.now() + productLead;
+      timer = window.setTimeout(typeNext, productLead);
     }
+    if (releaseIntroduction) introductionTimer = window.setTimeout(releaseIntroduction, productLead);
     nameAnimation?.play();
   }
   function finishProduct() {
     if (signal.aborted) return;
-    ready();
     controller.abort();
     image?.style.removeProperty('opacity');
+    if (mobile && image && !started && !stopped) afterPoster(image, ready);
+    else ready();
   }
   async function startAssembly() {
     if (!product || !image) return ready();
@@ -91,9 +120,9 @@ export function playHomeEntrance(stage: HTMLElement) {
     recording.setAttribute('aria-hidden', 'true');
     const small = matchMedia('(max-width: 760px)').matches;
     recording.src = withBasePath(small ? '/media/visoo-assembly-mobile.webp' : '/media/visoo-assembly-desktop.webp');
-    // Keep the gallery visible if the recording itself takes time to arrive.
-    const showPoster = window.setTimeout(() => image.style.removeProperty('opacity'), 700);
-    const recordingDeadline = window.setTimeout(finishProduct, 5000);
+    // Keep the desktop handoff as before. On mobile, settle once if neither animation can start in time.
+    const showPoster = mobile ? undefined : window.setTimeout(() => image.style.removeProperty('opacity'), 700);
+    const recordingDeadline = window.setTimeout(finishProduct, mobile ? 2400 : 5000);
     const clearRecordingTimers = () => {
       window.clearTimeout(showPoster);
       window.clearTimeout(recordingDeadline);
@@ -148,7 +177,7 @@ export function playHomeEntrance(stage: HTMLElement) {
     if (seenInDocument) return stop();
     seenInDocument = true;
     whenVisible(() => {
-      if (image) timeout = window.setTimeout(useRecording, 2200);
+      if (image) timeout = window.setTimeout(useRecording, mobile ? 850 : 2200);
       void startAssembly().catch(useRecording);
     });
   });
@@ -205,6 +234,8 @@ export function playHomeEntrance(stage: HTMLElement) {
         { duration: 120, fill: 'forwards' });
       void fade.finished.then(finishProduct, finishProduct);
     } else finishProduct();
+    window.clearTimeout(introductionTimer);
+    releaseIntroduction?.();
     nameAnimation?.cancel();
     showGreeting();
     if (interrupted) releaseWhenFinished(image.animate([{ opacity: Number(current) }, { opacity: 1 }], { duration: 150 }));
@@ -214,6 +245,9 @@ export function playHomeEntrance(stage: HTMLElement) {
   }
 
   function onMotionChange() { stop(); }
+  if (image && mobile) window.addEventListener('scroll', () => {
+    if (stage.getBoundingClientRect().bottom <= 0) stop();
+  }, { passive: true, signal });
   motion.addEventListener('change', onMotionChange);
   return stop;
 }
