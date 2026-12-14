@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'reac
 import { type Language } from '@/lib/project-translations';
 import { follow, type Navigate } from './reference-chrome';
 import { HomeLayout } from './home-layout';
+import { HomeMobileEditorial } from './home-mobile-editorial';
 import { homeStackStart, loadPublishedHome, usesHomeRail, usesHomeStack, type Device, type HomeDocument } from '@/lib/home-layout';
 import './reference-index.css';
 
@@ -47,5 +48,6 @@ export function HomePage({ language, go, initialDocument, previewDocument, initi
       workClick={(event, route = '/cases') => follow(event, route, go,
         event.currentTarget.dataset.homeCaseOpener ? event.currentTarget :
           event.currentTarget.querySelector<HTMLElement>('.home-image-frame') ?? event.currentTarget)}/>
+    {stack && <HomeMobileEditorial language={language} go={go}/>}
   </main>;
 }

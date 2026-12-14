@@ -7,6 +7,7 @@ import type { Item, Locale } from '@/lib/home-layout';
 import { localizedProject } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
 import { HomeStackName, stackNumber, stackTitle } from './home-stack-editorial';
+import { mobileNavigationQuery } from './home-v5-navigation';
 
 type Position = { current: string; outgoing?: string; direction: 1 | -1; namePosition: number };
 let openedHomeInDocument = false;
@@ -29,18 +30,13 @@ const greetingCopy = {
   zh: ['你好，我是 Yuson。', '始终保持好奇。'],
   en: ['Hi, I’m Yuson.', 'Always curious.'],
 } as const;
-const mobileGreetingCopy = {
-  zh: ['保持好奇，', '仍在探索。'],
-  en: ['Always curious.', 'Still exploring.'],
-} as const;
-
 function HomeGreeting({ locale }: { locale: Locale }) {
-  return ([greetingCopy[locale], mobileGreetingCopy[locale]] as const).map(([greeting, statement], index) =>
-    <p key={index} className={`home-stack-intro${index ? ' home-stack-intro-mobile' : ' home-stack-intro-desktop'}`}>
-      <span className="home-stack-intro-line">{greeting}</span>
-      <span className="home-stack-intro-line">{statement}</span>
-      <span className="home-stack-entrance-caret" hidden aria-hidden="true"/>
-    </p>);
+  const [greeting, statement] = greetingCopy[locale];
+  return <p className="home-stack-intro">
+    <span className="home-stack-intro-line">{greeting}</span>
+    <span className="home-stack-intro-line">{statement}</span>
+    <span className="home-stack-entrance-caret" hidden aria-hidden="true"/>
+  </p>;
 }
 
 export function HomeProjectStack({ cards, locale, editing, selected, select, link, open, render, initialItem, entrance }: {
@@ -56,7 +52,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
   render: (item: Item, active: boolean, depth: number) => ReactNode;
 }) {
   const region = useRef<HTMLDivElement>(null);
-  const touch = useRef<{ id: number; x: number; y: number; startedAt: number; cover?: HTMLAnchorElement } | null>(null);
+  const touch = useRef<{ id: number; x: number; y: number; startedAt: number; horizontalOnly: boolean; cover?: HTMLAnchorElement } | null>(null);
   const [position, setPosition] = useState<Position>({ current: initialItem ?? '', direction: 1, namePosition: 0 });
   const zh = locale === 'zh';
   const length = cards.length;
@@ -127,9 +123,11 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     let elapsed = 0;
     let distance = 0;
     let advanced = false;
+    const mobile = matchMedia(mobileNavigationQuery);
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey || document.querySelector('dialog[open], .home-v5-navigation[data-open]')) return;
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (!horizontal && mobile.matches) return;
       if (!horizontal && document.documentElement.scrollHeight > window.innerHeight + 3) return;
       const delta = (horizontal ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 80 : 1);
       if (!delta) return;
@@ -170,18 +168,20 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     data-active-item={active.id} role="region" aria-label={zh ? '首页作品，可滑动或使用方向键切换' : 'Featured projects, swipe or use the arrow keys to browse'}
     onKeyDown={event => {
       if (editing || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      const arrows = matchMedia(mobileNavigationQuery).matches ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+      if (arrows.includes(event.key)) {
         event.preventDefault();
         if (event.target instanceof HTMLAnchorElement) event.currentTarget.focus({ preventScroll: true });
         step(event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1);
       }
     }}
     onTouchStart={editing ? undefined : event => {
-      const finger = event.touches[0];
       const target = event.target instanceof Element ? event.target : null;
+      const finger = event.touches[0];
       const cover = target?.closest<HTMLAnchorElement>('.home-stack-target');
       touch.current = event.touches.length === 1 ? {
-        id: finger.identifier, x: finger.clientX, y: finger.clientY, startedAt: event.timeStamp, cover: cover ?? undefined,
+        id: finger.identifier, x: finger.clientX, y: finger.clientY, startedAt: event.timeStamp,
+        horizontalOnly: matchMedia(mobileNavigationQuery).matches, cover: cover ?? undefined,
       } : null;
     }}
     onTouchMove={editing ? undefined : event => {
@@ -199,7 +199,7 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
       if (!finger) return;
       const dx = finger.clientX - start.x;
       const dy = finger.clientY - start.y;
-      const [primary, cross] = Math.abs(dy) >= Math.abs(dx) ? [dy, dx] : [dx, dy];
+      const [primary, cross] = start.horizontalOnly || Math.abs(dx) > Math.abs(dy) ? [dx, dy] : [dy, dx];
       if (length > 1 && Math.abs(primary) >= 40 && Math.abs(primary) >= Math.abs(cross) * 1.2) {
         if (event.cancelable) event.preventDefault();
         step(primary < 0 ? 1 : -1);

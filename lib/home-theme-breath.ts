@@ -19,11 +19,11 @@ export function stopThemeBreath(stage: HTMLElement) {
   active.get(stage)?.remove();
 }
 
-function background(context: CanvasRenderingContext2D, stage: HTMLElement, mode: HomeTheme, height: number) {
+function background(context: CanvasRenderingContext2D, stage: HTMLElement, mode: HomeTheme, height: number, top: number) {
   if (mode === 'white') return '#fafafa';
   if (mode === 'black') return '#101010';
   const stops = [...getComputedStyle(stage).getPropertyValue('--home-default-gradient').matchAll(/(#[0-9a-f]{6})(?:\s+([\d.]+)%)?/gi)];
-  const gradient = context.createLinearGradient(0, 0, 0, height);
+  const gradient = context.createLinearGradient(0, top, 0, top + height);
   if (!stops.length) {
     gradient.addColorStop(0, '#1f2a2d');
     gradient.addColorStop(1, '#b4c1c4');
@@ -44,8 +44,10 @@ export function playThemeBreath(stage: HTMLElement, from: HomeTheme, to: HomeThe
   const scale = Math.min(1, 520 / bounds.width, 920 / innerHeight);
   const w = canvas.width = Math.max(1, Math.round(bounds.width * scale));
   const h = canvas.height = Math.max(1, Math.round(innerHeight * scale));
-  const source = background(ctx, stage, from, h);
-  const target = background(ctx, stage, to, h);
+  // The home gradient belongs to the first viewport of the page, including when its menu opens farther down.
+  const gradientTop = stage.querySelector(':scope > .reference-home[data-stack-home]') ? bounds.top * h / innerHeight : 0;
+  const source = background(ctx, stage, from, h, gradientTop);
+  const target = background(ctx, stage, to, h, gradientTop);
   const light = relief[to];
   const folds = Array.from({ length: 5 }, () => {
     const on = range(-.13, .32);
