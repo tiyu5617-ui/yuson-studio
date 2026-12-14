@@ -229,7 +229,9 @@ function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
   const featured = featuredIds.flatMap(id => {
     const item = covers.find(entry => entry.projectId === id && entry.type === 'image' && entry.src && !entry.hidden);
     const project = projects.find(entry => entry.id === id);
-    return item?.src && project ? [{ item, project, src: item.src }] : [];
+    if (!item?.src || !project) return [];
+    const poster = item.src === '/projects/work-gallery/eufy-c15.webp' ? '/projects/c15/c15-landscape-hero.webp' : item.src;
+    return [{ item, project, src: poster }];
   });
   if (!featured.length) return null;
 
@@ -237,7 +239,7 @@ function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
     <FeaturedWorkTitle language={language}/>
     <ul>
       {featured.map(({ item, project, src }) => {
-        const { id, title, year } = workProjectListing(project, language);
+        const { id, title } = workProjectListing(project, language);
         const path = `/project/${id}`;
         const { ratio, fit, x, y, cropZoom } = layerLayout(item, 'mobile');
         return <li key={id}>
@@ -246,7 +248,7 @@ function FeaturedWork({ language, go }: { language: Language; go: Navigate }) {
               <ProjectCoverMedia id={id} cover={withBasePath(src)} video={withBasePath(project.video)} active near={false} featured
                 position={`${x ?? 50}% ${y ?? 50}%`} fit={fit === 'contain' ? fit : 'cover'} cropZoom={cropZoom}/>
             </div>
-            <div className="home-mobile-work-caption"><span>{title}</span>{year && <span>{year}</span>}</div>
+            <div className="home-mobile-work-caption">{title}</div>
           </a>
         </li>;
       })}
