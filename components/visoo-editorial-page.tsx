@@ -15,32 +15,20 @@ const unit = (pixels: number) => `calc(${pixels} * var(--visoo-unit))`;
 // Each band owns its vertical spacing. Grid overlap is reserved for artwork and
 // captions that share a part of the composition in the source artboard.
 const desktopBands = [0, 676, 1977, 3047, 3863, 4600, 5650, 6480, 7070, 9340, 10450, 11712];
-const mobileBands = [0, 465, 960, 1700, 2054, 2600, 3000, 3835, 4180, 4880, 5175, 5671];
+type Band = { start: number; style: CSSProperties; layers: { layer: ArtboardLayer; style: CSSProperties }[] };
 
-function arrangeBands(board: Artboard, starts: number[], language: Language) {
-  return starts.map((start, index) => {
-    const end = starts[index + 1] ?? board.height;
+function arrangeDesktopBands(board: Artboard, language: Language): Band[] {
+  return desktopBands.map((start, index) => {
+    const end = desktopBands[index + 1] ?? board.height;
     const layers = board.layers.filter(({ at: [, y] }) => (index === 0 || y >= start) && y < end);
-    const growRows = board === mobileBoard || language === 'en';
-    function layerEnd(layer: ArtboardLayer) {
-      const [, y, , height] = layer.at;
-      const originalEnd = Math.min(end, y + height);
-      if (board !== mobileBoard || layer.kind !== 'text') return originalEnd;
-      const nextImage = layers.find(other =>
-        (other.kind === 'image' || other.kind === 'film') && other.at[1] > y);
-      // Give the copy its own track before the following image. A taller
-      // paragraph expands this track while keeping the gap below it.
-      return nextImage
-        ? Math.min(originalEnd, Math.max(y + 1, nextImage.at[1] - 8))
-        : originalEnd;
-    }
+    const layerEnd = ({ at: [, y, , height] }: ArtboardLayer) => Math.min(end, y + height);
     const lines = [...new Set([start, end, ...layers.flatMap(layer =>
       [Math.max(start, layer.at[1]), layerEnd(layer)])])].sort((a, b) => a - b);
     const rows = lines.slice(1).map((line, i) => {
       const gap = unit(line - lines[i]);
-      return growRows ? `minmax(${gap}, auto)` : gap;
+      return language === 'en' ? `minmax(${gap}, auto)` : gap;
     }).join(' ');
-    return { start, rows, layers: layers.map(layer => {
+    return { start, style: { gridTemplateRows: rows }, layers: layers.map(layer => {
       const [x, y, width, height] = layer.at;
       const rowStart = lines.indexOf(Math.max(start, y)) + 1;
       const rowEnd = lines.indexOf(layerEnd(layer)) + 1;
@@ -53,6 +41,75 @@ function arrangeBands(board: Artboard, starts: number[], language: Language) {
       return { layer, style };
     }) };
   });
+}
+
+const figureGap = 'var(--visoo-mobile-figure-gap)';
+const sectionGap = 'var(--visoo-mobile-section-gap)';
+
+// The larger pauses are part of the original mobile composition. Figure
+// captions use a shared gap and the copy no longer reserves a fixed row height.
+const mobileGaps: Record<number, number | string> = {
+  2: 66, 1: sectionGap, 9: sectionGap, 7: sectionGap,
+  6: figureGap, 15: 32, 16: figureGap, 17: 24, 20: 38,
+  18: figureGap, 19: 7, 23: 108, 21: figureGap,
+  24: 95, 25: 23, 26: figureGap, 27: sectionGap, 30: figureGap,
+  35: 90, 31: figureGap, 34: 22, 33: 71, 32: 66,
+  40: figureGap, 38: sectionGap, 37: 24, 39: figureGap,
+};
+
+function arrangeMobileBands(board: Artboard): Band[] {
+  const rows = new Map<number, ArtboardLayer[]>();
+  const background = board.layers.find(layer => layer.kind === 'fill');
+  for (const layer of board.layers) {
+    if (layer.kind === 'fill') continue;
+    const y = layer.at[1];
+    const row = rows.get(y);
+    if (row) row.push(layer);
+    else rows.set(y, [layer]);
+  }
+  return Array.from(rows, ([start, layers]) => {
+    const first = layers[0];
+    const gap = mobileGaps[first.z] ?? 0;
+    const spacing = typeof gap === 'number' ? unit(gap) : gap;
+    const isFooter = first.kind === 'text' && first.footer;
+    const style: CSSProperties = {
+      marginBlockStart: isFooter ? 0 : spacing,
+      backgroundColor: background && start >= background.at[1] ? background.color : undefined,
+      paddingBlock: isFooter ? `${spacing} ${unit(11)}` : undefined,
+    };
+    return { start, style, layers: layers.map(layer => {
+      const [x, y, width, height] = layer.at;
+      return { layer, style: {
+        gridRow: 1, marginInlineStart: unit(x), marginBlockStart: unit(Math.min(0, y)),
+        width: unit(width), '--layer-height': unit(height), zIndex: layer.z,
+      } as CSSProperties };
+    }) };
+  });
+}
+
+function MobileCopy({ layer, language }: {
+  layer: Extract<ArtboardLayer, { kind: 'text' }>; language: Language;
+}) {
+  const original = layer.runs.map(run => run[language]).join('');
+  const split = layer.mobileLead ? original.indexOf('\n') : -1;
+  const lead = split >= 0 ? original.slice(0, split) : '';
+  const body = (split >= 0 ? original.slice(split + 1) : original).trim();
+  const bodyColor = layer.runs.at(-1)?.color;
+  const finalPhrase = language === 'zh'
+    ? /(?:\p{Script=Han}[，。！？、；：）》”’」』]?){4}$/u
+    : /\S+[ \t]+\S+$/u;
+  return <>
+    {lead && <span className="visoo-mobile-lead" style={{ color: layer.runs[0].color }}>{lead}</span>}
+    {body.split(/\n{2,}/).map((paragraph, index) => {
+      const ending = paragraph.match(finalPhrase);
+      return <span className="visoo-mobile-paragraph" key={index} style={{ color: bodyColor }}>
+        {ending ? <>
+          {paragraph.slice(0, ending.index)}
+          <span className="visoo-mobile-ending">{ending[0]}</span>
+        </> : paragraph}
+      </span>;
+    })}
+  </>;
 }
 
 function ProductFilm({ asset, src, label, style }: {
@@ -71,13 +128,13 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
   const suffix = mobile ? 'mobile' : 'desktop';
   const filmLabel = zh ? 'VISOO 产品影片' : 'VISOO product film';
   const projectLink = project.links?.[0]?.url;
-  const bands = arrangeBands(board, mobile ? mobileBands : desktopBands, language);
+  const bands = mobile ? arrangeMobileBands(board) : arrangeDesktopBands(board, language);
 
   return <div className={`visoo-artboard visoo-artboard-${suffix}`}
     style={{ '--board-width': board.width } as CSSProperties}>
     <div className="visoo-artboard-canvas">
-      {bands.map(({ start, rows, layers }) => <section className="visoo-artboard-band" key={start}
-        style={{ gridTemplateRows: rows }}>
+      {bands.map(({ start, style: bandStyle, layers }) => <section className="visoo-artboard-band" key={start}
+        style={bandStyle}>
       {layers.map(({ layer, style }) => {
         const key = layer.z;
         if (layer.kind === 'fill') return <div key={key} className="visoo-layer visoo-fill"
@@ -100,9 +157,11 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
         const mobileRole = mobile ? layer.mobileRole ?? (layer.title ? 'title' : undefined) : undefined;
         const mobileSize = mobileRole ? `var(--visoo-mobile-${mobileRole}-size)` : undefined;
         return <Component key={key} className="visoo-layer visoo-artboard-copy" id={layer.title ? `visoo-title-${suffix}` : undefined}
+          data-mobile-type={mobileRole}
           style={{ ...style, textAlign: layer.center ? 'center' : 'left', fontSize: mobileSize ?? unit(layer.runs[0].size),
-            fontWeight: layer.runs[0].weight, lineHeight: mobileRole ? 1.55 : unit(layer.leading) }}>
-          {layer.runs.map((run, index) => <span key={index}
+            fontWeight: layer.runs[0].weight, lineHeight: mobileRole ? undefined : unit(layer.leading) }}>
+          {mobile && !layer.title && !layer.footer ? <MobileCopy layer={layer} language={language} /> :
+          layer.runs.map((run, index) => <span key={index}
             style={{ color: run.color, fontSize: mobileSize ? 'inherit' : unit(run.size), fontWeight: run.weight }}>
             {layer.title ? (projectLink
               ? <a title="VISOO · Behance" href={projectLink} target="_blank" rel="noreferrer">{title}</a>
