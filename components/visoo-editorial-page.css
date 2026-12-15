@@ -95,10 +95,38 @@ html[data-visoo-boot] body { background: #fff; }
     --visoo-mobile-label-size: clamp(14px, 3.6cqw, 15px);
     --visoo-mobile-caption-size: clamp(13px, 3.35cqw, 14px);
     --visoo-mobile-footer-size: 12px;
+    --visoo-mobile-paragraph-gap: 12px;
+    --visoo-mobile-figure-gap: clamp(14px, calc(16 * var(--visoo-unit)), 20px);
+    --visoo-mobile-section-gap: calc(51 * var(--visoo-unit));
   }
-  .visoo-artboard-mobile .visoo-artboard-copy { text-wrap: pretty; }
+  .visoo-artboard-mobile .visoo-artboard-copy {
+    white-space: normal;
+    line-height: 1.55;
+    letter-spacing: .005em;
+    line-break: strict;
+    text-wrap: pretty;
+  }
+  .visoo-artboard-mobile .visoo-artboard-copy:lang(zh) { letter-spacing: .015em; }
+  .visoo-artboard-mobile [data-mobile-type='body'] { line-height: 1.6; }
+  .visoo-artboard-mobile [data-mobile-type='title'],
+  .visoo-artboard-mobile [data-mobile-type='label'] { line-height: 1.4; }
   .visoo-artboard-mobile .visoo-artboard-copy span { line-height: inherit; }
-  .visoo-artboard-mobile .visoo-fill { align-self: stretch; height: auto; }
+  .visoo-mobile-lead,
+  .visoo-mobile-paragraph { display: block; }
+  .visoo-mobile-lead,
+  .visoo-artboard-mobile [data-mobile-type='label'] .visoo-mobile-paragraph {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .visoo-artboard-mobile .visoo-mobile-lead {
+    font-size: var(--visoo-mobile-label-size);
+    line-height: 1.4;
+    margin-block-end: var(--space-2);
+  }
+  .visoo-mobile-paragraph + .visoo-mobile-paragraph { margin-block-start: var(--visoo-mobile-paragraph-gap); }
+  .visoo-mobile-ending { white-space: nowrap; }
+  .visoo-artboard-mobile [data-mobile-type='caption'] { text-wrap: balance; }
+  .visoo-artboard-mobile [data-mobile-type='caption'] .visoo-mobile-lead { text-align: center; }
   .visoo-mobile-details {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -106,7 +134,9 @@ html[data-visoo-boot] body { background: #fff; }
     margin-block: 0;
     font-size: var(--visoo-mobile-caption-size);
     line-height: 1.55;
+    letter-spacing: .005em;
   }
+  .visoo-mobile-details:lang(zh) { letter-spacing: .015em; }
   .visoo-mobile-details > :nth-child(even) { text-align: end; }
   .visoo-mobile-details dt { color: #000; font-weight: 500; }
   .visoo-mobile-details dd {
