@@ -21,18 +21,29 @@ function arrangeBands(board: Artboard, starts: number[], language: Language) {
   return starts.map((start, index) => {
     const end = starts[index + 1] ?? board.height;
     const layers = board.layers.filter(({ at: [, y] }) => (index === 0 || y >= start) && y < end);
-    const lines = [...new Set([start, end, ...layers.flatMap(({ at: [, y, , height] }) =>
-      [Math.max(start, y), Math.min(end, y + height)])])].sort((a, b) => a - b);
-    // The Chinese grid uses the authored spacing. English tracks can grow for
-    // wrapped translations, without moving images off their horizontal guides.
+    const growRows = board === mobileBoard || language === 'en';
+    function layerEnd(layer: ArtboardLayer) {
+      const [, y, , height] = layer.at;
+      const originalEnd = Math.min(end, y + height);
+      if (board !== mobileBoard || layer.kind !== 'text') return originalEnd;
+      const nextImage = layers.find(other =>
+        (other.kind === 'image' || other.kind === 'film') && other.at[1] > y);
+      // Give the copy its own track before the following image. A taller
+      // paragraph expands this track while keeping the gap below it.
+      return nextImage
+        ? Math.min(originalEnd, Math.max(y + 1, nextImage.at[1] - 8))
+        : originalEnd;
+    }
+    const lines = [...new Set([start, end, ...layers.flatMap(layer =>
+      [Math.max(start, layer.at[1]), layerEnd(layer)])])].sort((a, b) => a - b);
     const rows = lines.slice(1).map((line, i) => {
       const gap = unit(line - lines[i]);
-      return language === 'en' ? `minmax(${gap}, auto)` : gap;
+      return growRows ? `minmax(${gap}, auto)` : gap;
     }).join(' ');
     return { start, rows, layers: layers.map(layer => {
       const [x, y, width, height] = layer.at;
       const rowStart = lines.indexOf(Math.max(start, y)) + 1;
-      const rowEnd = lines.indexOf(Math.min(end, y + height)) + 1;
+      const rowEnd = lines.indexOf(layerEnd(layer)) + 1;
       const style = {
         gridRow: `${rowStart} / ${rowEnd}`, marginInlineStart: unit(x),
         marginBlockStart: unit(Math.min(0, y - start)),
@@ -79,12 +90,20 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
         if (layer.kind === 'film') return project.video
           ? <ProductFilm key={key} asset={layer.asset} src={project.video} label={filmLabel} style={style} />
           : <img key={key} src={media(layer.asset)} className="visoo-layer visoo-image" style={style} alt={filmLabel} />;
+        if (layer.kind === 'details') return <dl key={key} className="visoo-layer visoo-mobile-details" style={style}>
+          {layer.entries.map(({ label, value }) => <div key={label.en}>
+            <dt>{label[language]}</dt>
+            <dd>{value[language]}</dd>
+          </div>)}
+        </dl>;
         const Component = layer.title ? 'h1' : layer.footer ? 'footer' : 'p';
+        const mobileRole = mobile ? layer.mobileRole ?? (layer.title ? 'title' : undefined) : undefined;
+        const mobileSize = mobileRole ? `var(--visoo-mobile-${mobileRole}-size)` : undefined;
         return <Component key={key} className="visoo-layer visoo-artboard-copy" id={layer.title ? `visoo-title-${suffix}` : undefined}
-          style={{ ...style, textAlign: layer.center ? 'center' : 'left', fontSize: unit(layer.runs[0].size),
-            fontWeight: layer.runs[0].weight, lineHeight: unit(layer.leading) }}>
+          style={{ ...style, textAlign: layer.center ? 'center' : 'left', fontSize: mobileSize ?? unit(layer.runs[0].size),
+            fontWeight: layer.runs[0].weight, lineHeight: mobileRole ? 1.55 : unit(layer.leading) }}>
           {layer.runs.map((run, index) => <span key={index}
-            style={{ color: run.color, fontSize: unit(run.size), fontWeight: run.weight }}>
+            style={{ color: run.color, fontSize: mobileSize ? 'inherit' : unit(run.size), fontWeight: run.weight }}>
             {layer.title ? (projectLink
               ? <a title="VISOO · Behance" href={projectLink} target="_blank" rel="noreferrer">{title}</a>
               : title) : layer.footer
