@@ -96,7 +96,7 @@ export function PortfolioHeader({ route, language, go, menu, onMenu, onLanguage,
       <img src={withBasePath('/media/yuson-wordmark.png')} width="408" height="144" alt=""/>
     </a>
     {home ? <HomeV5Navigation route={route} language={language} theme={home.theme} open={menu}
-      onOpen={home.onOpen} onLanguage={onLanguage} go={go} work={home.work} casePage={home.casePage}/> :
+      onOpen={home.onOpen} onLanguage={onLanguage} go={go} work={home.work}/> :
       <PortfolioActions language={language} menu={menu} onMenu={onMenu}/>}
     <div className="reference-header-tools">
       <PortfolioClock language={language}/>

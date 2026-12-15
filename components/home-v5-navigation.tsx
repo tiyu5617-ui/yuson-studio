@@ -117,11 +117,11 @@ function MobileSocials({ language }: { language: Language }) {
   </div>;
 }
 
-export function HomeV5Navigation({ route, language, theme, open, onOpen, onLanguage, go, work, casePage }: {
+export function HomeV5Navigation({ route, language, theme, open, onOpen, onLanguage, go, work }: {
   route: string;
   language: Language; theme: HomeTheme; open: boolean; onOpen: (value: boolean) => void;
   onLanguage: (language: Language) => void; go: Navigate;
-  work?: WorkViews; casePage?: boolean;
+  work?: WorkViews;
 }) {
   const panelId = useId();
   const navigation = useRef<HTMLElement>(null);
@@ -182,7 +182,7 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
           {open ? (zh ? '关闭菜单' : 'Close menu') : (zh ? '打开菜单' : 'Open menu')}
         </span>
       </button>
-      {!casePage && <HomePreferences language={language} theme={theme} onLanguage={onLanguage}/>}
+      <HomePreferences language={language} theme={theme} onLanguage={onLanguage}/>
     </div>
     <div className="home-v5-menu" id={panelId} inert={!open}
       onClick={event => { if (event.target === event.currentTarget) { onOpen(false); toggle.current?.focus(); } }}>
@@ -196,7 +196,7 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
           toggle.current?.focus({ preventScroll: true });
         }}/>}
       </div>
-      <HomePreferences language={language} theme={theme} onLanguage={onLanguage} mobile showTheme={!casePage}/>
+      <HomePreferences language={language} theme={theme} onLanguage={onLanguage} mobile/>
       <MobileSocials language={language}/>
     </div>
   </nav>;
