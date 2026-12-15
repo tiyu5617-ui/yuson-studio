@@ -343,13 +343,13 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     if (route.replace(/\/$/, '') === '/typography') return <TypographyGuide typography={typography}/>;
     return <div className={`portfolio reference-portfolio lang-${language}`}
       style={typographyVariables(typography, language) as CSSProperties} lang={language === 'zh' ? 'zh-CN' : 'en'}>
-    <div className="reference-stage" data-home-v5-theme={visooPage ? 'white' : sharedChrome ? homeTheme : undefined}
+    <div className="reference-stage" data-home-v5-theme={sharedChrome ? homeTheme : undefined}
       data-visoo-editorial={visooPage || undefined}
       data-work-editorial={showWork || undefined} data-archive-editorial={showArchive || undefined} data-about-editorial={showAbout || undefined}>
       <a className="skip-link" href="#main">{t.skip}</a>
       <PortfolioHeader route={showAbout ? '/about' : windowedCase || visooPage ? '/cases' : route} language={language} go={go} menu={menu} onMenu={() => setMenu(true)}
         onLanguage={changeLanguage}
-        home={sharedChrome ? { theme: visooPage ? 'white' : homeTheme, onOpen: setMenu, casePage: visooPage,
+        home={sharedChrome ? { theme: homeTheme, onOpen: setMenu, casePage: visooPage,
           work: showWork ? { mode: workMode, onMode: changeWorkMode } : undefined } : undefined}/>
       {showWork && <WorkPage language={language} go={go} mode={workMode}
         preview={homePreview?.page === 'work' ? homePreview.doc : undefined}/>}
