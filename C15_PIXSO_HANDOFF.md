@@ -9,6 +9,7 @@
 - 本次版本标签：`c15-pixso-editorial-20261217`
 - 上线提交：`781ef2b4d85fe6a06aab961fe25ed31b1e7cea82`（合并远端已发布历史；文件树与已测试的 `7d2aaee` 逐字节相同）
 - 上线标签：`live/c15-pixso-yuson-site-20261217`
+- 首次上线提交：`781ef2b4d85fe6a06aab961fe25ed31b1e7cea82`；后续补充提交：`25875cef68603921106ee853e10b759799c4c95f`（上方产品影片）与 `79fd69f68477fa36040a76999f400f8994e707ad`（移动导航升级，见文末）。
 - 状态：**2026-12-17 已按用户授权推送到 `origin/main` 并上线到 <https://yuson.site>；未改域名、服务器或部署配置。**
 
 ## 来源与范围
@@ -47,9 +48,9 @@
 
 ### 4. 素材与自动充电视频
 
-- 新素材全部放在 `public/projects/c15/pixso/`，不覆盖旧图，共 20 个高清 WebP + 1 个原始 MP4，约 14.3 MB：
+- 新素材全部放在 `public/projects/c15/pixso/`，不覆盖旧图，共 20 个高清 WebP + 2 个原始 MP4，约 15.3 MB：
   - `hero-side.webp` ← 6:9；`hero-mobile.webp` ← 25:160
-  - `film-product.webp` ← 8:27（静帧）；`vision-studio.webp` ← 8:25；`research-positioning.webp` ← 8:5
+  - `film-product.webp` ← 8:27（poster）；`film-product.mp4` ← 同一层引用的原始动画；`vision-studio.webp` ← 8:25；`research-positioning.webp` ← 8:5
   - `reference-language.webp` ← 8:6；`reference-moodboard.webp` ← 8:7；`sketches-desktop.webp` ← 8:24；`sketches-mobile.webp` ← 25:181；`structure-studies.webp` ← 8:16；`form-studio.webp` ← 6:29
   - `detail-controls.webp` ← 8:26；`detail-vision.webp` ← 25:93；`station-cover.webp` ← 8:31；`station-base.webp` ← 8:32；`station-docked.webp` ← 8:33
   - `field-main.webp` ← 8:45；`field-detail-control.webp` ← 8:43；`field-detail-wheel.webp` ← 8:44
@@ -57,15 +58,18 @@
 - **自动充电是真实视频，不是静帧。** Pixso 的 `25:94` 是「eufy-C15-回桩充电」视频层（桌面/手机引用同一个原始视频），MCP 只能导出截图；从 Pixso 本机缓存取回它引用的原始文件，已核对为 3840×1874、8.55 秒、与节点素材尺寸一致。原始 MP4 原样保存为 `film-docking.mp4`（未重编码），`film-docking.webp` 仅作 poster。
 - 原始录制文件含左右黑边、底部录屏控件/Y logo，Pixso 自己的裁剪把有效画面映射为原视频的 `x=319, y=0, w=3248, h=1694`。页面用外层 `figure` 的 `overflow:hidden`、`aspect-ratio:1371/715` 和内层视频 `width:118.2266%; left:-9.82143%; top:0` 完成同样裁切，黑边/水印不进入成品；桌面展示宽 1040，手机 291，均与 VISOO 的内容列一致。
 - `<video>` 使用 `autoPlay muted loop playsInline preload="metadata" disablePictureInPicture`，无可见原生控件、无黑边。浏览器实测同源 5178 的 MP4 返回 200 `video/mp4`；桌面/手机自动播放 `paused=false`，1.4 秒内进度正常前进并循环回绕。
-- 上方首批 `film-product` 仍为 Pixso 视频层静帧（没有取得其对应动画原文件）；本次用户指定要动的自动充电段已改为动态视频。
+- **上方「产品影片」也是真实视频。** 用户指出后重新核对 Pixso DSL：桌面 `8:27` 与手机 `25:169` 为同一个 `VIDEO` 层，引用原片 `60adcac48c6d3f439d086e24ba61d7e6.mp4`（Pixso hash `3a0f2b4e…`，1280×720，5.061995 秒，`originalImageWidth:1280 / originalImageHeight:720`，`imageScaleMode:FILL`）。从 Pixso 本机缓存 `Cache_Data/f_0016fc` 取回完整原始 MP4（1,020,674 字节，sha256 `319A05C9D46E5CD93A46D5E297D6799108BE90E39CF05ACAB7DC59B2BC6EE66B`），原样保存为 `film-product.mp4`。这是独立的第二段视频，不是下方回充视频。逐帧核对为暗色影棚中 C15 的连续运镜：前视→俯视→STOP 按键特写→回到前视，画面干净无录屏 UI/黑边。
+- `film-product` 现为 16:9 的 `<video autoPlay muted loop playsInline preload="metadata" poster="…/film-product.webp">`，沿用同一 VISOO 主栏：桌面 `x195/w1040/h585`，手机 `w291/h163.7`；5.06 秒循环。两段影片同时进入视口后均自动播放；浏览器实测均 `paused=false`、进度前进，上方影片跨过 5.06 秒边界回绕，下方跨 8.55 秒边界回绕。
+- 追加修正后的全页 QA：桌面/手机 × zh/en 均无 console/page error、无缺失或变形图片（17/15 张静态图全加载）、无文字越界；两段影片均 `muted=true, loop=true, autoplay=true, playsInline=true`。上方产品影片原生尺寸 1280×720，下方回充影片原始尺寸 3840×1874；首版时曾将上方误留为静帧，现已纠正。
+- **2026-12-17 16:01** 推送 `25875ce` 后 GitHub Pages run `50005671647` 与 EdgeOne run `50005671664`（attempt 1）均成功；线上更新为 `index-BJifCSh7.js / index-CHGKXqZo.css`，EdgeOne 实际验证两段影片均自动播放。后续 `79fd69f` 的移动导航发布继续保留并复验了这两段视频。
 
 ## 验证记录
 
 - 构建：`node scripts/build-preview.mjs` 成功，更新 `dist/client`；5178 返回新的 `index-C0YFymyH.js`（最终构建）与 `index-CAGhxTZr.css`，新素材 URL 均 200。`node scripts/build-pages.mjs` 生产静态构建也成功。仅有既有的大 chunk 提示。
 - 浏览器 QA（Chromium，1440×900 / 390×844，zh / en，共 4 组）：无 console/page error、无缺失/未加载图片、无变形、无文字越界；视频 4 组均 `paused=false`、`muted=true`、`loop=true`、`autoplay=true`。截图与原始 metrics 在 DSH 临时目录 `…\yuson-mower-review\v2`，未放入仓库。
 - 多宽度：1920、1600、1440、1280、1024、900、844×390、768、760、430、390、360、320；所有被检查的可见文字/图像均无越界、无缺图、无变形，文档无横向滚动。>760 与 VISOO 一样按桌面图版缩放；≤760 用手机图版。实际坐标示例：1440 时标题 x340、导语 x720、宽图 x195/1040；390 时标题 x48、正文 x48、宽图宽291；1920 时按 1.333 倍得到标题 x453.3、宽图 x260/1386.7，与 VISOO 的缩放测量一致。
-- VISOO 未变：修改前后在 desktop-zh、desktop-en、mobile-zh、mobile-en 的顶部截图逐字节一致（sha256 前 12 位分别 `d7301b4e715a`、`c11eb075e273`、`b93d94e6b573`、`08f4f5d69373`）。
-- 交互回归通过：桌面共享黑色胶囊（270×39，x585/y16，rgb(11,12,13)）；菜单打开/关闭；主题 gradient→white→gradient；中文→EN→中文及 localStorage；页头滚动隐藏/恢复；手机顶部浅色页头、滚动到白底恢复黑色、回顶恢复浅色；手机菜单毛玻璃及 Escape；Work 封面点击进入 C15 整页；MOCA 仍打开旧窗口。
+- 首版时 VISOO 顶部截图修改前后逐字节一致（sha256 前 12 位分别 `d7301b4e715a`、`c11eb075e273`、`b93d94e6b573`、`08f4f5d69373`）；这是 C15 内容上线时的回归记录。之后按新需求更换了全站品牌 Logo 与移动导航，见 [MOBILE_NAVIGATION_HANDOFF.md](MOBILE_NAVIGATION_HANDOFF.md)。
+- 首版交互回归通过：桌面共享黑色胶囊（270×39，x585/y16，rgb(11,12,13)）；菜单打开/关闭；主题 gradient→white→gradient；中文→EN→中文及 localStorage；页头滚动隐藏/恢复；手机顶部浅色页头、滚动到白底恢复黑色、回顶恢复浅色；手机旧版菜单玻璃遮罩与 Escape；Work 封面点击进入 C15 整页；MOCA 仍打开旧窗口。手机菜单现已按后续需求更新为无模糊的纸白裁切动画，旧版毛玻璃不再使用。
 - `eslint` 只检查本次相关 TSX/TS：0 error，1 个既有 `@next/next/no-img-element` warning（站点本来就原生 img + WebP）。全文件 `portfolio-system.tsx` 等仍有既有 hooks 规则 error，不在本次新增逻辑。
 - `tsc --noEmit`：9 个既有错误，全部在未改文件 `components/kobo-study.tsx`、`lib/home-entrance.ts`、`lib/site-content.ts`、`vite.config.ts`；本次改动文件 0 个 TS 错误（构建也通过）。
 - `node --test tests/*.test.mjs`：19 项中 18 通过、1 个既有 `portfolio-contract.test.mjs` 失败（Node 原生类型剥离无法解析 `lib/projects.ts` 的无扩展名 `./carebene-story` 导入），与本次改动无关。
