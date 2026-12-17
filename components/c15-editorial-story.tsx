@@ -93,10 +93,13 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
           <p className="c15-colophon">{copy.colophon}</p>
         </section>
 
-        {plate('film-product', 2098, 1180,
-          t('暗色场景中行驶的 eufy C15 产品影片静帧',
-            'Product film still of eufy C15 driving in a dark studio setting'),
-          'c15-film-product')}
+        <figure className="c15-figure c15-film-product">
+          <video className="c15-product-video" src={withBasePath(root + 'film-product.mp4')} poster={withBasePath(root + 'film-product.webp')}
+            width={1280} height={720} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture
+            aria-label={t('eufy C15 在暗色影棚中行驶的产品影片', 'Product film of eufy C15 driving in a dark studio setting')}>
+            {t('您的浏览器不支持视频播放。', 'Your browser does not support video playback.')}
+          </video>
+        </figure>
 
         {plate('vision-studio', 2098, 2806,
           t('eufy C15 正面特写：深蓝渐变背景下的视觉感知模组、散热格栅与 eufy 标志',
