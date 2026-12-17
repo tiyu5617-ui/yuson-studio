@@ -11,6 +11,7 @@ import './visoo-editorial-page.css';
 
 const media = (asset: string) => withBasePath('/projects/visoo/pixso-layout/' + asset);
 const unit = (pixels: number) => `calc(${pixels} * var(--visoo-unit))`;
+const isSecondaryTone = (color: string) => color.toLowerCase() === '#646866' || color.toLowerCase() === '#6b6b6b';
 
 // Each band owns its vertical spacing. Grid overlap is reserved for artwork and
 // captions that share a part of the composition in the source artboard.
@@ -99,10 +100,10 @@ function MobileCopy({ layer, language }: {
     ? /(?:\p{Script=Han}[，。！？、；：）》”’」』]?){4}$/u
     : /\S+[ \t]+\S+$/u;
   return <>
-    {lead && <span className="visoo-mobile-lead" style={{ color: layer.runs[0].color }}>{lead}</span>}
+    {lead && <span className={`visoo-mobile-lead${isSecondaryTone(layer.runs[0].color) ? ' is-muted' : ''}`} style={{ color: layer.runs[0].color }}>{lead}</span>}
     {body.split(/\n{2,}/).map((paragraph, index) => {
       const ending = paragraph.match(finalPhrase);
-      return <span className="visoo-mobile-paragraph" key={index} style={{ color: bodyColor }}>
+      return <span className={`visoo-mobile-paragraph${isSecondaryTone(bodyColor ?? '') ? ' is-muted' : ''}`} key={index} style={{ color: bodyColor }}>
         {ending ? <>
           {paragraph.slice(0, ending.index)}
           <span className="visoo-mobile-ending">{ending[0]}</span>
@@ -161,7 +162,7 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
           style={{ ...style, textAlign: layer.center ? 'center' : 'left', fontSize: mobileSize ?? unit(layer.runs[0].size),
             fontWeight: layer.runs[0].weight, lineHeight: mobileRole ? undefined : unit(layer.leading) }}>
           {mobile && !layer.title && !layer.footer ? <MobileCopy layer={layer} language={language} /> :
-          layer.runs.map((run, index) => <span key={index}
+          layer.runs.map((run, index) => <span key={index} className={`visoo-copy-run${isSecondaryTone(run.color) ? ' is-muted' : ''}`}
             style={{ color: run.color, fontSize: mobileSize ? 'inherit' : unit(run.size), fontWeight: run.weight }}>
             {layer.title ? (projectLink
               ? <a title="VISOO · Behance" href={projectLink} target="_blank" rel="noreferrer">{title}</a>

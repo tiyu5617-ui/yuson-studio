@@ -1,0 +1,235 @@
+/* Unified case-detail theme layer. Color and surface tokens only: image/video pixels,
+   typography metrics, layout, order and spacing stay owned by each case stylesheet. */
+.reference-stage[data-case-theme] {
+  --case-duration: 400ms;
+  --case-stage-solid: #fafafa;
+  --case-stage-image: none;
+  --case-paper: #fff;
+  --case-card: #f3f4f3;
+  --case-ink: #191b1a;
+  --case-muted: #585d59;
+  --case-control: #eceeec;
+  --story-rule: #e2e4e3;
+  --case-reader-shell: #f4f5f2;
+  --case-reader-paper: #fbfbfa;
+  --case-reader-ink: #202120;
+  --case-reader-muted: #575b57;
+  --case-reader-card: #eff0ee;
+  --case-reader-control: #e6e9e5;
+  --case-reader-band: linear-gradient(180deg, #fff, #f6f7f5);
+  --case-scroll-thumb: #b5b9b4;
+  --case-focus: #4d5551;
+  --case-window-border: rgb(255 255 255 / .6);
+  --case-window-shadow: 0 22px 72px rgb(6 15 16 / .27), 0 2px 7px rgb(6 15 16 / .12);
+  --case-backdrop: rgb(15 25 30 / .14);
+  --case-thumb-idle: .4;
+  --case-swatch-rule: rgb(25 27 26 / .15);
+  --case-swatch-ring: #606865;
+  --case-swatch-selected: rgb(25 27 26 / .09);
+  background-color: var(--case-stage-solid);
+  color: var(--case-ink);
+  color-scheme: light;
+  transition: background-color var(--case-duration) ease, color var(--case-duration) ease;
+}
+:root[data-home-theme=gradient] .reference-stage[data-case-theme] {
+  --case-stage-solid: #b4c1c4;
+  --case-stage-image: var(--home-default-gradient);
+  /* A light frosted sheet lets the default site gradient remain visible without putting copy on raw dark teal. */
+  --case-paper: rgb(245 248 247 / .82);
+  --case-card: rgb(228 237 235 / .58);
+  --case-ink: #172528;
+  --case-muted: #40575a;
+  --case-control: rgb(23 37 40 / .085);
+  --story-rule: rgb(23 37 40 / .16);
+  --case-reader-shell: rgb(244 248 247 / .68);
+  --case-reader-paper: rgb(247 250 249 / .66);
+  --case-reader-ink: #172528;
+  --case-reader-muted: #3f5558;
+  --case-reader-card: rgb(226 235 233 / .62);
+  --case-reader-control: rgb(23 37 40 / .10);
+  --case-reader-band: linear-gradient(180deg, rgb(253 254 253 / .80), rgb(238 244 243 / .58));
+  --case-scroll-thumb: rgb(23 37 40 / .28);
+  --case-focus: #2f5c54;
+  --case-window-border: rgb(255 255 255 / .58);
+  --case-window-shadow: 0 24px 76px rgb(14 30 34 / .24), 0 2px 8px rgb(14 30 34 / .12);
+  --case-backdrop: linear-gradient(180deg, rgb(31 42 45 / .78), rgb(116 141 146 / .48));
+  --case-thumb-idle: .5;
+  --case-swatch-rule: rgb(23 37 40 / .16);
+  --case-swatch-ring: #426261;
+  --case-swatch-selected: rgb(23 37 40 / .10);
+}
+:root[data-home-theme=black] .reference-stage[data-case-theme] {
+  --case-stage-solid: #101010;
+  --case-stage-image: none;
+  --case-paper: #101112;
+  --case-card: #1b1e20;
+  --case-ink: #ededed;
+  --case-muted: #a6adaa;
+  --case-control: rgb(237 237 237 / .10);
+  --story-rule: rgb(237 237 237 / .17);
+  --case-reader-shell: #111314;
+  --case-reader-paper: #141617;
+  --case-reader-ink: #f0f0ee;
+  --case-reader-muted: #aab1ae;
+  --case-reader-card: #1c1f21;
+  --case-reader-control: rgb(237 237 237 / .13);
+  --case-reader-band: linear-gradient(180deg, #1a1d1f, #151719);
+  --case-scroll-thumb: rgb(237 237 237 / .30);
+  --case-focus: #9bc9be;
+  --case-window-border: rgb(237 237 237 / .15);
+  --case-window-shadow: 0 26px 84px rgb(0 0 0 / .58), 0 2px 8px rgb(0 0 0 / .42);
+  --case-backdrop: rgb(3 5 6 / .68);
+  --case-thumb-idle: .46;
+  --case-swatch-rule: rgb(237 237 237 / .20);
+  --case-swatch-ring: #aab8b2;
+  --case-swatch-selected: rgb(237 237 237 / .14);
+  color-scheme: dark;
+}
+
+/* Only full editorial pages paint the default gradient as a fixed backdrop. Dialog pages use the existing blurred cover behind the window. */
+.reference-stage[data-case-theme]:not(:has(.case-viewer-window[open])) {
+  background-color: var(--case-stage-solid);
+  background-image: var(--case-stage-image);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* ── VISOO / C15 / NAVOS: full-page editorial family ───────────────────────── */
+.reference-stage[data-case-theme] > .visoo-page {
+  background: var(--case-paper) !important;
+  color: var(--case-ink);
+  transition: background-color var(--case-duration) ease, color var(--case-duration) ease;
+}
+.reference-stage[data-case-theme] > .visoo-page.c15-page { background: transparent !important; }
+.reference-stage[data-case-theme] .c15-artboard { background: transparent !important; }
+.reference-stage[data-case-theme] .c15-book {
+  background: var(--case-paper) !important;
+  color: var(--case-ink) !important;
+  transition: background-color var(--case-duration) ease, color var(--case-duration) ease;
+}
+.reference-stage[data-case-theme] .c15-book :is(.c15-project-title, .c15-overview-lead, .c15-fact dt, .c15-field-caption h2, .c15-charging-caption) { color: var(--case-ink) !important; }
+.reference-stage[data-case-theme] .c15-book :is(.c15-overview-body, .c15-fact dd, .c15-colophon, .c15-detail-note, .c15-field-caption p, .c15-reflection) { color: var(--case-muted) !important; }
+
+.reference-stage[data-case-theme] .visoo-page .visoo-artboard-copy { color: var(--case-ink) !important; }
+.reference-stage[data-case-theme] .visoo-page .visoo-copy-run { color: var(--case-ink) !important; }
+.reference-stage[data-case-theme] .visoo-page :is(.visoo-mobile-lead, .visoo-mobile-paragraph) { color: var(--case-ink) !important; }
+.reference-stage[data-case-theme] .visoo-page :is(.visoo-copy-run.is-muted, .visoo-mobile-paragraph.is-muted, .visoo-mobile-lead.is-muted) { color: var(--case-muted) !important; }
+.reference-stage[data-case-theme] .visoo-page .visoo-artboard-copy .visoo-mobile-details dt { color: var(--case-ink) !important; }
+.reference-stage[data-case-theme] .visoo-page .visoo-artboard-copy .visoo-mobile-details dd { color: var(--case-muted) !important; }
+.reference-stage[data-case-theme] .visoo-page .visoo-fill { background-color: var(--case-card) !important; }
+.reference-stage[data-case-theme] .visoo-page .visoo-next-link { background: var(--case-paper); color: var(--case-ink); }
+
+.reference-stage[data-case-theme] .nvxa-page { background: var(--case-paper) !important; color: var(--case-ink); transition: background-color var(--case-duration) ease, color var(--case-duration) ease; }
+.reference-stage[data-case-theme] .nvxa-canvas { background: transparent !important; color: var(--case-ink); }
+.reference-stage[data-case-theme] .nvxa-bg { background-color: var(--case-paper) !important; }
+.reference-stage[data-case-theme] .nvxa-desk .nvxa-txt,
+.reference-stage[data-case-theme] .nvxa-mob .nvxa-txt { color: var(--case-ink) !important; }
+.reference-stage[data-case-theme] .nvxa-txt.nvxa-body { color: var(--case-muted) !important; }
+.reference-stage[data-case-theme] .nvxa-facts span { color: var(--case-ink) !important; }
+.reference-stage[data-case-theme] .nvxa-facts p { color: var(--case-muted) !important; }
+/* The image and film rectangles retain their authored black/light studio grounds. */
+
+/* ── Windowed reader cases: MOCA / Qinliy / Origo / MOVA / Hyperpet / Carebene ─ */
+.reference-stage[data-case-theme] .case-viewer-window {
+  --case-paper: var(--case-reader-card);
+  --case-card: var(--case-reader-card);
+  --case-ink: var(--case-reader-ink);
+  --case-muted: var(--case-reader-muted);
+  --viewer-paper: var(--case-reader-paper);
+  --viewer-ink: var(--case-reader-ink);
+  --viewer-muted: var(--case-reader-muted);
+  background: var(--case-reader-shell) !important;
+  color: var(--case-reader-ink) !important;
+  border-color: var(--case-window-border) !important;
+  box-shadow: var(--case-window-shadow) !important;
+  transition: background-color var(--case-duration) ease, border-color var(--case-duration) ease, color var(--case-duration) ease;
+}
+.reference-stage[data-case-theme] .case-viewer-window::backdrop { background: var(--case-backdrop); }
+.reference-stage[data-case-theme] .case-viewer-window .case-viewer {
+  background: var(--case-reader-paper);
+  color: var(--case-reader-ink);
+  transition: background-color var(--case-duration) ease, color var(--case-duration) ease;
+}
+.reference-stage[data-case-theme] .case-viewer-window .case-viewer:has(.case-reader) {
+  --viewer-paper: var(--case-reader-paper);
+  --viewer-ink: var(--case-reader-ink);
+  --viewer-muted: var(--case-reader-muted);
+}
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-band {
+  background: var(--case-reader-band) !important;
+  border-bottom-color: var(--story-rule) !important;
+  color: var(--case-reader-ink);
+  transition: background var(--case-duration) ease, border-color var(--case-duration) ease;
+}
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-band :is(.case-viewer-identity h1, .case-viewer-identity h1 span) { color: var(--case-reader-ink); }
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-band :is(.case-viewer-identity p, .reference-language button) { color: var(--case-reader-muted); }
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-band .reference-language button[aria-pressed=true] { color: var(--case-reader-ink); }
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-band .reference-language button[aria-pressed=true]::before { background: var(--case-reader-control); }
+.reference-stage[data-case-theme] .case-viewer-window :is(.case-reader-index button:focus-visible, .case-reader-scroll:focus-visible, .case-reader-credits a:focus-visible) { outline-color: var(--case-focus); }
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-scroll { scrollbar-color: var(--case-scroll-thumb) transparent; }
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-index img { opacity: var(--case-thumb-idle); }
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-index button:is([aria-current], :focus-visible) img { opacity: 1; }
+@media (hover:hover) and (pointer:fine) {
+  .reference-stage[data-case-theme] .case-viewer-window .case-reader-index button:hover img { opacity: .78; }
+  .reference-stage[data-case-theme] .case-viewer-window .case-reader-index button[aria-current]:hover img { opacity: 1; }
+}
+.reference-stage[data-case-theme] .case-viewer-window .case-album { --album-muted: var(--case-muted); }
+.reference-stage[data-case-theme] .case-viewer-window .case-reader-content .project-case-video { background: var(--case-card); }
+/* Restore movie stages whose black ground is part of the authored art direction. */
+.reference-stage[data-case-theme] .case-viewer-window .moca-assembly .project-case-video { background: #191919; }
+.reference-stage[data-case-theme] .case-viewer-window .origo-story #story-film .project-case-video { background: #090b10; }
+.reference-stage[data-case-theme] .case-viewer-window .moca-field-demos .moca-motion-preview { background: #171717; }
+
+/* Existing themes stay in place; the new toolbar simply exposes them inside reader cases. */
+.case-window-theme.home-v5-swatches {
+  --home-nav-rule: var(--case-swatch-rule);
+  --home-nav-ring: var(--case-swatch-ring);
+  --home-nav-selected: var(--case-swatch-selected);
+  gap: 3px;
+  padding-inline: 6px 0;
+  border-inline-start-color: var(--home-nav-rule);
+}
+.case-window-theme.home-v5-swatches button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+}
+.case-window-theme.home-v5-swatches button > span {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+}
+.case-reader-band .case-window-theme.home-v5-swatches button:focus-visible { outline: 1px solid var(--case-focus); outline-offset: -3px; }
+:root[data-home-theme=black] .case-window-theme.home-v5-swatches button > span { border-color: #929d98; }
+
+/* Keep every transition quiet for motion-sensitive visitors. */
+@media (prefers-reduced-motion:reduce) {
+  .reference-stage[data-case-theme],
+  .reference-stage[data-case-theme] > .visoo-page,
+  .reference-stage[data-case-theme] .c15-book,
+  .reference-stage[data-case-theme] .case-viewer-window,
+  .reference-stage[data-case-theme] .case-viewer-window .case-viewer,
+  .reference-stage[data-case-theme] .case-viewer-window .case-reader-band { transition: none; }
+}
+
+/* Reader chrome: desktop third column; compact cases get a second toolbar row rather than cramping the title. */
+@media (min-width:761px) {
+  .case-viewer .case-reader-band { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; }
+  .case-reader-band .case-window-theme.home-v5-swatches { align-self: center; margin-inline-start: 3px; }
+  .case-reader-band .case-window-theme.home-v5-swatches button { inline-size: 26px; block-size: 32px; }
+}
+@media (max-width:760px) {
+  .case-viewer .case-reader-band:has(.case-window-theme) {
+    grid-template: auto auto / minmax(0, 1fr) auto;
+    row-gap: 0;
+    padding-bottom: 3px;
+  }
+  .case-reader-band .case-window-theme.home-v5-swatches { grid-column: 1 / -1; justify-self: end; margin-block-start: -3px; }
+  .case-reader-band .case-window-theme.home-v5-swatches button { inline-size: 36px; block-size: 32px; }
+  .case-reader-band .case-window-theme.home-v5-swatches button > span { inline-size: 15px; block-size: 15px; }
+}

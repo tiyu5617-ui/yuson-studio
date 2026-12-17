@@ -214,6 +214,17 @@ function HomePreferences({ language, theme, onLanguage, mobile, showTheme = true
   </div>;
 }
 
+/** Reusable three-state theme control for surfaces outside the home header (case reader toolbar). */
+export function ThemeSwatches({ language, className = '' }: { language: Language; className?: string }) {
+  const theme = useHomeTheme();
+  const zh = language === 'zh';
+  return <div className={`home-v5-swatches ${className}`.trim()} role="group" aria-label={zh ? '页面背景' : 'Page background'}>
+    {themes.map((choice, index) => <button key={choice} type="button" data-swatch={choice}
+      aria-label={themeLabels[language][index]} title={themeLabels[language][index]}
+      aria-pressed={theme === choice} onClick={event => selectTheme(choice, event.currentTarget, false)}><span/></button>)}
+  </div>;
+}
+
 export function WorkViewButtons({ language, work, afterSelect }: {
   language: Language; work: WorkViews; afterSelect?: () => void;
 }) {

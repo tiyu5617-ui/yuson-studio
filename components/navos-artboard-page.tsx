@@ -105,7 +105,7 @@ function Desktop({ zh }: { zh: boolean }) {
       <div><span>{t('designers')}</span><p>{t('designersV')}</p></div>
       <div><span>{t('contribution')}</span><p>{t('contributionV')}</p></div>
     </div>
-    <Txt W={W} H={H} x={665} y={1059} w={260} size={10} line={15} color="#646867">{t('credit')}</Txt>
+    <Txt W={W} H={H} x={665} y={1059} w={260} size={10} line={15} color="#646867" className="nvxa-body">{t('credit')}</Txt>
     <Film W={W} H={H} x={36} y={1117} w={1375} h={774} zh={zh}/>
     <Txt W={W} H={H} x={387} y={3672} w={629} size={14} line={23} color="#646867" className="nvxa-body">{t('research')}</Txt>
     <Txt W={W} H={H} x={206} y={5568} w={988} size={14} line={23} color="#646867" className="nvxa-body">{t('ergonomics')}</Txt>

@@ -6,6 +6,7 @@ import type { Language } from '@/lib/project-translations';
 import { CaseViewerWindow } from './case-viewer-window';
 import { useCaseThumbnails, type CaseThumbnail } from './case-thumbnails';
 import { PortfolioLanguage } from './reference-chrome';
+import { ThemeSwatches } from './home-v5-navigation';
 import './visoo-case-viewer.css';
 import './case-reading.css';
 
@@ -39,6 +40,7 @@ export function CaseViewer({ projectId, title, year, category, zh, thumbnails, o
         </div>
       </div>
       <PortfolioLanguage language={zh ? 'zh' : 'en'} onLanguage={onLanguage}/>
+      <ThemeSwatches language={zh ? 'zh' : 'en'} className="case-window-theme"/>
     </header>}>
     <div className="case-reader" data-unindexed={thumbnails.length === 0 || undefined}>
       {thumbnails.length > 0 && <nav ref={index} className="case-reader-index" aria-label={zh ? '案例缩略图' : 'Case study thumbnails'}>
