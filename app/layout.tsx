@@ -27,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           if (['', '/about', '/archive', '/cases', '/contact', '/resume'].includes(route)) {
             document.documentElement.setAttribute('data-home-boot', '');
           }
-          if (route === '/project/visoo' || route === '/cases/visoo') {
+          if (route === '/project/visoo' || route === '/cases/visoo' || route === '/project/eufy-c15' || route === '/cases/eufy-c15') {
             document.documentElement.setAttribute('data-visoo-boot', '');
           }
           if (!route && matchMedia('(max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse)').matches) {

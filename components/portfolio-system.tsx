@@ -5,6 +5,7 @@ import { projects } from '@/lib/projects';
 import type { Language } from '@/lib/project-translations';
 import { CaseStudy } from '@/components/case-study';
 import { VisooEditorialPage } from '@/components/visoo-editorial-page';
+import { C15EditorialPage } from '@/components/c15-editorial-story';
 import { AboutPage } from '@/components/about-page';
 import { usePageScroll } from '@/components/use-page-scroll';
 import { projectRoute } from '@/lib/reference-interactions';
@@ -115,13 +116,15 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const navigationRef = useRef<((path: string, source?: HTMLElement | null, origin?: ClickOrigin, history?: 'pop') => void) | null>(null);
     const t = labels[language], project = projects.find(item => route === `/project/${item.id}`);
     const visooPage = project?.id === 'visoo';
-    const windowedCase = Boolean(project && !visooPage);
+    const c15Page = project?.id === 'eufy-c15';
+    const editorialPage = visooPage || c15Page;
+    const windowedCase = Boolean(project && !editorialPage);
     const caseOrigin = windowedCase && typeof window !== 'undefined' ? window.history.state?.caseOrigin : undefined;
     const showAbout = route === '/about' || caseOrigin === '/about';
     const showHome = !project && route !== '/archive' && route !== '/cases' && !showAbout;
     const showWork = route === '/cases' || caseOrigin === '/cases';
     const showArchive = route === '/archive';
-    const sharedChrome = showHome || showWork || showArchive || showAbout || visooPage;
+    const sharedChrome = showHome || showWork || showArchive || showAbout || editorialPage;
     const homeTheme = useHomeTheme();
     const dialogMenu = menu && !sharedChrome;
     useEffect(() => {
@@ -131,7 +134,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         visooHero.current = hero;
         void hero.decode().catch(() => { visooHero.current = null; });
     }, [route]);
-    usePageScroll(route === '/archive' || route === '/cases' || showAbout || menu || visooPage ? '/' : route);
+    usePageScroll(route === '/archive' || route === '/cases' || showAbout || menu || editorialPage ? '/' : route);
     useEffect(() => {
         document.documentElement.removeAttribute('data-visoo-boot');
         if (!sharedChrome) return;
@@ -237,7 +240,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         clearEditorialState(root);
 
         const destination = projects.find(item => path === `/project/${item.id}`);
-        const opensWindow = Boolean(destination && destination.id !== 'visoo');
+        const opensWindow = Boolean(destination && destination.id !== 'visoo' && destination.id !== 'eufy-c15');
         const homeOpener = source?.closest<HTMLElement>('[data-home-case-opener]')?.dataset.homeCaseOpener;
         const coverFrame = homeOpener && source?.closest('.home-stack-stage')
             ?.querySelector<HTMLElement>('.home-stack-card[data-depth="0"]');
@@ -344,12 +347,12 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     return <div className={`portfolio reference-portfolio lang-${language}`}
       style={typographyVariables(typography, language) as CSSProperties} lang={language === 'zh' ? 'zh-CN' : 'en'}>
     <div className="reference-stage" data-home-v5-theme={sharedChrome ? homeTheme : undefined}
-      data-visoo-editorial={visooPage || undefined}
+      data-visoo-editorial={editorialPage || undefined}
       data-work-editorial={showWork || undefined} data-archive-editorial={showArchive || undefined} data-about-editorial={showAbout || undefined}>
       <a className="skip-link" href="#main">{t.skip}</a>
-      <PortfolioHeader route={showAbout ? '/about' : windowedCase || visooPage ? '/cases' : route} language={language} go={go} menu={menu} onMenu={() => setMenu(true)}
+      <PortfolioHeader route={showAbout ? '/about' : windowedCase || editorialPage ? '/cases' : route} language={language} go={go} menu={menu} onMenu={() => setMenu(true)}
         onLanguage={changeLanguage}
-        home={sharedChrome ? { theme: homeTheme, onOpen: setMenu, casePage: visooPage,
+        home={sharedChrome ? { theme: homeTheme, onOpen: setMenu, casePage: editorialPage,
           work: showWork ? { mode: workMode, onMode: changeWorkMode } : undefined } : undefined}/>
       {showWork && <WorkPage language={language} go={go} mode={workMode}
         preview={homePreview?.page === 'work' ? homePreview.doc : undefined}/>}
@@ -359,6 +362,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         initialStackItem={typeof window !== 'undefined' ? window.history.state?.homeStackItem : undefined}/>}
       {showAbout && <AboutPage language={language} navigate={go}/>}
       {project ? visooPage ? <VisooEditorialPage project={project} language={language} go={go}/> :
+        c15Page ? <C15EditorialPage project={project} language={language} go={go}/> :
         <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
         onClose={() => {
           const origin = window.history.state?.caseOrigin;

@@ -1,229 +1,216 @@
-import { useContext, type ReactNode } from 'react';
+'use client';
+
+import { useEffect, useSyncExternalStore } from 'react';
 import { withBasePath } from '@/lib/base-path';
-import { c15BehanceSource, c15OriginalCopy } from '@/lib/c15-original-copy';
+import { c15BehanceSource, c15EditorialCopy } from '@/lib/c15-original-copy';
 import type { Language } from '@/lib/project-translations';
 import type { Project } from '@/lib/projects';
-import { CaseEditorialContext } from './case-editorial-layout';
-import { CaseViewer } from './case-viewer';
+import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
 import { follow, type Navigate } from './reference-chrome';
 import './c15-editorial-story.css';
 
-type ProjectLink = { href: string; title: string };
-type Props = {
-  project: Project;
-  language: Language;
-  go: Navigate;
-  previous: ProjectLink;
-  next: ProjectLink;
-  onExpand: (button: HTMLButtonElement, src: string, alt: string, animate: boolean) => void;
-  renderVideo: (src: string, poster: string, label: string) => ReactNode;
-};
-type Localized = readonly [zh: string, en: string];
-type Plate = readonly [name: string, width: number, height: number, alt: Localized];
+const root = '/projects/c15/pixso/';
 
-const root = '/projects/c15/';
-const studio = '/projects/c15-display/';
-const iterations: { title: Localized; copy: Localized; views: Plate[] }[] = [
-  {
-    title: ['第一次建模', 'First model'],
-    copy: ['初版预留空间与曲面处理使形态偏离草图。', 'Clearances and rounded surfaces shifted the form away from the sketch.'],
-    views: [
-      ['editorial/model-01.webp', 2091, 1609, ['第一次建模透视图', 'First model perspective']],
-      ['editorial/model-01-side.webp', 1100, 490, ['第一次建模侧视图', 'First model side view']],
-      ['editorial/model-01-top.webp', 700, 1100, ['第一次建模俯视图', 'First model plan view']],
-    ],
-  },
-  {
-    title: ['第二次建模', 'Second model'],
-    copy: ['重建主要曲面，使空间线条更接近选定方案。', 'Major surfaces were rebuilt to reflect the chosen sketch.'],
-    views: [
-      ['editorial/model-02.webp', 1797, 1305, ['第二次建模透视图', 'Second model perspective']],
-      ['editorial/model-02-side.webp', 1100, 515, ['第二次建模侧视图', 'Second model side view']],
-      ['editorial/model-02-top.webp', 1100, 1086, ['第二次建模俯视图', 'Second model plan view']],
-    ],
-  },
-  {
-    title: ['第三次建模', 'Third model'],
-    copy: ['协调结构后，主要外观及结构问题基本收敛。', 'The third iteration resolved the main form and structural issues.'],
-    views: [
-      ['editorial/model-03.webp', 3043, 2160, ['第三次建模透视图', 'Third model perspective']],
-      ['editorial/model-03-side.webp', 197, 139, ['第三次建模侧视图', 'Third model side view']],
-      ['editorial/model-03-top.webp', 124, 159, ['第三次建模俯视图', 'Third model plan view']],
-    ],
-  },
-];
-
-export function C15EditorialStory({ project, language, go, previous, next, onExpand, renderVideo }: Props) {
-  const viewer = useContext(CaseEditorialContext);
-  if (!viewer) return null;
+/** C15 as a VISOO-family immersive editorial page, art-directed from Pixso 6:6 / 25:96. */
+export function C15EditorialPage({ project, language, go }: { project: Project; language: Language; go: Navigate }) {
+  useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
   const zh = language === 'zh';
+  const copy = c15EditorialCopy[language];
+  const title = siteText(language, 'project.eufy-c15.title', project.title);
   const t = (cn: string, en: string) => zh ? cn : en;
-  function plate([name, width, height, labels]: Plate, className?: string, caption?: string, priority = false) {
-    const studioImage = name.startsWith('eufy-11-');
-    const url = withBasePath((studioImage ? studio : root) + name);
-    const original = studioImage ? withBasePath('/projects/' + name.replace('.webp', '.png')) : url;
-    const alt = t(...labels);
-    return <figure key={name} className={className}>
-      <button type="button" aria-label={t('查看原图 · ', 'View original · ') + alt}
-        onClick={event => onExpand(event.currentTarget, original, alt, event.detail !== 0)}>
-        <img src={url} width={width} height={height} alt={alt} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}/>
-      </button>
-      {caption && <figcaption>{caption}</figcaption>}
+
+  // Invisible word joiners protect terms that should not break across lines in Chinese.
+  const keepPhrases = (text: string, phrases: string[]) => phrases.reduce((value, phrase) =>
+    value.replaceAll(phrase, Array.from(phrase).join('\u2060')), text);
+  const detailCopy = keepPhrases(copy.detailCaption, zh ? ['我让', '机器人头部', '更有力量感', '亲和感。'] : []);
+  const fieldCopy = keepPhrases(copy.fieldBody, zh ? ['最终量产', '设计画面', '户外环境'] : []);
+  const structureCopy = keepPhrases(copy.structureCaption, zh
+    ? ['视觉模组', '视野范围', '内部堆叠', '防水结构', '共同', '造型空间', '全新的底盘', '产品姿态', '创造条件']
+    : []);
+
+  // The shared header becomes light over the dark opening of the mobile cover only,
+  // then returns to VISOO's black ink as soon as the page reaches the white canvas.
+  useEffect(() => {
+    const stage = document.querySelector<HTMLElement>('.reference-stage');
+    const hero = document.querySelector<HTMLElement>('.c15-hero');
+    if (!stage || !hero) return;
+    const media = matchMedia('(max-width: 760px)');
+    const sync = () => stage.toggleAttribute('data-c15-dark-header', media.matches && window.scrollY < hero.offsetHeight * .46);
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    media.addEventListener('change', sync);
+    return () => {
+      window.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+      media.removeEventListener('change', sync);
+      stage.removeAttribute('data-c15-dark-header');
+    };
+  }, []);
+
+  function plate(name: string, width: number, height: number, alt: string, className: string, priority = false, source = root + name + '.webp') {
+    const src = withBasePath(source);
+    return <figure className={`c15-figure ${className}`}>
+      <img src={src} width={width} height={height} alt={alt}
+        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async"/>
     </figure>;
   }
-  function heading(title: Localized, index: string | null, ...paragraphs: Localized[]) {
-    return <header className="c15-heading">
-      {index && <span className="c15-index" lang="en">{index}</span>}
-      <h2>{t(...title)}</h2>
-      {paragraphs.map(copy => <p key={copy[1]}>{t(...copy)}</p>)}
-    </header>;
-  }
 
-  return <CaseViewer {...viewer} thumbnails={[]}>
-    <div className="c15-book" lang={zh ? 'zh-CN' : 'en'}>
-      <section id="overview" data-case-reading-stop className="c15-cover" aria-label="eufy C15">
-        {plate(['editorial/cover-station-c15.webp', 3720, 2330, ['C15 与充电基站的深色场景渲染', 'C15 and its charging station']], 'c15-cover-photo', undefined, true)}
-        <header className="c15-cover-title"><strong lang="en">eufy C15</strong><span lang="en">Robotic Lawn Mower / Industrial Design</span></header>
-      </section>
+  return <main id="main" className="visoo-page c15-page" aria-label={title} tabIndex={-1}>
+    <div className="visoo-artboard c15-artboard">
+      <div className={`c15-book c15-book--${language}`} lang={zh ? 'zh-CN' : 'en'}>
+        <header className="c15-hero">
+          {plate('hero-side', 1282, 1112,
+            t('eufy C15 智能割草机器人侧面产品图：浅灰背景上的银黑机身、红色按键与驱动轮',
+              'Side view of the eufy C15 robotic lawn mower against light grey, showing its silver body, red button and drive wheel'),
+            'c15-hero-desktop', true)}
+          {plate('hero-mobile', 780, 924,
+            t('eufy C15 正面视觉模组特写，黑色传感器区域与 eufy 标志位于深蓝渐变背景前',
+              'Close-up of the eufy C15 front vision module and eufy mark against a deep blue gradient'),
+            'c15-hero-mobile', true)}
+        </header>
 
-      <section id="story-introduction" data-case-reading-stop className="c15-introduction">
-        {heading(['项目概述', 'Project introduction'], null,
-          ['eufy C15 是一款采用纯视觉感知技术的智能割草机器人，定位于更具价格竞争力的产品系列。此次设计基于全新的底盘架构，在既定的工程条件与紧凑的开发周期下，寻求产品差异化、智能化特征与品牌家族语言之间的平衡。',
-            'A vision-based robotic lawn mower in a more accessible product series. Built on a new chassis, the design balances differentiation, intelligent features and the eufy family language within established engineering constraints and a compressed schedule.'])}
-      </section>
-
-      <section id="story-ecosystem" data-case-reading-stop>
-        {heading(['从新的结构出发。', 'A new architecture. A new stance.'], '02 / Design constraints',
-          ['视觉模组的视野范围、内部堆叠及防水结构，共同限定了产品的造型空间。全新的底盘与下移的视觉模组，为 C15 更低趴的产品姿态创造了条件。',
-            'The visual module’s field of view, component layout and waterproof enclosure define the design space. A new chassis and lower visual module make a lower-profile stance possible.'])}
-        {plate(['c15-09.webp', 1080, 513, ['三向视场关系', 'Field of view shown in three exterior views']], 'c15-fov', t('视觉感知范围', 'Field of view'))}
-      </section>
-
-      <section id="story-research" data-case-reading-stop className="c15-continuation">
-        {heading(['设计研究', 'Design research'], '03 / Design research',
-          ['主流智能割草机器人的造型语言与交通工具有着较强的关联。结合客户前期的风格调研，整体以可靠性与功能感为基础，智能化特征更多集中于视觉模组。',
-            'Contemporary robotic lawn mowers share visual characteristics with vehicles. The client’s prior style research informed a reliable, functional character, with intelligent expression concentrated around the visual module.'])}
-        {plate(['c15-research-01.webp', 2625, 1467, ['竞品定位与风格定位矩阵', 'Category and visual positioning maps']], 'c15-research-matrix', t('品类定位与风格定位', 'Category positioning / Visual positioning'))}
-      </section>
-
-      <section id="story-direction" data-case-reading-stop className="c15-continuation">
-        {heading(['设计方向', 'Design direction'], '04 / Design direction',
-          ['在分析 eufy 既有产品的过程中，我发现 E18 的整体形态与高速列车具有一定的相似性。以此为切入点，进一步研究交通工具的整体轮廓、曲面关系及功能模组的形态处理。',
-            'The E18 silhouette recalls high-speed trains. This association led to a study of vehicle proportions, surface relationships and functional module integration.'],
-          ['在延续家族设计语言的基础上，重新组织视觉模组与前部车身的关系。', 'Reorganizing the visual module and front body while retaining the family language.'])}
-        <div className="c15-photo-row c15-direction-boards">
-          {plate(['c15-research-02.webp', 2652, 1296, ['视觉模组设计研究', 'Visual module design study']])}
-          {plate(['c15-research-03.png', 2433, 1461, ['交通工具造型意向', 'Vehicle styling references']])}
-        </div>
-        <p className="c15-caption">{t('视觉模组 · 造型语言研究', 'Visual module / Form language')}</p>
-      </section>
-
-      <section id="story-development" data-case-reading-stop>
-        {heading(['在克制与辨识度之间寻找形态。', 'Finding a distinctive, restrained form.'], '05 / Design exploration',
-          ['围绕差异化、智能化与家族化展开造型探索，最终选择更低趴、亲和的产品姿态。',
-            'Exploration focused on differentiation, intelligent expression and family identity, leading to a lower and more approachable stance.'],
-          ['通过凸起的视觉模组与内凹的前部区域，突出核心功能，同时打破原先的大斜面。',
-            'The raised visual module and recessed front create a clear functional focus and interrupt the former continuous slope.'])}
-        {plate(['c15-sketch-exploration-dark.webp', 2800, 1431, ['前期发散草图', 'Early exploration sketches']], 'c15-sketch-sheet', t('前期形态探索', 'Early form exploration'))}
-        <div className="c15-photo-row c15-selected">
-          {plate(['editorial/selected-sketch-light.webp', 502, 287, ['选定方案浅色草图', 'Selected sketch in a light finish']])}
-          {plate(['editorial/selected-sketch-dark.webp', 1059, 843, ['选定方案深色草图', 'Selected sketch in a dark finish']])}
-        </div>
-        <p className="c15-caption">{t('选定设计方向', 'Selected design direction')}</p>
-      </section>
-
-      <section id="story-models" data-case-reading-stop className="c15-continuation">
-        {heading(['形态深化', 'Form development'], '06 / Form development',
-          ['三次主要建模调整逐步解决草图向三维曲面转化的问题，并与结构团队协调曲面、装配关系与拆件。',
-            'Three major modeling iterations resolved the transition from sketch to three-dimensional surfaces, coordinating form, assembly and part separation with structural engineers.'])}
-        <div className="c15-photo-row c15-model-strip">
-          {iterations.map(({ title, copy, views }, index) => <div key={title[1]}>
-            <div className="c15-iteration-views">{views.map(view => plate(view))}</div>
-            <p className="c15-iteration-label">0{index + 1} / {t(...title)}</p>
-            <p className="c15-iteration-copy">{t(...copy)}</p>
-          </div>)}
-        </div>
-      </section>
-
-      <section id="story-prototype" data-case-reading-stop className="c15-continuation">
-        {heading(['实体手板', 'Prototype'], '07 / Prototype',
-          ['从数字模型进入实体手板阶段，观察产品在真实尺度下的整体体量、曲面关系与细节。',
-            'The physical prototype brings the digital form into real scale.'])}
-        <div className="c15-photo-row c15-prototype-photos">
-          {plate(['prototype-overview.webp', 2400, 1800, ['手板整体', 'Full-scale prototype']])}
-          {plate(['prototype-front.webp', 1800, 2400, ['手板正面', 'Prototype viewed from the front']])}
-          {plate(['prototype-controls.webp', 1800, 2400, ['手板操作区', 'Prototype controls']])}
-        </div>
-      </section>
-
-      <section id="story-final-design" data-case-reading-stop>
-        {heading(['更低趴的姿态，更明确的功能特征。', 'A lower stance. A clearer functional focus.'], '08 / Final design',
-          ['低趴的主体、连续的外壳曲面与独立的视觉模组构成 C15 的整体形态。',
-            'A low-profile body, continuous shell surfaces and a distinct visual module define the C15 form.'])}
-        <div className="c15-photo-row c15-final-photos">
-          {plate(['c15-hero-side-profile.webp', 2400, 1462, ['C15 侧面与轮组', 'C15 side profile and wheels']])}
-          {plate(['eufy-11-06.webp', 1760, 2200, ['C15 整机俯视', 'C15 from above']])}
-        </div>
-        {project.video && <figure className="c15-film">
-          {renderVideo(withBasePath(project.video), withBasePath(studio+'eufy-11-13.webp'), t('C15 设计短片', 'C15 design film'))}
-        </figure>}
-      </section>
-
-      <section id="story-details" data-case-reading-stop>
-        {heading(['让核心功能成为视觉焦点。', 'Intelligence, made visible.'], '09 / Design details',
-          ['将智能化表达集中于视觉模组，主体曲面保持克制，让功能特征成为形态的重点。',
-            'Intelligent expression is concentrated around the visual module, while the body surfaces remain restrained.'])}
-        <div className="c15-detail-photos">
-          <div className="c15-photo-row c15-detail-row">
-            {plate(['eufy-11-05.webp', 2200, 1650, ['视觉模组光学窗口', 'Optical windows of the vision module']])}
-            {plate(['eufy-11-01.webp', 1650, 2200, ['正面的视觉模组', 'Front view of the vision module']])}
+        <section className="c15-overview" aria-labelledby="c15-project-title">
+          <div className="c15-overview-grid">
+            <h1 id="c15-project-title" className="c15-project-title">
+              <a href={c15BehanceSource} target="_blank" rel="noreferrer" title={title + ' · Behance'}><span lang="en">{title}</span></a>
+            </h1>
+            <div className="c15-overview-copy">
+              <p className="c15-overview-lead">{copy.lead}</p>
+              <p className="c15-overview-body">{copy.overview}</p>
+            </div>
           </div>
-          <div className="c15-photo-row c15-detail-row">
-            {plate(['eufy-11-07.webp', 1760, 2200, ['前部格栅与曲面凹槽', 'Front grille and sculpted recess']])}
-            {plate(['eufy-11-02.webp', 1650, 2200, ['顶部操作区', 'Top controls and upper shell']])}
+          <dl className="c15-facts">
+            <div className="c15-fact c15-fact-client"><dt>{copy.labels.client}</dt><dd>{copy.client}</dd></div>
+            <div className="c15-fact c15-fact-year"><dt>{copy.labels.year}</dt><dd>{project.year}</dd></div>
+            <div className="c15-fact c15-fact-designers"><dt>{copy.labels.designers}</dt>
+              <dd>{copy.designers.map(name => <span key={name}>{name}</span>)}</dd>
+            </div>
+            <div className="c15-fact c15-fact-contribution"><dt>{copy.labels.contribution}</dt>
+              <dd>{copy.contribution.map(item => <span key={item}>{item}</span>)}</dd>
+            </div>
+          </dl>
+          <p className="c15-colophon">{copy.colophon}</p>
+        </section>
+
+        {plate('film-product', 2098, 1180,
+          t('暗色场景中行驶的 eufy C15 产品影片静帧',
+            'Product film still of eufy C15 driving in a dark studio setting'),
+          'c15-film-product')}
+
+        {plate('vision-studio', 2098, 2806,
+          t('eufy C15 正面特写：深蓝渐变背景下的视觉感知模组、散热格栅与 eufy 标志',
+            'Front close-up of C15’s vision module, grille and eufy wordmark against a deep blue gradient'),
+          'c15-vision-studio')}
+
+        {plate('research-positioning', 2104, 1180,
+          t('C15 品类定位与风格定位研究图，对照安静、科技、活泼与力量等维度',
+            'C15 category and style positioning map across quiet, technology, liveliness and ruggedness'),
+          'c15-research-positioning')}
+
+        <section className="c15-dark-stage" aria-label={t('研究与形态探索', 'Research and form exploration')}>
+          {plate('reference-language', 2098, 1180,
+            t('深色背景上的 C15 视觉模组与多张参考产品图，说明亲和防护、智能视场与家族化语言',
+              'C15 vision module beside reference product imagery on a dark background, illustrating protective form, intelligent FOV and family styling'),
+            'c15-dark-picture')}
+          {plate('reference-moodboard', 2098, 1180,
+            t('深色背景上的三组交通工具参考照片，对应防护造型语言、智能视场与家族化风格',
+              'Three pairs of vehicle references on a black background for protective form language, intelligent FOV and family styling'),
+            'c15-dark-picture')}
+          <div className="c15-exploration">
+            <h2 className="c15-exploration-title">{copy.explorationTitle}</h2>
+            <p className="c15-exploration-caption c15-exploration-lead">{copy.explorationCaption}</p>
+            {plate('sketches-desktop', 1468, 984,
+              t('浅灰底上的 C15 造型草图总览，多种比例与曲面方向的缩略研究',
+                'Overview sheet of C15 form sketches on pale grey, exploring proportions and surface directions'),
+              'c15-sketches c15-sketches-desktop')}
+            {plate('sketches-mobile', 774, 374,
+              t('黑底上的 C15 造型草图总览，中央三张较大的比例探索与周围的小稿',
+                'Overview of C15 sketches on black, with three larger form studies surrounded by smaller exploratory sketches'),
+              'c15-sketches c15-sketches-mobile')}
+            {plate('structure-studies', 2074, 610,
+              t('黑色背景上的三组 C15 结构研究渲染，展示视觉模组、内部堆叠与防水结构的不同视图',
+                'Three structural study renders on black, showing views of the vision module, internal package and waterproof enclosure'),
+              'c15-structure-studies')}
+            <p className="c15-exploration-caption c15-exploration-end">{structureCopy}</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="story-station" data-case-reading-stop>
-        {heading(['从主机到完整的产品组合。', 'One coherent product system.'], '10 / Charging station',
-          ['在原有基站方案的基础上进行适当调整，与 C15 主机形成完整的产品组合。',
-            'The existing station design was refined to accompany C15 as a coherent product system.'])}
-        <div className="c15-photo-row c15-station-pair">
-          {plate(['eufy-11-03.webp', 1650, 2200, ['基站顶盖与停靠平台', 'Station canopy and docking platform']])}
-          {plate(['eufy-11-04.webp', 1650, 2200, ['基站俯视', 'Station plan view']])}
-        </div>
-        <div className="c15-photo-row c15-docking-scenes">
-          {plate(['eufy-11-10.webp', 1650, 2200, ['割草机与基站的俯视构图', 'Mower and station from above']])}
-          {plate(['eufy-11-12.webp', 1650, 2200, ['C15 驶入充电基站', 'C15 entering the charging station']])}
-        </div>
-      </section>
+        {plate('form-studio', 2098, 2798,
+          t('深色演播场景中低角度拍摄的 eufy C15，展示前部视觉模组与车身曲面',
+            'Low-angle studio view of eufy C15 in a dark setting, highlighting the front vision module and body surfaces'),
+          'c15-form-studio')}
 
-      <section id="story-experience" data-case-reading-stop>
-        {heading(['回到真实的使用环境。', 'In its working environment.'], '11 / Product in context',
-          ['从草图、三维建模到实体手板，C15 的设计在紧凑的项目周期中逐步推进。',
-            'From sketch and 3D modeling to physical prototypes, C15 progressed within a compressed development schedule.'])}
-        <figure className="c15-field-film">
-          {renderVideo(withBasePath(root+'official-use.mp4'), withBasePath(root+'official-garden-context.webp'), t('eufy 官方庭院演示', 'Official eufy garden demonstration'))}
-          <figcaption>{t('庭院使用影像 / eufy', 'Garden footage / eufy')}</figcaption>
+        <div className="c15-detail-study">
+          {plate('detail-controls', 988, 1318,
+            t('C15 机身控制区域近景：银色上盖、红色停止键、旋钮与视觉模组',
+              'Close-up of C15 controls: silver upper shell, red stop button, dial and vision module'),
+            'c15-detail-controls')}
+          {plate('detail-vision', 1716, 1318,
+            t('深蓝背景中的 C15 视觉模组近景，强调摄像头窗口与车身曲面的过渡',
+              'Close-up of C15 vision module against deep blue, emphasising the camera housing and surface transitions'),
+            'c15-detail-vision')}
+          <p className="c15-detail-note">{detailCopy}</p>
+        </div>
+
+        <div className="c15-station">
+          {plate('station-cover', 892, 1200,
+            t('eufy C15 充电基站顶盖的正面俯视产品图，浅灰蓝背景',
+              'Top view of eufy C15 charging station canopy against pale blue-grey'),
+            'c15-station-cover')}
+          {plate('station-base', 892, 1224,
+            t('取下顶盖后的充电基站底座透视图，浅灰蓝背景',
+              'Perspective view of the charging station base with canopy removed, pale blue-grey background'),
+            'c15-station-base')}
+          {plate('station-docked', 1834, 2446,
+            t('深色场景中停靠在充电基站的 eufy C15，基站上盖打开',
+              'eufy C15 docked at its charging station with canopy open in a dark studio'),
+            'c15-station-docked')}
+        </div>
+
+        <figure className="c15-figure c15-film-docking">
+          <video className="c15-docking-video" src={withBasePath(root + 'film-docking.mp4')} poster={withBasePath(root + 'film-docking.webp')}
+            width={2742} height={1430} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture
+            aria-label={t('eufy C15 自动返回充电基站并停靠的延时影片', 'Time-lapse film of eufy C15 returning to its charging station and docking')}>
+            {t('您的浏览器不支持视频播放。', 'Your browser does not support video playback.')}
+          </video>
         </figure>
-        <div className="c15-photo-row c15-field-stills">
-          {plate(['official-mowing-paths.webp', 1664, 560, ['草坪上的割草轨迹', 'Mowing paths on the lawn']])}
-          {plate(['official-garden-context.webp', 2400, 808, ['花园使用场景', 'C15 in a residential garden']])}
-        </div>
-      </section>
+        <p className="c15-charging-caption">{copy.automaticCharging}</p>
 
-      <footer id="sources" className="c15-credits">
-        <div><h3>{t('设计团队','Design team')}</h3><p>{c15OriginalCopy.designers.join(' / ')}</p></div>
-        <div><h3>{t('设计职责','Contribution')}</h3><p>{project.role}</p></div>
-        <nav aria-label={t('项目来源','Project sources')}><a href={c15BehanceSource} target="_blank" rel="noreferrer">Behance</a>
-          {project.links?.map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{zh ? link.labelZh ?? '项目发布文章' : link.label}</a>)}
-        </nav>
-        <nav aria-label={t('项目导航','Project navigation')}>
-          {[previous, {href:'/',title:t('返回首页','Back to home')}, next].map(link =>
-            <a key={link.href} href={link.href} onClick={event => follow(event,link.href,go)}>{link.title}</a>)}
-        </nav>
-      </footer>
+        <section className="c15-field-story" aria-labelledby="c15-field-title">
+          <div className="c15-field-caption">
+            <h2 id="c15-field-title">{copy.fieldTitle}</h2>
+            <p>{fieldCopy}</p>
+          </div>
+          {plate('field-main', 1300, 1582,
+            t('户外草地上从斜上方拍摄的 eufy C15，周围有小花与斑驳阳光',
+              'Oblique view of eufy C15 on a wildflower lawn in dappled sunlight'),
+            'c15-field-main')}
+          <div className="c15-field-thumbs">
+            {plate('field-detail-control', 626, 782,
+              t('草坪近景中的 C15 红色停止键与银色机身细节',
+                'Close-up of C15’s red stop button and silver upper shell in the grass'),
+              'c15-field-detail')}
+            {plate('field-detail-wheel', 626, 782,
+              t('花丛间 C15 驱动轮的户外近景',
+                'Outdoor close-up of C15’s drive wheel among wildflowers'),
+              'c15-field-detail')}
+          </div>
+        </section>
+
+        <section className="c15-reflection" aria-label={t('设计回顾', 'Design reflection')}>
+          {copy.reflection.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        </section>
+
+        {plate('closing-portrait', 2200, 1238,
+          t('从上方俯视的 eufy C15 正视图，银黑机身置于浅灰到深蓝的渐变背景',
+            'Top-down portrait of eufy C15, its silver and black form against a pale-to-deep-blue gradient'),
+          'c15-closing-portrait', false, '/projects/c15-display/eufy-11-13.webp')}
+      </div>
     </div>
-  </CaseViewer>;
+    <a className="visoo-next-link" href={withBasePath('/project/navos-fx20')}
+      onClick={event => follow(event, '/project/navos-fx20', go)}>
+      {zh ? '下一个项目 · NAVOS FX20' : 'Next project · NAVOS FX20'}
+    </a>
+  </main>;
 }

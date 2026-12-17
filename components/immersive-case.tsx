@@ -15,11 +15,10 @@ import { siteText } from '@/lib/site-content';
 import { MocaFieldDemos } from './moca-field-demos';
 import { CaseVideo } from './case-video';
 import { IconLink } from './icon-link';
-import { follow, type Navigate } from './reference-chrome';
+import type { Navigate } from './reference-chrome';
 import { CaseEditorialContext, CaseEditorialLayout } from './case-editorial-layout';
 import { VisooCaseViewer } from './visoo-case-viewer';
 
-import { C15EditorialStory } from './c15-editorial-story';
 import { MocaCaseContent } from './moca-case-content';
 import { NavosImageStory } from './navos-image-story';
 import { CarebeneEditorialStory } from './carebene-editorial-story';
@@ -241,12 +240,7 @@ export function CaseStudy({ project, language, go, onLanguage, onClose, windowSo
   }
 
   return <CaseEditorialContext value={{ projectId: p.id, title, year: p.year, category, zh, onLanguage, onClose, windowSource }}>
-    {p.id === 'eufy-c15' ? <C15EditorialStory
-      project={p} language={language} go={go} onExpand={expand}
-      previous={{ href: `/project/${previous.id}`, title: localizedProject(previous, language).title }}
-      next={{ href: `/project/${next.id}`, title: localizedProject(next, language).title }}
-      renderVideo={(src, poster, label) => <CaseVideo src={src} poster={poster} label={label} zh={zh}
-        suspended={Boolean(expanded)} preload="metadata"/>}/> : p.id === 'moca' ? <MocaCaseContent
+    {p.id === 'moca' ? <MocaCaseContent
       title={title} category={category} language={language} pages={slides} go={go}
       previous={{ href: `/project/${previous.id}`, title: localizedProject(previous, language).title }}
       next={{ href: `/project/${next.id}`, title: localizedProject(next, language).title }}
