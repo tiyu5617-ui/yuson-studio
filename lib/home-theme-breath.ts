@@ -126,7 +126,7 @@ export function playThemeBreath(stage: HTMLElement, from: HomeTheme, to: HomeThe
     const bright = state.top >= 145;
     stage.style.setProperty('--home-breath-top', bright ? '#161b1d' : '#f4f6f6');
     stage.style.setProperty('--home-breath-muted', bright ? '#505b61' : '#c4ced0');
-    stage.style.setProperty('--home-breath-logo', bright ? 'invert(1)' : 'none');
+    stage.style.setProperty('--home-breath-logo', bright ? 'none' : 'invert(1)');
     stage.style.setProperty('--home-breath-bottom', state.bottom >= 145 ? '#161b1d' : '#f4f6f6');
     stage.style.setProperty('--home-breath-blur', blur.toFixed(2) + 'px');
   }

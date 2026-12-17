@@ -303,7 +303,7 @@
 /* Phone artboard: independent composition and VISOO mobile type scale/grid. */
 @media (max-width: 760px) {
   .reference-stage[data-visoo-editorial][data-c15-dark-header] > .home-v5-header:not(:has(.home-v5-navigation[data-open])) {
-    --home-v5-mark-filter: none;
+    --home-v5-mark-filter: invert(1);
     --mobile-ui-top: #f4f6f6;
   }
   .c15-book {

@@ -42,7 +42,7 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
   --home-v5-solid-opacity: 1;
   --home-v5-ink: #111;
   --home-v5-muted: #606060;
-  --home-v5-mark-filter: invert(1);
+  --home-v5-mark-filter: none;
   --home-award-surface: #e9e9e7;
   --home-award-ink: #242424;
   --home-award-button: #d3d3d0;
@@ -118,10 +118,11 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
 .home-v5-work-views button[aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: .25em; }
 .home-v5-mark {
   position: absolute;
-  inset: 22px auto auto var(--home-v5-edge);
+  inset: 19px auto auto var(--home-v5-edge);
   display: block;
-  inline-size: 91px;
-  filter: var(--home-v5-mark-filter, none);
+  inline-size: 47px;
+  line-height: 0;
+  filter: var(--home-v5-mark-filter, invert(1));
   transition: filter var(--home-v5-duration) ease;
 }
 .home-v5-mark img { display: block; inline-size: 100%; block-size: auto; }
@@ -175,6 +176,7 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
   transition: transform 220ms var(--home-menu-ease);
 }
 .home-v5-navigation[data-open] .home-v5-menu-icon { transform: scaleY(.55); }
+.home-v5-mobile-glyph { display: none; }
 .home-v5-swatches, .home-v5-language {
   display: flex;
   align-items: center;
@@ -466,7 +468,7 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
   .home-v5-menu a { padding-block: 7px; }
   .home-v5-mark {
     inset-block-start: max(22px, calc(env(safe-area-inset-top) + 8px));
-    inline-size: clamp(46px, 13vw, 65px);
+    inline-size: clamp(30px, 8.6vw, 36px);
   }
   .home-v5-recognition {
     inset-block-start: max(17px, calc(env(safe-area-inset-top) + 4px));
@@ -531,7 +533,7 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
 @media (forced-colors: active) {
   .reference-stage[data-home-v5-theme]:has(> .reference-home) { background: Canvas; }
   .reference-stage[data-home-v5-theme]::before { display: none; }
-  .home-v5-mark { background: #111; filter: none; forced-color-adjust: none; }
+  .home-v5-mark { background: #111; filter: invert(1); forced-color-adjust: none; }
   .home-v5-capsule, .home-v5-menu { border: 1px solid ButtonText; }
   .home-v5-swatches button > span { forced-color-adjust: none; }
   .home-v5-swatches button[aria-pressed=true] { border-color: Highlight; }

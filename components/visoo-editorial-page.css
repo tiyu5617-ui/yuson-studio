@@ -1,7 +1,7 @@
 html[data-visoo-boot] body { background: #fff; }
 
-.reference-stage[data-visoo-editorial] > .home-v5-header:not(:has(.home-v5-navigation[data-open])) {
-  --home-v5-mark-filter: invert(1);
+.reference-stage[data-visoo-editorial] > .home-v5-header {
+  --home-v5-mark-filter: none;
   --mobile-ui-top: #171717;
 }
 

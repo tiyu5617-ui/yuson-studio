@@ -55,8 +55,8 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
 .reference-header > * { pointer-events: auto; }
 .reference-identity { grid-area: 1 / 1; display: grid; justify-self: start; font-size: 12px; line-height: 1.2; }
 .reference-mark { font-family: "Segoe Script", "Brush Script MT", cursive; font-size: 36px; line-height: 1; text-transform: none;  letter-spacing: -.11em; font-style: italic; transform: rotate(-7deg); width: fit-content; }
-.reference-header > .reference-mark { grid-area: 1 / 2; transform: none; }
-.reference-mark > img { display: block; inline-size: 2.833em; block-size: auto; }
+.reference-header > .reference-mark { grid-area: 1 / 2; transform: none; inline-size: 47px; line-height: 0; filter: invert(1); }
+.reference-mark > img { display: block; inline-size: 100%; block-size: auto; }
 .reference-header-nav { grid-area: 1 / 3; justify-self: start; display: flex; gap: 24px; align-items: baseline; }
 .reference-header button, .reference-overlay-nav button {
   border: 0;
@@ -752,7 +752,7 @@ html[data-route-motion=project-panel-enter]::view-transition-new(editorial-heade
     --touch-target: var(--studio-touch-target);
   }
   .reference-header {
-    --header-logo-size: clamp(53px, 15.4vw, 66px);
+    --header-logo-size: clamp(30px, 8.6vw, 36px);
     grid-template-columns: minmax(0, 1fr) 76px 56px;
     grid-template-rows: var(--studio-touch-target);
     column-gap: 6px;

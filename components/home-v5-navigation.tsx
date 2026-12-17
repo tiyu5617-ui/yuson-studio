@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useSyncExternalStore, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
 import { QrCode, X } from 'lucide-react';
 import { withBasePath } from '@/lib/base-path';
 import { socialProfiles } from '@/lib/site-profile';
@@ -13,6 +13,139 @@ const themes = ['gradient', 'white', 'black'] as const;
 export type HomeTheme = (typeof themes)[number];
 const themeKey = 'yuson-home-theme';
 export const mobileNavigationQuery = '(max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse)';
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+
+/* The mobile menu mark is drawn from one geometric system: a 24-unit square,
+   nine precision circles, and four corner capsules that can become linework. */
+const glyph = {
+  pitch: 7.4,
+  gatheredPitch: 6.66,
+  radius: 2.74,
+  stagedCorner: 7.2,
+  finalCorner: 4.275,
+  lineWidth: 13.081,
+  lineWeight: 1.3,
+  duration: 400,
+} as const;
+
+const glyphDots = Array.from({ length: 9 }, (_, index) => {
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+  return { row, col, dx: col - 1, dy: row - 1 };
+});
+
+/** CSS cubic-bezier(0.22, 1, 0.36, 1), used for the JS-timed SVG morph. */
+function precisionEase(value: number) {
+  const x = Math.min(1, Math.max(0, value));
+  if (x === 0 || x === 1) return x;
+  let lo = 0;
+  let hi = 1;
+  let u = x;
+  // Solve x(u) = x on the monotonic first control leg, then read y(u).
+  for (let i = 0; i < 24; i++) {
+    u = (lo + hi) / 2;
+    const inverse = 1 - u;
+    const curveX = 3 * inverse * inverse * u * .22 + 3 * inverse * u * u * .36 + u * u * u;
+    if (curveX < x) lo = u; else hi = u;
+  }
+  u = (lo + hi) / 2;
+  const inverse = 1 - u;
+  return 3 * inverse * u * u + u * u * u;
+}
+
+type GlyphShape = {
+  key: string; dx: number; dy: number; kind: 'circle' | 'rounded-rect';
+  cx?: number; cy?: number; r?: number; x?: number; y?: number;
+  width?: number; height?: number; rx?: number; rotation?: number;
+};
+
+/** u = 0: nine dots · u = .25: gathered dots · u = 1: two crossing lines. */
+function glyphGeometry(u: number): GlyphShape[] {
+  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+  const mix = (from: number, to: number, t: number) => from + (to - from) * t;
+  const gather = precisionEase(clamp(u / .25));
+  const pitch = mix(glyph.pitch, glyph.gatheredPitch, gather);
+  const morph = clamp((u - .25) / .75);
+  const collapse = precisionEase(clamp((morph - .02) / .34));
+  const arrange = precisionEase(clamp((morph - .06) / .44));
+  const fuse = precisionEase(clamp((morph - .5) / .5));
+  const dissolve = precisionEase(clamp((morph - .52) / .28));
+
+  return glyphDots.map(({ row, col, dx, dy }) => {
+    const key = `row-${row}-col-${col}`;
+    if (dx === 0 || dy === 0) {
+      const isCenter = dx === 0 && dy === 0;
+      return {
+        key, dx, dy, kind: 'circle' as const, cx: 12 + dx * pitch, cy: 12 + dy * pitch,
+        r: glyph.radius * (1 - (isCenter ? dissolve : collapse)),
+      };
+    }
+    const centeredX = 12 + dx * pitch;
+    const centeredY = 12 + dy * pitch;
+    const arrangedX = mix(centeredX, 12 + dx * glyph.stagedCorner, arrange);
+    const arrangedY = mix(centeredY, 12 + dy * glyph.stagedCorner, arrange);
+    const centerX = mix(arrangedX, 12 + dx * glyph.finalCorner, fuse);
+    const centerY = mix(arrangedY, 12 + dy * glyph.finalCorner, fuse);
+    const width = mix(glyph.radius * 2, glyph.lineWidth, fuse);
+    const height = mix(glyph.radius * 2, glyph.lineWeight, fuse);
+    return {
+      key, dx, dy, kind: 'rounded-rect' as const,
+      x: centerX - width / 2, y: centerY - height / 2,
+      cx: centerX, cy: centerY,
+      width, height, rx: height / 2,
+      rotation: dx * dy > 0 ? 45 : -45,
+    };
+  });
+}
+
+function subscribeReducedMotion(listener: () => void) {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+}
+
+function MobileMenuGlyph({ open }: { open: boolean }) {
+  const reduced = useSyncExternalStore(subscribeReducedMotion, () => matchMedia(reducedMotionQuery).matches, () => false);
+  const [progress, setProgress] = useState(0);
+  const current = useRef(0);
+
+  useEffect(() => {
+    const from = current.current;
+    const target = open ? 1 : 0;
+    if (reduced || from === target) {
+      current.current = target;
+      setProgress(target);
+      return;
+    }
+    // One continuous timeline, so another click reverses from the exact current frame.
+    const duration = glyph.duration * Math.abs(target - from);
+    let started: number | null = null;
+    let frame = 0;
+    const tick = (now: number) => {
+      if (started === null) started = now;
+      const elapsed = Math.min(1, (now - started) / duration);
+      const next = elapsed === 1 ? target : from + (target - from) * elapsed;
+      current.current = next;
+      setProgress(next);
+      if (elapsed < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [open, reduced]);
+
+  const shapes = glyphGeometry(progress);
+  return <svg className="home-v5-mobile-glyph" viewBox="0 0 24 24" fill="currentColor" overflow="visible"
+    aria-hidden="true" focusable="false" data-idle={progress === 0 ? 'true' : 'false'} data-progress={progress.toFixed(3)}>
+    {shapes.map(shape => <g key={shape.key} className="home-v5-mobile-glyph__point" style={{
+      '--glyph-hover-x': `${shape.dx * glyph.pitch * .15}px`,
+      '--glyph-hover-y': `${shape.dy * glyph.pitch * .15}px`,
+    } as CSSProperties}>
+      {shape.kind === 'circle' ? <circle cx={shape.cx} cy={shape.cy} r={shape.r}/> :
+        <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height} rx={shape.rx} ry={shape.rx}
+          transform={`rotate(${shape.rotation} ${shape.cx} ${shape.cy})`}/>}
+    </g>)}
+  </svg>;
+}
 
 function readTheme(): HomeTheme {
   const root = document.documentElement;
@@ -177,6 +310,7 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
         aria-label={open ? (zh ? '关闭菜单' : 'Close menu') : (zh ? '打开菜单' : 'Open menu')}
         aria-expanded={open} onClick={() => onOpen(!open)}>
         <span className="home-v5-menu-icon" aria-hidden="true"/>
+        <MobileMenuGlyph open={open}/>
         <span className="home-v5-menu-label">{open ? 'Close' : 'Menu'}</span>
         <span className="home-mobile-menu-label reference-visually-hidden">
           {open ? (zh ? '关闭菜单' : 'Close menu') : (zh ? '打开菜单' : 'Open menu')}
@@ -187,8 +321,8 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
     <div className="home-v5-menu" id={panelId} inert={!open}
       onClick={event => { if (event.target === event.currentTarget) { onOpen(false); toggle.current?.focus(); } }}>
       <div className="home-v5-menu-inner">
-        {links.map(([path, chinese, english, mobileEnglish]) => <a key={path} href={withBasePath(path)} aria-current={route === path ? 'page' : undefined}
-          onClick={event => navigate(event, path)}>{zh ? chinese : mobileEnglish ? <>
+        {links.map(([path, chinese, english, mobileEnglish], index) => <a key={path} href={withBasePath(path)} aria-current={route === path ? 'page' : undefined}
+          style={{ '--home-mobile-link-index': index } as CSSProperties} onClick={event => navigate(event, path)}>{zh ? chinese : mobileEnglish ? <>
             <span className="home-desktop-route-label">{english}</span><span className="home-mobile-route-label">{mobileEnglish}</span>
           </> : english}</a>)}
         {work && <WorkViewButtons language={language} work={work} afterSelect={() => {
