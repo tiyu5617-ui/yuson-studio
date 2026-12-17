@@ -65,7 +65,6 @@
     min-block-size: 44px;
     filter: var(--home-breath-logo, var(--home-v5-mark-filter, invert(1)));
   }
-  .reference-stage[data-home-v5-theme] > .home-v5-header:has(.home-v5-navigation[data-open]) .home-v5-mark { filter: none; }
   [data-home-breath] .home-v5-mark { transition: none; }
 
   .home-v5-navigation {
@@ -75,7 +74,7 @@
     color: var(--mobile-ui-top);
     transform: none;
   }
-  .home-v5-navigation[data-open] { color: var(--home-menu-ink); }
+  .home-v5-navigation[data-open] { color: var(--mobile-menu-ink); }
   .home-v5-capsule {
     position: absolute;
     z-index: 2;
@@ -136,11 +135,12 @@
     border: 0;
     border-radius: 0;
     clip-path: inset(0 0 100% 0);
-    background-color: var(--home-menu-surface);
-    color: var(--home-menu-ink);
-    --mobile-menu-logo-cutout: var(--home-menu-surface);
-    opacity: 1;
-    transition: clip-path 550ms var(--home-mobile-precision-ease);
+    background-color: var(--mobile-menu-tint);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: var(--mobile-menu-ink);
+    transition: clip-path 550ms var(--home-mobile-precision-ease),
+      opacity 330ms var(--home-menu-ease);
     overscroll-behavior: contain;
   }
   .home-v5-menu::-webkit-scrollbar, .home-v5-menu-inner::-webkit-scrollbar { display: none; }
