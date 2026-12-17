@@ -7,7 +7,9 @@
 - 回滚标签：`backup/c15-before-pixso-20261217`（指向修改前基线）
 - 本次实现提交：`dc67e76886ff375a71569ef91eeda52edbf63e89`
 - 本次版本标签：`c15-pixso-editorial-20261217`
-- 状态：**仅本地修改、构建、测试并更新 5178 预览；未 push、未合并 main、未上线、未改任何部署配置。**
+- 上线提交：`781ef2b4d85fe6a06aab961fe25ed31b1e7cea82`（合并远端已发布历史；文件树与已测试的 `7d2aaee` 逐字节相同）
+- 上线标签：`live/c15-pixso-yuson-site-20261217`
+- 状态：**2026-12-17 已按用户授权推送到 `origin/main` 并上线到 <https://yuson.site>；未改域名、服务器或部署配置。**
 
 ## 来源与范围
 
@@ -73,4 +75,14 @@
 - 快速恢复到修改前版本：从 `backup/c15-before-pixso-20261217` 新建分支/检出，例如 `git switch -c rollback/c15 backup/c15-before-pixso-20261217`。若当前分支之后已有新提交，优先使用 `git revert --no-edit backup/c15-before-pixso-20261217..c15-pixso-editorial-20261217`，保留历史。
 - 代码入口：`components/c15-editorial-story.tsx` → `C15EditorialPage`；样式 `components/c15-editorial-story.css`；内容 `lib/c15-original-copy.ts`；整页分流 `components/portfolio-system.tsx` 的 `c15Page / editorialPage`。
 - 后续改 C15 卡片/旧通用内容覆盖时注意：当前 C15 整页正文来自 `c15EditorialCopy`，不走旧的 `editableCasePage` 窗口覆盖；旧 SiteEditor 的 C15 字段不一定影响新页。
-- 上线仍须用户先确认本地效果并明确要求；沿用仓库 `.github/workflows/edgeone.yml`（push main / 手动）与 `pages.yml`，本次未 push、未触发任何部署、未改域名或服务器。
+- 上线使用仓库原有 `.github/workflows/edgeone.yml`（push main）与 `pages.yml`；没有修改域名、服务器或部署配置。
+
+## 上线记录 · 2026-12-17 15:35（Asia/Shanghai）
+
+- 用户授权上线 `yuson.site` 后，先抓取远端：实际 `origin/main` 为 `bf224df2ebf4ae0424d812c95efbcc34085942a8`，与本地修改前基线 `58fb286` 的文件树完全相同（`315111658b…`），但历史哈希不同。以 `781ef2b` 合并远端历史，用已测试的本地发布树解决重叠冲突；`781ef2b^{tree}` 与 `7d2aaee^{tree}` 相同，`git diff 7d2aaee 781ef2b` 为空。未 force push。
+- `git push origin HEAD:refs/heads/main` 成功：远端 `main` `bf224df..781ef2b`。随后再次 fetch 核对 `refs/heads/main = 781ef2b4d85fe6a06aab961fe25ed31b1e7cea82`。
+- GitHub Pages：run `50000847955` 成功。
+- EdgeOne Makers：run `50000848157` 第一次 attempt 的安装和静态构建均成功，`Trigger production deployment` 对部署钩子的 POST 收到暂时性 `HTTP 522`，工作流标红；站点随后自动更新。15:34 手动重跑同一工作流，attempt 2 于 15:35:35 完成，`Trigger production deployment` 成功。最终线上静态资源：`index-DF_uB3hn.js`、`index-CAGhxTZr.css`。
+- 线上真实浏览器验收（Chrome，经系统代理直连 `https://yuson.site/project/eufy-c15`，service worker 禁用）：桌面/手机 × 中文/英文 4 组均 HTTP 200；桌面标题 `x340/y731/25px/900`、宽图 `x195/w1040`；手机标题 `x48/y531/16px/900`、正文 `x48/y604/15.99px`、宽图 `x50/w291`，与本地验收一致。18/16 张可见图片全部成功、无控制台/页面错误、无请求失败、无横向溢出。MP4 请求为 HTTP 206、`video/mp4`、`11855707` 字节；真实域名上为 3840×1874、8.55 秒、`paused=false`、`muted=true`、`loop=true`，桌面进度 `0→3.96s`、手机 `0→2.65s`（不同时间采样）。线上截图中黑边、录屏控件及水印均未进入裁切画面。
+- 线上其它路由回归：`/` HTTP 200 进入首页；`/project/visoo` 最终加载 `.visoo-page`、标题 `VISOO — YUSON`、无控制台错误（首次检查仅等待 2.6 秒时资源尚在加载；延长等待至加载完成复核通过）；`/project/moca` 与 `/project/navos-fx20` 仍分别进入原有窗口。
+- 上一版生产提交为 `bf224df2ebf4ae0424d812c95efbcc34085942a8`。本次未改部署密钥、未输出任何凭据；访问 GitHub 时仅对当前命令临时设置已存在的本机代理 `127.0.0.1:6234`，未写入 Git 配置。
