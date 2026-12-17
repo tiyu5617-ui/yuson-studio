@@ -8,6 +8,8 @@
 - 上线标签：`live/mobile-precision-navigation-20261217`
 - 状态：**已推送到 `origin/main`、已上线 <https://yuson.site>；本次未改域名、服务器或部署配置。**
 
+> **后续修复（2026-12-17）**：本文第 3 节记录的固定纸白不透明菜单是本次回归的来源，已由 `321b85e` 恢复为原 `--mobile-menu-tint` 半透明 + `blur(14px)` + 主题联动。当前行为、原因与复验以 [MOBILE_MENU_RESTORATION_HANDOFF.md](MOBILE_MENU_RESTORATION_HANDOFF.md) 为准；九宫格几何/Hover/morph 与文字 stagger 保留不变。
+
 ## 范围（按用户后续澄清）
 
 - **桌面端只替换品牌 Logo**。原 hamburger（两条 1px 线）/ Menu 黑胶囊、桌面菜单颜色与动画全部保留；桌面不显示新的九宫格 SVG。实测桌面胶囊仍为 `x585/y16/270×39`，旧菜单图标仍为 `block`（13×9，x603/y31），新移动 SVG 为 `display:none`。
