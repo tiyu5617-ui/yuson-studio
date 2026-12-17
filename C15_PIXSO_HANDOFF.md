@@ -1,0 +1,76 @@
+# eufy C15 · Pixso 编辑式案例集成记录
+
+- 日期：2026-12-17
+- 项目：`C:\Users\PC\.codex\worktrees\yuson-phase-optimization\github-release`
+- 分支：`codex/work-editorial`
+- 修改前基线：`58fb286bdcf082e498c46dad4a8016aafde692b5`
+- 回滚标签：`backup/c15-before-pixso-20261217`（指向修改前基线）
+- 本次实现提交：`dc67e76886ff375a71569ef91eeda52edbf63e89`
+- 本次版本标签：`c15-pixso-editorial-20261217`
+- 状态：**仅本地修改、构建、测试并更新 5178 预览；未 push、未合并 main、未上线、未改任何部署配置。**
+
+## 来源与范围
+
+- Pixso 设计源：桌面「割草机」`6:6`（1440×13093）；手机「新手机版」`25:96`（390×7713，含割草机内容的那一张；不是 VISOO 的同名画板 `3:250`）。
+- 仅改 eufy C15 页面及其进入整页的共享路由判断；VISOO、其他项目页、项目数据、后台编辑器、服务端 API 均未改。
+- 原有两个未跟踪文件 `public/projects/visoo/charging-case-original.webp`、`public/projects/visoo/recording-module-original.webp` 未纳入提交。
+
+## 已实现
+
+### 1. 与 VISOO 相同的沉浸式整页
+
+- `components/c15-editorial-story.tsx` 导出 `C15EditorialPage`，根节点使用 `main#main.visoo-page.c15-page > .visoo-artboard.c15-book`，直接复用 VISOO 的 `.visoo-page`、`.visoo-artboard`、`.visoo-next-link` 基础样式和 `PortfolioHeader` 共享黑色悬浮胶囊。
+- `components/portfolio-system.tsx` 新增 `c15Page` / `editorialPage`：C15 与 VISOO 一样不进入 `CaseViewerWindow`，不挂旧 Work 画布、不使用三色窗口按钮/最小化等窗口交互；菜单、主题切换、中文/EN、滚动隐藏并恢复页头、焦点管理仍由原有共享组件处理。
+- 从 `/cases` 点击 C15 封面、或从其他站内链接进入，也走整页而非弹窗。
+- 移除 `immersive-case.tsx` 中已不可达的旧 C15 窗口分支；MOCA 等其他项目仍进入原窗口。
+- C15 项目标题现在是指向 Behance 的 `h1` 链接；页尾沿用 VISOO 的键盘聚焦型 `visoo-next-link`，指向 `NAVOS FX20`。旧窗口内的可见页脚/来源列表不再显示，以保持 VISOO 的页面收尾方式。
+- `index.html`、`app/layout.tsx` 的首屏白底 boot 判断包含 `/project/eufy-c15` 与 `/cases/eufy-c15`，避免进入整页前闪黑。
+
+### 2. 与 VISOO 对齐的栅格与字级（1440 / 390 基准）
+
+- 桌面整体以视觉稿 1440 宽等比缩放（`--c15-u: calc(100cqw / 1440)`），与 VISOO 桌面画板的缩放方式一致。
+- 桌面宽内容基准：`x=195`、宽 `1040`（即 `x195…1235`）；文字基准与 VISOO 实测一致：标题 `x=340`，导语/正文 `x=720`，四列信息起点 `340 / 589 / 808 / 1057`。
+- 桌面排版：项目标题 25px / 900 / 28px；导语 16px / 500 / 20px / `#191b1a`；正文 10px / 400 / 20px / `#646866`；信息标签 12px / 500 / 黑色，信息值 10px / 400 / `#646866`。均沿用站内 OPPO Sans 变量，无新增字体。
+- 手机断点沿用 VISOO 的 `max-width: 760px`；手机版是独立构图，不是桌面等比缩小。内容边距为 `48/390` 比例，正文宽 `291/390`；标题 16px / 900 / 1.4，正文 `clamp(15px,4.1cqw,17px)` / 400 / 1.6 / `#646866`，细节 `clamp(13px,3.35cqw,14px)` / 1.55，字号均使用 VISOO 的手机变量范围。
+- 手机版信息用 VISOO 的双列网格：客户（左）/设计师（右），年份（左）/贡献（右）；右列文字右对齐。导语式大写标题仅保留在桌面版，手机版直接从项目名进入正文，和 VISOO 移动端的信息层级一致。
+- `c15-editorial-story.css` 全部改为 C15 专属规则，复用 `.visoo-*` 公共类与站内字体/颜色，不新增全局设计系统；没有改 `visoo-editorial-page.*` 或任何共享导航 CSS。
+- 手机首屏是 Pixso 的深色视觉模组特写，所以在 C15 内用 `data-c15-dark-header` 仅在「手机 + 页面顶部 ≈ 首屏深色区域」把共享页头的品牌标识/菜单加号切为浅色；离开首屏后恢复 VISOO 的黑色 ink。组件、位置、尺寸、点击行为未变，VISOO 页面也不受影响。
+
+### 3. 双语内容
+
+- `lib/c15-original-copy.ts` 新增 `c15EditorialCopy.zh / .en`，覆盖桌面端全部文案；英文是针对现有排版重新整理的对应表达。
+- Pixso 中的误植未原样照搬：桌面的 VISOO 标题「打破智能眼镜的形态与续航限制」和手机中的 VISOO 项目名、VISOO 简介/贡献残留均替换为 C15 内容。新的编辑导语为「在约束中，找到更低、更亲和的姿态。」/ “A lower, more approachable stance.”，由现有 C15 项目说明提炼。
+- 事实冲突以现有 `lib/c15-original-copy.ts` 中标注来自 Behance 的原始资料为准：年份沿用 **2025**（Pixso 写 2024）；设计团队沿用 **袁健燊、潘柏元、袁永聪、谢梓洋 / Yuan Jianshen, Pan Boyuan, Yuan Yongcong, Xie Ziyang**（Pixso 桌面漏列 Pan Boyuan，手机端为错名）；客户为概念设计；贡献采用原稿的概念开发、工业设计、用户体验、制造量产。
+- 中文长段用不可见的 word joiner 保护少量易被拆开的词组，居中短说明用 `text-wrap: balance`，左对齐正文用 `text-wrap: pretty`；英文独立断行，不照搬中文坐标。
+
+### 4. 素材与自动充电视频
+
+- 新素材全部放在 `public/projects/c15/pixso/`，不覆盖旧图，共 20 个高清 WebP + 1 个原始 MP4，约 14.3 MB：
+  - `hero-side.webp` ← 6:9；`hero-mobile.webp` ← 25:160
+  - `film-product.webp` ← 8:27（静帧）；`vision-studio.webp` ← 8:25；`research-positioning.webp` ← 8:5
+  - `reference-language.webp` ← 8:6；`reference-moodboard.webp` ← 8:7；`sketches-desktop.webp` ← 8:24；`sketches-mobile.webp` ← 25:181；`structure-studies.webp` ← 8:16；`form-studio.webp` ← 6:29
+  - `detail-controls.webp` ← 8:26；`detail-vision.webp` ← 25:93；`station-cover.webp` ← 8:31；`station-base.webp` ← 8:32；`station-docked.webp` ← 8:33
+  - `field-main.webp` ← 8:45；`field-detail-control.webp` ← 8:43；`field-detail-wheel.webp` ← 8:44
+  - 结尾产品肖像改用项目原有的高清 `public/projects/c15-display/eufy-11-13.webp`（与 8:28 相同画面），避免使用 Pixso 导出产生的锯齿；`closing-portrait.webp` 已从新素材目录移除。
+- **自动充电是真实视频，不是静帧。** Pixso 的 `25:94` 是「eufy-C15-回桩充电」视频层（桌面/手机引用同一个原始视频），MCP 只能导出截图；从 Pixso 本机缓存取回它引用的原始文件，已核对为 3840×1874、8.55 秒、与节点素材尺寸一致。原始 MP4 原样保存为 `film-docking.mp4`（未重编码），`film-docking.webp` 仅作 poster。
+- 原始录制文件含左右黑边、底部录屏控件/Y logo，Pixso 自己的裁剪把有效画面映射为原视频的 `x=319, y=0, w=3248, h=1694`。页面用外层 `figure` 的 `overflow:hidden`、`aspect-ratio:1371/715` 和内层视频 `width:118.2266%; left:-9.82143%; top:0` 完成同样裁切，黑边/水印不进入成品；桌面展示宽 1040，手机 291，均与 VISOO 的内容列一致。
+- `<video>` 使用 `autoPlay muted loop playsInline preload="metadata" disablePictureInPicture`，无可见原生控件、无黑边。浏览器实测同源 5178 的 MP4 返回 200 `video/mp4`；桌面/手机自动播放 `paused=false`，1.4 秒内进度正常前进并循环回绕。
+- 上方首批 `film-product` 仍为 Pixso 视频层静帧（没有取得其对应动画原文件）；本次用户指定要动的自动充电段已改为动态视频。
+
+## 验证记录
+
+- 构建：`node scripts/build-preview.mjs` 成功，更新 `dist/client`；5178 返回新的 `index-C0YFymyH.js`（最终构建）与 `index-CAGhxTZr.css`，新素材 URL 均 200。`node scripts/build-pages.mjs` 生产静态构建也成功。仅有既有的大 chunk 提示。
+- 浏览器 QA（Chromium，1440×900 / 390×844，zh / en，共 4 组）：无 console/page error、无缺失/未加载图片、无变形、无文字越界；视频 4 组均 `paused=false`、`muted=true`、`loop=true`、`autoplay=true`。截图与原始 metrics 在 DSH 临时目录 `…\yuson-mower-review\v2`，未放入仓库。
+- 多宽度：1920、1600、1440、1280、1024、900、844×390、768、760、430、390、360、320；所有被检查的可见文字/图像均无越界、无缺图、无变形，文档无横向滚动。>760 与 VISOO 一样按桌面图版缩放；≤760 用手机图版。实际坐标示例：1440 时标题 x340、导语 x720、宽图 x195/1040；390 时标题 x48、正文 x48、宽图宽291；1920 时按 1.333 倍得到标题 x453.3、宽图 x260/1386.7，与 VISOO 的缩放测量一致。
+- VISOO 未变：修改前后在 desktop-zh、desktop-en、mobile-zh、mobile-en 的顶部截图逐字节一致（sha256 前 12 位分别 `d7301b4e715a`、`c11eb075e273`、`b93d94e6b573`、`08f4f5d69373`）。
+- 交互回归通过：桌面共享黑色胶囊（270×39，x585/y16，rgb(11,12,13)）；菜单打开/关闭；主题 gradient→white→gradient；中文→EN→中文及 localStorage；页头滚动隐藏/恢复；手机顶部浅色页头、滚动到白底恢复黑色、回顶恢复浅色；手机菜单毛玻璃及 Escape；Work 封面点击进入 C15 整页；MOCA 仍打开旧窗口。
+- `eslint` 只检查本次相关 TSX/TS：0 error，1 个既有 `@next/next/no-img-element` warning（站点本来就原生 img + WebP）。全文件 `portfolio-system.tsx` 等仍有既有 hooks 规则 error，不在本次新增逻辑。
+- `tsc --noEmit`：9 个既有错误，全部在未改文件 `components/kobo-study.tsx`、`lib/home-entrance.ts`、`lib/site-content.ts`、`vite.config.ts`；本次改动文件 0 个 TS 错误（构建也通过）。
+- `node --test tests/*.test.mjs`：19 项中 18 通过、1 个既有 `portfolio-contract.test.mjs` 失败（Node 原生类型剥离无法解析 `lib/projects.ts` 的无扩展名 `./carebene-story` 导入），与本次改动无关。
+
+## 回滚 / 交接
+
+- 快速恢复到修改前版本：从 `backup/c15-before-pixso-20261217` 新建分支/检出，例如 `git switch -c rollback/c15 backup/c15-before-pixso-20261217`。若当前分支之后已有新提交，优先使用 `git revert --no-edit backup/c15-before-pixso-20261217..c15-pixso-editorial-20261217`，保留历史。
+- 代码入口：`components/c15-editorial-story.tsx` → `C15EditorialPage`；样式 `components/c15-editorial-story.css`；内容 `lib/c15-original-copy.ts`；整页分流 `components/portfolio-system.tsx` 的 `c15Page / editorialPage`。
+- 后续改 C15 卡片/旧通用内容覆盖时注意：当前 C15 整页正文来自 `c15EditorialCopy`，不走旧的 `editableCasePage` 窗口覆盖；旧 SiteEditor 的 C15 字段不一定影响新页。
+- 上线仍须用户先确认本地效果并明确要求；沿用仓库 `.github/workflows/edgeone.yml`（push main / 手动）与 `pages.yml`，本次未 push、未触发任何部署、未改域名或服务器。
