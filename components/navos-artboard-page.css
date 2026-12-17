@@ -6,9 +6,9 @@
 .nvxa-page { background:#fff; }
 .nvxa-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .nvxa-mobile { display:none; }
-.nvxa-canvas { position:relative; width:100%; max-width:none; margin:0 auto; overflow:hidden; background:#fff; color:#000; container-type:inline-size; font-family:var(--font-primary); font-weight:400; letter-spacing:0; text-align:left; }
+.nvxa-canvas { position:relative; width:100%; max-width:1440px; margin:0 auto; overflow:hidden; background:#fff; color:#000; container-type:inline-size; font-family:var(--font-primary); font-weight:400; letter-spacing:0; text-align:left; }
 .nvxa-desk { aspect-ratio:1440 / 13483; }
-.nvxa-mob { aspect-ratio:390 / 7387; }
+.nvxa-mob { max-width:430px; aspect-ratio:390 / 7387; }
 .nvxa-bg { background:#e4e4e3; }
 .nvxa-black { background:#000; }
 .nvxa-img { display:block; max-width:none; object-fit:cover; object-position:center; border:0; }
