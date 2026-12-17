@@ -20,7 +20,6 @@ import { CaseEditorialContext, CaseEditorialLayout } from './case-editorial-layo
 import { VisooCaseViewer } from './visoo-case-viewer';
 
 import { MocaCaseContent } from './moca-case-content';
-import { NavosImageStory } from './navos-image-story';
 import { CarebeneEditorialStory } from './carebene-editorial-story';
 import { OrigoEditorialStory } from './origo-editorial-story';
 import { HyperpetEditorialStory } from './hyperpet-editorial-story';
@@ -272,11 +271,7 @@ export function CaseStudy({ project, language, go, onLanguage, onClose, windowSo
       renderImage={(item, priority, previewSrc) => <CaseMedia item={item} title={title} zh={zh} opening={Boolean(priority)} previewSrc={previewSrc}
         suspended={Boolean(expanded)} onExpand={expand}/>}
       renderVideo={(src, poster, label) => <CaseVideo src={src} poster={poster} label={label} zh={zh}
-        suspended={Boolean(expanded)} preload="metadata"/>}/> : p.id === 'navos-fx20' ? <NavosImageStory
-      video={p.video} suspended={Boolean(expanded)} onExpand={expand}
-      previous={{ href: `/project/${previous.id}`, title: localizedProject(previous, language).title }}
-      next={{ href: `/project/${next.id}`, title: localizedProject(next, language).title }}
-      go={go}/> : <CaseEditorialLayout>
+        suspended={Boolean(expanded)} preload="metadata"/>}/> : <CaseEditorialLayout>
     <section id="overview" className="project-case-hero">
       <div className="project-case-inner">
         <div className="project-case-opening case-hero" data-shared={p.id}
