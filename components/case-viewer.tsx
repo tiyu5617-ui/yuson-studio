@@ -7,6 +7,7 @@ import { CaseViewerWindow } from './case-viewer-window';
 import { useCaseThumbnails, type CaseThumbnail } from './case-thumbnails';
 import { PortfolioLanguage } from './reference-chrome';
 import { ThemeSwatches } from './home-v5-navigation';
+import { CaseSiteFooter } from './case-site-footer';
 import './visoo-case-viewer.css';
 import './case-reading.css';
 
@@ -54,6 +55,7 @@ export function CaseViewer({ projectId, title, year, category, zh, thumbnails, o
       <div ref={rail} className="case-reader-scroll" data-case-reading-flow tabIndex={0}
         role="region" aria-label={zh ? '案例内容' : 'Case study content'}>
         <article className="case-reader-content">{children}</article>
+        <CaseSiteFooter language={zh ? 'zh' : 'en'}/>
       </div>
     </div>
   </CaseViewerWindow>;

@@ -8,6 +8,7 @@ import { VisooEditorialPage } from '@/components/visoo-editorial-page';
 import { C15EditorialPage } from '@/components/c15-editorial-story';
 import { NavosArtboardPage } from '@/components/navos-artboard-page';
 import { MocaEditorialPage } from '@/components/moca-editorial-page';
+import { QinliyArtboardPage } from '@/components/qinliy-artboard-page';
 import { AboutPage } from '@/components/about-page';
 import { usePageScroll } from '@/components/use-page-scroll';
 import { projectRoute } from '@/lib/reference-interactions';
@@ -23,6 +24,7 @@ import { WorkPage as LegacyWorkPage } from './work-canvas';
 import type { HomeDocument } from '@/lib/home-layout';
 import { typographyVariables } from '@/lib/typography';
 import { TypographyGuide } from './typography-guide';
+import { CaseSiteFooter } from './case-site-footer';
 import './reference-portfolio.css';
 import '../app/typography.css';
 import './home-v5.css';
@@ -122,7 +124,8 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const c15Page = project?.id === 'eufy-c15';
     const navosPage = project?.id === 'navos-fx20';
     const mocaPage = project?.id === 'moca';
-    const editorialPage = visooPage || c15Page || navosPage || mocaPage;
+    const qinliyPage = project?.id === 'qinliy';
+    const editorialPage = visooPage || c15Page || navosPage || mocaPage || qinliyPage;
     const windowedCase = Boolean(project && !editorialPage);
     const caseOrigin = windowedCase && typeof window !== 'undefined' ? window.history.state?.caseOrigin : undefined;
     const showAbout = route === '/about' || caseOrigin === '/about';
@@ -245,7 +248,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         clearEditorialState(root);
 
         const destination = projects.find(item => path === `/project/${item.id}`);
-        const opensWindow = Boolean(destination && !['visoo', 'eufy-c15', 'navos-fx20', 'moca'].includes(destination.id));
+        const opensWindow = Boolean(destination && !['visoo', 'eufy-c15', 'navos-fx20', 'moca', 'qinliy'].includes(destination.id));
         const homeOpener = source?.closest<HTMLElement>('[data-home-case-opener]')?.dataset.homeCaseOpener;
         const coverFrame = homeOpener && source?.closest('.home-stack-stage')
             ?.querySelector<HTMLElement>('.home-stack-card[data-depth="0"]');
@@ -371,6 +374,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         c15Page ? <C15EditorialPage project={project} language={language} go={go}/> :
         navosPage ? <NavosArtboardPage project={project} language={language} go={go}/> :
         mocaPage ? <MocaEditorialPage project={project} language={language} go={go}/> :
+        qinliyPage ? <QinliyArtboardPage language={language}/> :
         <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
         onClose={() => {
           const origin = window.history.state?.caseOrigin;
@@ -378,6 +382,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
           else void go('/cases');
         }}/> :
         showArchive ? <ArchivePage language={language}/> : null}
+      {editorialPage && <CaseSiteFooter language={language} go={go}/>}
       {dialogMenu && <div className="reference-menu-glass" aria-hidden="true"/>}
       {sharedChrome && showWork && <div className="home-mobile-work-preferences" inert={menu}>
         <WorkViewButtons language={language} work={{ mode: workMode, onMode: changeWorkMode }}/>

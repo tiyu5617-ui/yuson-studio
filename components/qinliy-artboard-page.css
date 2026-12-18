@@ -1,0 +1,75 @@
+.qinliy-page { position: relative; font-family: var(--font-primary); color: #191b1a; background: #fff; color-scheme: light; }
+.qinliy-board { container-type: inline-size; }
+.qinliy-canvas :is(h1, h2, p, dl, dd, figure) { margin: 0; }
+.qinliy-picture { overflow: hidden; }
+.qinliy-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.qinliy-hero img { object-position: 50% 62%; }
+.qinliy-place[data-pixso="70:48"] img { object-position: 49% 53%; }
+.qinliy-copy { color: #6b6b6b; overflow-wrap: break-word; }
+.qinliy-copy p { line-height: inherit; }
+.qinliy-copy h2 { font: inherit; font-weight: 700; color: #191b1a; }
+.qinliy-studio { color: #646866; text-align: center; }
+.qinliy-fact dd { color: #646866; }
+.qinliy-fact dd span { display: block; }
+.qinliy-feature-film { aspect-ratio: 1374 / 773; }
+.qinliy-page .project-case-video { color: white; border-radius: 0; }
+.qinliy-feature-film .project-case-video { --case-media-ratio: 1374 / 773; }
+
+@media (min-width: 761px) {
+  .qinliy-canvas {
+    --u: calc(100cqw / 1440);
+    position: relative;
+    min-height: calc(9964 * var(--u));
+    overflow: clip;
+  }
+  .qinliy-place {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u));
+  }
+  .qinliy-hero-background { height: calc(676 * var(--u)); background: #ebebeb; }
+  .qinliy-title { font-size: calc(25 * var(--u)); line-height: calc(28 * var(--u)); font-weight: 900; color: #000; }
+  .qinliy-copy { font-size: calc(14 * var(--u)); line-height: calc(23 * var(--u)); }
+  .qinliy-copy :is(h2, p) + p { margin-top: calc(23 * var(--u)); }
+  .qinliy-copy.qinliy-lead { font-size: calc(10 * var(--u)); line-height: calc(20 * var(--u)); color: #646866; }
+  .qinliy-lead h2 { font-size: calc(16 * var(--u)); }
+  .qinliy-lead h2 + p { margin-top: calc(20 * var(--u)); }
+  .qinliy-filter-note { text-align: right; }
+  .qinliy-reflection { font-size: calc(20 * var(--u)); }
+  .qinliy-reflection h2 { color: #000; }
+  .qinliy-fact dt { font-size: calc(12 * var(--u)); line-height: calc(30 * var(--u)); font-weight: 500; color: #000; }
+  .qinliy-fact dd, .qinliy-canvas .qinliy-studio { font-size: calc(10 * var(--u)); line-height: calc(15 * var(--u)); }
+  .qinliy-page[lang="en"] .qinliy-reflection { font-size: calc(17 * var(--u)); }
+}
+
+@media (max-width: 760px) {
+  .qinliy-canvas { --qinliy-gutter: clamp(18px, 5.13cqw, 34px); padding-inline: var(--qinliy-gutter); }
+  .qinliy-group { display: grid; gap: 16px; margin-bottom: 56px; }
+  .qinliy-group > .qinliy-copy + :is(figure, .qinliy-pair) { margin-top: 26px; }
+  .qinliy-hero-background { display: none; }
+  .qinliy-canvas .qinliy-hero {
+    margin-inline: calc(-1 * var(--qinliy-gutter));
+    aspect-ratio: auto !important;
+    height: clamp(345px, 118.46cqw, 540px);
+    background: #ebebeb;
+  }
+  .qinliy-hero img { object-fit: cover; object-position: center; }
+  .qinliy-canvas .qinliy-title { margin-top: 42px; font-size: 16px; line-height: 28px; font-weight: 900; }
+  .qinliy-copy { font-size: 13px; line-height: 21px; }
+  .qinliy-copy h2 { font-size: 14px; line-height: 21px; }
+  .qinliy-copy :is(h2, p) + p { margin-top: 10px; }
+  .qinliy-canvas .qinliy-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 17px 20px; margin-top: 10px; }
+  .qinliy-fact dt { font-size: 12px; line-height: 20px; font-weight: 500; }
+  .qinliy-fact dd { font-size: 11px; line-height: 15px; }
+  .qinliy-canvas .qinliy-studio { font-size: 10px; line-height: 15px; }
+  .qinliy-canvas .qinliy-feature-film { margin-top: 8px; }
+  .qinliy-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: start; }
+  .qinliy-assembly .qinliy-picture { aspect-ratio: 595 / 647 !important; }
+  .qinliy-battery { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .qinliy-home-pair { gap: 8px; align-items: stretch; }
+  .qinliy-home-pair .qinliy-picture { aspect-ratio: 4 / 3 !important; }
+  .qinliy-canvas .qinliy-home-film { width: min(68%, 300px); }
+  .qinliy-canvas .qinliy-reflection { margin-top: 10px; }
+  .qinliy-canvas .qinliy-closing { margin-inline: calc(-1 * var(--qinliy-gutter)); }
+}
