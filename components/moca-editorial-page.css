@@ -1,0 +1,168 @@
+/* MOCA shares the editorial shell and motion with VISOO. */
+.reference-stage[data-visoo-editorial]:is([data-moca-cover], [data-case-theme="black"]:has(> .moca-page))
+  > .home-v5-header:not(:has(.home-v5-navigation[data-open])) {
+  --home-v5-mark-filter: invert(1);
+  --mobile-ui-top: #f4f6f6;
+}
+
+.moca-page .visoo-artboard {
+  --moca-gap: clamp(12px, 1.25vw, 24px);
+  --moca-space: clamp(76px, 9.7vw, 192px);
+  --type-caption-size: clamp(14px, 1vw, 18px);
+  --type-caption-leading: 1.65;
+  --type-caption-weight: 400;
+  font-size: clamp(14px, 1vw, 18px);
+  line-height: 1.7;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.moca-page :is(h1, h2, p, figure, dl, dd) { margin: 0; padding: 0; }
+.moca-page :is(h1, h2, dt) { font-family: inherit; color: var(--case-ink); }
+.reference-stage[data-case-theme] .visoo-page.moca-page :is(p, figcaption).visoo-artboard-copy {
+  color: var(--case-muted) !important;
+}
+.moca-page .visoo-artboard-copy { white-space: normal; text-wrap: pretty; line-break: strict; }
+.moca-page :is(img, video, picture, .visoo-film) {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  border-radius: 0;
+}
+.moca-page a { color: inherit; text-decoration: none; }
+.moca-page h1 a:hover { text-decoration: underline; text-underline-offset: .16em; }
+.moca-page .moca-cover img { aspect-ratio: 1440 / 676; object-fit: cover; object-position: center bottom; }
+
+.moca-page .moca-intro {
+  width: min(62%, 1100px);
+  margin: clamp(48px, 4vw, 80px) auto 0;
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+}
+.moca-page h1 { font-size: clamp(22px, 1.75vw, 34px); font-weight: 900; line-height: 1.14; }
+.moca-page h2 { font-size: clamp(16px, 1.2vw, 22px); font-weight: 500; line-height: 1.4; text-wrap: balance; }
+.moca-page h2 + p { margin-top: 1.4em; }
+.moca-page p + p { margin-top: .9em; }
+.moca-page .moca-facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.1fr .95fr 1.1fr 1fr;
+  gap: var(--moca-gap);
+  margin-top: clamp(36px, 4vw, 72px);
+  font-size: clamp(12px, .9vw, 16px);
+  line-height: 1.55;
+}
+.moca-page .moca-facts > div { display: block; text-align: start; }
+.moca-page .moca-facts dt { display: block; font-weight: 500; }
+.moca-page .moca-facts dd { display: block; margin: .55em 0 0; white-space: pre-line; text-wrap: pretty; }
+.moca-page .moca-credit {
+  grid-column: 1 / -1;
+  margin-block: 2.4em 2em;
+  text-align: center;
+  font-size: clamp(12px, .84vw, 15px);
+}
+.moca-page .moca-spread { width: min(95.14%, 1920px); margin-inline: auto; }
+.moca-page figcaption { margin-top: var(--moca-gap); }
+.moca-page :is(.moca-demos, .moca-pair) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.moca-page .moca-studies { width: 92%; margin: 6% auto 0; }
+.moca-page .moca-drawings img { aspect-ratio: 1250 / 671; object-fit: cover; object-position: center 66.5%; }
+.moca-page .moca-inspiration { display: none; }
+.moca-page .moca-studies figcaption { width: 38%; margin-left: auto; }
+.moca-page :is(.moca-wear, .moca-hardware) {
+  display: grid;
+  grid-template-columns: minmax(0, 45.3%) minmax(0, 38.2%);
+  justify-content: space-between;
+  align-items: start;
+  margin-top: var(--moca-space);
+}
+.moca-page .moca-samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, .52vw, 12px);
+}
+.moca-page .moca-samples figcaption { grid-column: 1 / -1; }
+.moca-page .moca-hardware {
+  grid-template-areas: "fitting mount" "description install" "release .";
+  row-gap: var(--moca-gap);
+}
+.moca-page .moca-fitting { grid-area: fitting; }
+.moca-page .moca-mount { grid-area: mount; }
+.moca-page .moca-install { grid-area: install; }
+.moca-page .moca-description { grid-area: description; align-self: end; max-width: 38em; }
+.moca-page .moca-release { grid-area: release; width: 84%; justify-self: center; margin-top: 10%; }
+.moca-page .moca-kit {
+  margin-top: var(--moca-space);
+  display: grid;
+  grid-template-columns: 62% 35%;
+  justify-content: space-between;
+  align-items: end;
+}
+.moca-page .moca-pair { margin-top: var(--moca-space); gap: .6%; }
+.moca-page .moca-reflection {
+  width: min(48%, 42em);
+  margin: clamp(110px, 15vw, 286px) auto;
+  font-size: clamp(15px, 1.12vw, 20px);
+  line-height: 1.75;
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .moca-page .moca-intro { width: 80%; grid-template-columns: 37% 1fr; }
+  .moca-page .moca-studies figcaption { width: 54%; }
+  .moca-page :is(.moca-wear, .moca-hardware) { grid-template-columns: 48% 44%; }
+  .moca-page .moca-reflection { width: 64%; }
+}
+
+@media (max-width: 760px) {
+  .moca-page .visoo-artboard {
+    --moca-gap: clamp(14px, 4.1vw, 20px);
+    --moca-space: clamp(60px, 17vw, 100px);
+    --moca-edge: clamp(20px, 5.13vw, 32px);
+    --type-caption-size: clamp(14px, 3.6vw, 16px);
+    font-size: clamp(15px, 4.1vw, 17px);
+    line-height: 1.65;
+    letter-spacing: .005em;
+  }
+  .moca-page .visoo-artboard:lang(zh) { letter-spacing: .015em; }
+  .moca-page .moca-cover img { aspect-ratio: 1.48; object-position: center; }
+  .moca-page :is(.moca-intro, .moca-spread) { width: calc(100% - 2 * var(--moca-edge)); }
+  .moca-page .moca-intro { margin-top: clamp(44px, 13vw, 68px); display: block; }
+  .moca-page h1 { font-size: clamp(16px, 4.1vw, 18px); line-height: 1.4; margin-bottom: 32px; }
+  .moca-page h2 { font-size: 1em; }
+  .moca-page h2 + p, .moca-page p + p { margin-top: 12px; }
+  .moca-page .moca-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 10px;
+    font-size: clamp(13px, 3.35vw, 15px);
+  }
+  .moca-page .moca-facts dd { margin-top: 4px; }
+  .moca-page .moca-credit { margin-block: 32px; }
+  .moca-page .moca-demos { grid-template-columns: 1fr; gap: 4px; }
+  .moca-page .moca-studies { width: 100%; margin-top: var(--moca-space); }
+
+  /* Two complementary views of the same board keep the small drawings legible. */
+  .moca-page .moca-drawings,
+  .moca-page .moca-inspiration { display: flow-root; overflow: clip; min-height: 0; }
+  .moca-page .moca-drawings { aspect-ratio: 1.05; }
+  .moca-page .moca-drawings img {
+    width: 165%;
+    aspect-ratio: auto;
+    margin: -12% 0 0 -1%;
+  }
+  .moca-page .moca-inspiration { width: 64%; aspect-ratio: .93; margin: 20px 0 0 auto; }
+  .moca-page .moca-inspiration img { width: 278%; margin: -43% 0 0 -168%; }
+  .moca-page .moca-studies figcaption { width: 100%; }
+  .moca-page .moca-wear { display: block; }
+  .moca-page .moca-samples { margin-top: 38px; gap: 5px; }
+  .moca-page .moca-samples img:last-of-type { grid-column: 1 / -1; }
+  .moca-page .moca-hardware {
+    grid-template-areas: "fitting fitting" "mount release" "install install" "description description";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .moca-page .moca-fitting { margin-bottom: 28px; }
+  .moca-page .moca-release { width: 100%; margin-top: 0; }
+  .moca-page .moca-description { margin-top: var(--moca-gap); font-size: clamp(14px, 3.6vw, 16px); }
+  .moca-page .moca-kit { display: block; }
+  .moca-page .moca-pair { margin-top: 32px; gap: 5px; }
+  .moca-page .moca-reflection { width: 86%; margin-block: clamp(80px, 21vw, 128px); font-size: 1em; }
+}
