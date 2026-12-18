@@ -1,0 +1,4 @@
+/* Opacity keeps the original layout and lets each element be observed independently. */
+@media (prefers-reduced-motion: no-preference) {
+  .visoo-page [data-visoo-pending] { opacity: 0; }
+}

@@ -115,8 +115,8 @@
 .reference-stage[data-case-theme] .visoo-page .visoo-copy-run { color: var(--case-ink) !important; }
 .reference-stage[data-case-theme] .visoo-page :is(.visoo-mobile-lead, .visoo-mobile-paragraph) { color: var(--case-ink) !important; }
 .reference-stage[data-case-theme] .visoo-page :is(.visoo-copy-run.is-muted, .visoo-mobile-paragraph.is-muted, .visoo-mobile-lead.is-muted) { color: var(--case-muted) !important; }
-.reference-stage[data-case-theme] .visoo-page .visoo-artboard-copy .visoo-mobile-details dt { color: var(--case-ink) !important; }
-.reference-stage[data-case-theme] .visoo-page .visoo-artboard-copy .visoo-mobile-details dd { color: var(--case-muted) !important; }
+.reference-stage[data-case-theme] .visoo-page .visoo-mobile-details dt { color: var(--case-ink); }
+.reference-stage[data-case-theme] .visoo-page .visoo-mobile-details dd { color: var(--case-muted); }
 .reference-stage[data-case-theme] .visoo-page .visoo-fill { background-color: var(--case-card) !important; }
 .reference-stage[data-case-theme] .visoo-page .visoo-next-link { background: var(--case-paper); color: var(--case-ink); }
 

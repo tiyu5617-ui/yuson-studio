@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Project } from '@/lib/projects';
 import type { Language } from '@/lib/project-translations';
@@ -8,6 +8,8 @@ import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent }
 import { follow, type Navigate } from './reference-chrome';
 import { desktopBoard, mobileBoard, type Artboard, type ArtboardLayer } from './visoo-artboards';
 import './visoo-editorial-page.css';
+import { useVisooScrollReveal } from './visoo-scroll-reveal';
+import './visoo-scroll-reveal.css';
 
 const media = (asset: string) => withBasePath('/projects/visoo/pixso-layout/' + asset);
 const unit = (pixels: number) => `calc(${pixels} * var(--visoo-unit))`;
@@ -75,7 +77,7 @@ function arrangeMobileBands(board: Artboard): Band[] {
     const isFooter = first.kind === 'text' && first.footer;
     const style: CSSProperties = {
       marginBlockStart: isFooter ? 0 : spacing,
-      backgroundColor: background && start >= background.at[1] ? background.color : undefined,
+      backgroundColor: background && start >= background.at[1] ? `var(--case-card, ${background.color})` : undefined,
       paddingBlock: isFooter ? `${spacing} ${unit(11)}` : undefined,
     };
     return { start, style, layers: layers.map(layer => {
@@ -178,9 +180,11 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
 }
 
 export function VisooEditorialPage({ project, language, go }: { project: Project; language: Language; go: Navigate }) {
+  const root = useRef<HTMLElement>(null);
+  useVisooScrollReveal(root);
   useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
   const title = siteText(language, 'project.visoo.title', project.title);
-  return <main id="main" className="visoo-page" aria-label={title} tabIndex={-1}>
+  return <main ref={root} id="main" className="visoo-page" aria-label={title} tabIndex={-1}>
     <CaseArtboard board={desktopBoard} language={language} project={project} title={title} mobile={false} go={go} />
     <CaseArtboard board={mobileBoard} language={language} project={project} title={title} mobile go={go} />
     <a className="visoo-next-link" href={withBasePath('/project/eufy-c15')}
