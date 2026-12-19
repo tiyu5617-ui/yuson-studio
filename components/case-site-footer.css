@@ -48,7 +48,7 @@
   min-height: 48px;
   margin-top: 36px;
 }
-.case-site-footer-mark img { display: block; width: 136px; height: auto; }
+.case-site-footer-mark img { display: block; width: auto; height: 48px; filter: invert(1); }
 .case-site-footer > .case-site-footer-meta {
   display: flex;
   align-items: center;
@@ -72,6 +72,6 @@
   .case-site-footer > .case-site-footer-intro { max-width: 300px; margin-top: 29px; }
   .case-site-footer-intro-break { display: block; }
   .case-site-footer-mark { margin-top: 27px; }
-  .case-site-footer-mark img { width: 114px; }
+  .case-site-footer-mark img { height: 40px; }
   .case-site-footer > .case-site-footer-meta { margin-top: 24px; }
 }

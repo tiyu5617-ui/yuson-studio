@@ -41,7 +41,7 @@ export function CaseSiteFooter({ language, go }: { language: Language; go?: Navi
     </p>
     <a className="case-site-footer-mark" href={withBasePath('/')}
       onClick={go ? event => follow(event, '/', go) : undefined} aria-label={zh ? 'YUSON 首页' : 'YUSON home'}>
-      <img src={withBasePath('/media/yuson-wordmark.png')} alt="" width={408} height={144}/>
+      <img src={withBasePath('/media/yuson-brand-mark.png')} alt="" width={531} height={402}/>
     </a>
     <p className="case-site-footer-meta">
       <span>{workLocation[language]}</span><span>© 2026 YUSON</span>
