@@ -93,6 +93,8 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
 }
 
 .reference-stage[data-home-v5-theme] > .home-v5-header {
+  --home-capsule-top: 16px;
+  --home-capsule-height: 39px;
   display: block;
   position: absolute;
   inset: 0 0 auto;
@@ -118,22 +120,23 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
 .home-v5-work-views button[aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: .25em; }
 .home-v5-mark {
   position: absolute;
-  inset: 19px auto auto var(--home-v5-edge);
-  display: block;
-  inline-size: 47px;
+  inset: var(--home-capsule-top) auto auto var(--home-v5-edge);
+  display: grid;
+  place-items: center start;
+  inline-size: 44px;
+  block-size: var(--home-capsule-height);
   line-height: 0;
   filter: var(--home-v5-mark-filter, invert(1));
   transition: filter var(--home-v5-duration) ease;
 }
-.home-v5-mark img { display: block; inline-size: 100%; block-size: auto; }
+.home-v5-mark img { display: block; inline-size: 34px; block-size: auto; }
 
 .home-v5-navigation {
-  --home-capsule-height: 39px;
   --home-menu-edge: 6px;
   --home-menu-ease: cubic-bezier(.2, .8, .2, 1);
   position: absolute;
   z-index: 2;
-  inset: 16px auto auto 50%;
+  inset: var(--home-capsule-top) auto auto 50%;
   inline-size: 270px;
   color: var(--home-nav-ink);
   transform: translateX(-50%);
@@ -466,10 +469,6 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
   .home-v5-language { gap: 1px; padding-inline: 4px 1px; }
   .home-v5-language button { padding-inline: 2px; }
   .home-v5-menu a { padding-block: 7px; }
-  .home-v5-mark {
-    inset-block-start: max(22px, calc(env(safe-area-inset-top) + 8px));
-    inline-size: clamp(30px, 8.6vw, 36px);
-  }
   .home-v5-recognition {
     inset-block-start: max(17px, calc(env(safe-area-inset-top) + 4px));
     inline-size: 72px;

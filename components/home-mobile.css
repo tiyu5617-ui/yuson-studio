@@ -61,10 +61,10 @@
     inset: var(--mobile-header-top) auto auto max(20px, env(safe-area-inset-left));
     display: grid;
     align-items: center;
-    inline-size: clamp(30px, 8.6vw, 36px);
     min-block-size: 44px;
     filter: var(--home-breath-logo, var(--home-v5-mark-filter, invert(1)));
   }
+  .home-v5-header .home-v5-mark img { inline-size: 26px; }
   [data-home-breath] .home-v5-mark { transition: none; }
 
   .home-v5-navigation {
