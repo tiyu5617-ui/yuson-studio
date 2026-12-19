@@ -1,0 +1,29 @@
+:where(.editorial-video-frame) { position: relative; }
+
+.editorial-video-source {
+  position: absolute;
+  inset: 0;
+}
+.editorial-video-source:focus-visible { outline-offset: -4px; }
+
+.editorial-video-toggle,
+.editorial-video-status {
+  position: absolute;
+  inset: auto 8px 8px auto;
+  z-index: 1;
+  background: rgb(0 0 0 / .72);
+  color: #fff;
+}
+.editorial-video-toggle {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid rgb(255 255 255 / .48);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.editorial-video-toggle:hover { background: #161616; }
+.editorial-video-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.editorial-video-toggle svg { inline-size: 17px; block-size: 17px; }
+.editorial-video-status { padding: 6px 10px; border-radius: 6px; font-size: 12px; line-height: 1.4; }

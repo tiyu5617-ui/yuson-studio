@@ -1,14 +1,14 @@
 'use client';
 
-import { useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Project } from '@/lib/projects';
 import type { Language } from '@/lib/project-translations';
 import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
 import { follow, type Navigate } from './reference-chrome';
+import { EditorialVideo } from './editorial-video';
 import { desktopBoard, mobileBoard, type Artboard, type ArtboardLayer } from './visoo-artboards';
 import './visoo-editorial-page.css';
-import { useVisooScrollReveal } from './visoo-scroll-reveal';
 import './visoo-scroll-reveal.css';
 
 const media = (asset: string) => withBasePath('/projects/visoo/pixso-layout/' + asset);
@@ -115,12 +115,11 @@ function MobileCopy({ layer, language }: {
   </>;
 }
 
-function ProductFilm({ asset, src, label, style }: {
-  asset: string; src: string; label: string; style: CSSProperties;
+function ProductFilm({ asset, src, label, style, zh }: {
+  asset: string; src: string; label: string; style: CSSProperties; zh: boolean;
 }) {
-  return <div className="visoo-layer visoo-film" style={style}>
-    <video aria-label={label} src={withBasePath(src)} poster={media(asset)}
-      autoPlay muted loop playsInline preload="metadata" />
+  return <div className="visoo-layer visoo-film editorial-video-frame" style={style}>
+    <EditorialVideo label={label} src={withBasePath(src)} poster={media(asset)} zh={zh}/>
   </div>;
 }
 
@@ -148,7 +147,7 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
             alt={layer.alt[language]} loading={hero ? 'eager' : 'lazy'} decoding="async" fetchPriority={hero ? 'high' : undefined} />;
         }
         if (layer.kind === 'film') return project.video
-          ? <ProductFilm key={key} asset={layer.asset} src={project.video} label={filmLabel} style={style} />
+          ? <ProductFilm key={key} asset={layer.asset} src={project.video} label={filmLabel} style={style} zh={zh} />
           : <img key={key} src={media(layer.asset)} className="visoo-layer visoo-image" style={style} alt={filmLabel} />;
         if (layer.kind === 'details') return <dl key={key} className="visoo-layer visoo-mobile-details" style={style}>
           {layer.entries.map(({ label, value }) => <div key={label.en}>
@@ -180,11 +179,9 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
 }
 
 export function VisooEditorialPage({ project, language, go }: { project: Project; language: Language; go: Navigate }) {
-  const root = useRef<HTMLElement>(null);
-  useVisooScrollReveal(root);
   useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
   const title = siteText(language, 'project.visoo.title', project.title);
-  return <main ref={root} id="main" className="visoo-page" aria-label={title} tabIndex={-1}>
+  return <main id="main" className="visoo-page" aria-label={title} tabIndex={-1}>
     <CaseArtboard board={desktopBoard} language={language} project={project} title={title} mobile={false} go={go} />
     <CaseArtboard board={mobileBoard} language={language} project={project} title={title} mobile go={go} />
     <a className="visoo-next-link" href={withBasePath('/project/eufy-c15')}

@@ -9,11 +9,14 @@ import { C15EditorialPage } from '@/components/c15-editorial-story';
 import { NavosArtboardPage } from '@/components/navos-artboard-page';
 import { MocaEditorialPage } from '@/components/moca-editorial-page';
 import { QinliyArtboardPage } from '@/components/qinliy-artboard-page';
+import { useCaseReveal } from './visoo-scroll-reveal';
+import { CaseEdition } from '@/components/case-edition';
+import { caseEditions } from '@/lib/remaining-case-editions';
 import { AboutPage } from '@/components/about-page';
 import { usePageScroll } from '@/components/use-page-scroll';
 import { projectRoute } from '@/lib/reference-interactions';
 import { stripBasePath, withBasePath } from '@/lib/base-path';
-import { visooStoryImages } from '@/lib/visoo-story';
+import { desktopBoard, mobileBoard } from './visoo-artboards';
 import { PortfolioClock, PortfolioHeader, type ClickOrigin } from './reference-chrome';
 import { WorkViewButtons, useHomeTheme } from './home-v5-navigation';
 import { ArchivePage, MenuCards } from './reference-gallery';
@@ -56,23 +59,37 @@ const workModeKey = 'yuson-work-mode';
 
 function clearEditorialState(root: HTMLElement) {
     delete root.dataset.routeMotion;
-    delete root.dataset.editorialPlaying;
     delete root.dataset.projectDockMotion;
-    root.style.removeProperty('--editorial-from');
-    root.style.removeProperty('--editorial-to');
 }
 
-function editorialPaper() {
-    const stage = document.querySelector('.reference-stage');
-    if (!stage) return getComputedStyle(document.body).backgroundColor;
-    const headerBottom = stage.querySelector('.reference-header')?.getBoundingClientRect().bottom ?? 0;
-    const y = Math.max(0, Math.min(innerHeight - 1, headerBottom + 72));
-    for (const element of document.elementsFromPoint(2, y)) {
-        if (!stage.contains(element) || element.closest('.reference-header')) continue;
-        const color = getComputedStyle(element).backgroundColor;
-        if (color !== 'transparent' && color !== 'rgba(0, 0, 0, 0)') return color;
+function caseHeroSource(id: string) {
+    if (Object.hasOwn(caseEditions, id)) return caseEditions[id].hero.src;
+    const mobile = window.matchMedia('(max-width: 760px)').matches;
+    switch (id) {
+        case 'visoo': {
+            const hero = (mobile ? mobileBoard : desktopBoard).layers.find(layer => layer.kind === 'image' && layer.at[1] < 0);
+            return hero?.kind === 'image' ? '/projects/visoo/pixso-layout/' + hero.asset : undefined;
+        }
+        case 'eufy-c15': return '/projects/c15/pixso/' + (mobile ? 'hero-mobile.webp' : 'hero-side.webp');
+        case 'navos-fx20': return '/projects/navos-fx20/pixso-editorial/assets/' + (mobile ? 'mobile-hero.webp' : 'desktop-hero.webp');
+        case 'moca': return '/projects/moca/pixso/workstation.webp';
+        case 'qinliy': return '/projects/qinliy/hero-pixso.webp';
     }
-    return getComputedStyle(stage).backgroundColor;
+}
+
+function readyCaseHero() {
+    const hero = [...document.querySelectorAll<HTMLImageElement>(
+        'main img[data-route-hero], main img[fetchpriority="high"]',
+    )].find(image => {
+        const rect = image.getBoundingClientRect();
+        return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+    });
+    if (!hero || hero.complete || typeof hero.decode !== 'function') return;
+    let deadline = 0;
+    return Promise.race([
+        hero.decode().catch(() => {}),
+        new Promise<void>(resolve => { deadline = window.setTimeout(resolve, 100); }),
+    ]).finally(() => window.clearTimeout(deadline));
 }
 
 export default function PortfolioSystem({ initialHome, homePreview }:
@@ -116,7 +133,8 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const transition = useRef<ViewTransition | null>(null);
     const pendingPath = useRef<string | null>(null);
     const positions = useRef(new Map<string, number>());
-    const visooHero = useRef<HTMLImageElement | null>(null);
+    const warmedHero = useRef<string | null>(null);
+    const heroIntent = useRef(0);
     const caseWindowSource = useRef<DOMRect | null>(null);
     const navigationRef = useRef<((path: string, source?: HTMLElement | null, origin?: ClickOrigin, history?: 'pop') => void) | null>(null);
     const t = labels[language], project = projects.find(item => route === `/project/${item.id}`);
@@ -125,7 +143,9 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const navosPage = project?.id === 'navos-fx20';
     const mocaPage = project?.id === 'moca';
     const qinliyPage = project?.id === 'qinliy';
-    const editorialPage = visooPage || c15Page || navosPage || mocaPage || qinliyPage;
+    const editionPage = Boolean(project && Object.hasOwn(caseEditions, project.id));
+    const editorialPage = visooPage || c15Page || navosPage || mocaPage || qinliyPage || editionPage;
+    useCaseReveal(editorialPage ? project?.id : undefined, language);
     const windowedCase = Boolean(project && !editorialPage);
     const caseOrigin = windowedCase && typeof window !== 'undefined' ? window.history.state?.caseOrigin : undefined;
     const showAbout = route === '/about' || caseOrigin === '/about';
@@ -135,13 +155,27 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const sharedChrome = showHome || showWork || showArchive || showAbout || editorialPage;
     const homeTheme = useHomeTheme();
     const dialogMenu = menu && !sharedChrome;
-    useEffect(() => {
-        if (route !== '/' || visooHero.current) return;
-        const hero = new Image();
-        hero.src = visooStoryImages().hero.src;
-        visooHero.current = hero;
-        void hero.decode().catch(() => { visooHero.current = null; });
-    }, [route]);
+    useEffect(() => () => window.clearTimeout(heroIntent.current), [route]);
+
+    function warmCaseLink(target: EventTarget | null, delay: number) {
+        if (!(target instanceof Element)) return;
+        const link = target.closest<HTMLAnchorElement>('a[href]');
+        if (!link || link.origin !== window.location.origin) return;
+        const id = /^\/project\/([\w-]+)$/.exec(projectRoute(stripBasePath(link.pathname)))?.[1];
+        const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+        if (!id || connection?.saveData) return;
+        const src = withBasePath(caseHeroSource(id));
+        if (!src || warmedHero.current === src) return;
+        window.clearTimeout(heroIntent.current);
+        heroIntent.current = window.setTimeout(() => {
+            if (!link.isConnected || (delay > 0 && !link.matches(':hover'))) return;
+            warmedHero.current = src;
+            const image = new Image();
+            image.fetchPriority = 'low';
+            image.onerror = () => { if (warmedHero.current === src) warmedHero.current = null; };
+            image.src = src;
+        }, delay);
+    }
     usePageScroll(route === '/archive' || route === '/cases' || showAbout || menu || editorialPage ? '/' : route);
     useEffect(() => {
         document.documentElement.removeAttribute('data-visoo-boot');
@@ -248,7 +282,8 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         clearEditorialState(root);
 
         const destination = projects.find(item => path === `/project/${item.id}`);
-        const opensWindow = Boolean(destination && !['visoo', 'eufy-c15', 'navos-fx20', 'moca', 'qinliy'].includes(destination.id));
+        const opensWindow = Boolean(destination && !Object.hasOwn(caseEditions, destination.id)
+            && !['visoo', 'eufy-c15', 'navos-fx20', 'moca', 'qinliy'].includes(destination.id));
         const homeOpener = source?.closest<HTMLElement>('[data-home-case-opener]')?.dataset.homeCaseOpener;
         const coverFrame = homeOpener && source?.closest('.home-stack-stage')
             ?.querySelector<HTMLElement>('.home-stack-card[data-depth="0"]');
@@ -284,58 +319,39 @@ export default function PortfolioSystem({ initialHome, homePreview }:
                 const opener = path === '/' && project ? window.history.state?.homeCaseOpener : undefined;
                 const returnTarget = opener === 'cover' || opener === 'notes'
                     ? document.querySelector<HTMLElement>(`[data-home-case-opener="${opener}"]`) : null;
-                (returnTarget ?? document.querySelector<HTMLElement>('main h1'))?.focus({ preventScroll: true });
+                const target = returnTarget ?? document.querySelector<HTMLElement>('main h1');
+                if (target && !returnTarget && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+                target?.focus({ preventScroll: true });
             }
         };
 
         const doc = document as TransitionDocument;
-        if (opensWindow || windowedCase || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (opensWindow || windowedCase || !doc.startViewTransition || reduced.matches) {
             commit();
             pendingPath.current = null;
             return;
         }
-        root.style.setProperty('--editorial-from', editorialPaper());
-        root.style.setProperty('--editorial-to', root.style.getPropertyValue('--editorial-from'));
-        root.dataset.routeMotion = destination || project ? 'case-fade' : fromProjectPanel ? 'project-panel-enter' : path === '/' ? 'editorial-return' : 'editorial-enter';
+        root.dataset.routeMotion = fromProjectPanel ? 'project-panel-enter'
+            : destination || project ? 'case-fade'
+            : path === '/' ? 'editorial-return' : 'editorial-enter';
         if (!fromProjectPanel && project && destination) root.dataset.projectDockMotion = 'keep';
 
         const tx = doc.startViewTransition(() => {
             commit();
-            if (currentEpoch !== epoch.current) return;
-            root.style.setProperty('--editorial-to', editorialPaper());
-            if (!destination || root.dataset.routeMotion === 'case-fade') return;
-            const prepared = destination.id === 'visoo' && visooHero.current?.complete && visooHero.current.naturalWidth;
-            const images = [...document.querySelectorAll<HTMLImageElement>('main .case-hero img')];
-            if (prepared || images.every(image => image.complete && image.naturalWidth)) return;
-            if (!fromProjectPanel) {
-                tx.skipTransition();
-                return;
-            }
-            // Give the next case's hero time to decode before the new frame is captured.
-            let deadline = 0;
-            return Promise.race([
-                Promise.allSettled(images.map(image => image.decode())),
-                new Promise<void>(resolve => { deadline = window.setTimeout(resolve, 220); }),
-            ]).then(() => undefined).finally(() => window.clearTimeout(deadline));
+            if (currentEpoch === epoch.current && destination) return readyCaseHero();
         });
         transition.current = tx;
-        let playFrame = 0;
-        // Do not spend the opening frames while the browser is still painting its snapshots.
-        void tx.ready.then(() => {
-            if (currentEpoch !== epoch.current) return;
-            playFrame = requestAnimationFrame(() => {
-                playFrame = requestAnimationFrame(() => {
-                    if (currentEpoch === epoch.current) root.dataset.editorialPlaying = '';
-                });
-            });
-        }, () => {});
+        void tx.ready.catch(() => {});
         const onResize = () => tx.skipTransition();
+        const onPreference = () => { if (reduced.matches) tx.skipTransition(); };
         window.addEventListener('resize', onResize, { once: true });
+        reduced.addEventListener('change', onPreference);
         try { await tx.finished; }
         catch { /* A newer navigation can cancel the running transition. */ }
         finally {
-            cancelAnimationFrame(playFrame);
             window.removeEventListener('resize', onResize);
+            reduced.removeEventListener('change', onPreference);
             if (currentEpoch === epoch.current) {
                 clearEditorialState(root);
                 transition.current = null;
@@ -355,6 +371,8 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     return <div className={`portfolio reference-portfolio lang-${language}`}
       style={typographyVariables(typography, language) as CSSProperties} lang={language === 'zh' ? 'zh-CN' : 'en'}>
     <div className="reference-stage" data-home-v5-theme={sharedChrome ? homeTheme : undefined}
+      onPointerOver={event => { if (event.pointerType === 'mouse') warmCaseLink(event.target, 90); }}
+      onFocus={event => { if (event.target.matches(':focus-visible')) warmCaseLink(event.target, 0); }}
       data-case-theme={project ? homeTheme : undefined}
       data-visoo-editorial={editorialPage || undefined}
       data-work-editorial={showWork || undefined} data-archive-editorial={showArchive || undefined} data-about-editorial={showAbout || undefined}>
@@ -375,6 +393,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         navosPage ? <NavosArtboardPage project={project} language={language} go={go}/> :
         mocaPage ? <MocaEditorialPage project={project} language={language} go={go}/> :
         qinliyPage ? <QinliyArtboardPage language={language}/> :
+        editionPage ? <CaseEdition id={project.id} language={language}/> :
         <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
         onClose={() => {
           const origin = window.history.state?.caseOrigin;

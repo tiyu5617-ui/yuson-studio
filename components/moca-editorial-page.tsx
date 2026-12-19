@@ -8,7 +8,7 @@ import type { Project } from '@/lib/projects';
 import type { Language } from '@/lib/project-translations';
 import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
 import { follow, type Navigate } from './reference-chrome';
-import { useVisooScrollReveal } from './visoo-scroll-reveal';
+import { EditorialVideo } from './editorial-video';
 import './moca-editorial-page.css';
 
 const asset = (name: string) => withBasePath('/projects/moca/' + name);
@@ -32,7 +32,6 @@ export function MocaEditorialPage({ project, language, go }: {
   project: Project; language: Language; go: Navigate;
 }) {
   const root = useRef<HTMLElement>(null);
-  useVisooScrollReveal(root);
   useSyncExternalStore(subscribeSiteContent, siteContentSnapshot, () => emptySiteContent);
   const title = siteText(language, 'project.moca.title', project.title);
   const zh = language === 'zh';
@@ -137,11 +136,11 @@ export function MocaEditorialPage({ project, language, go }: {
             )}</figcaption>
           </figure>
           {plate('mount', 'moca-mount')}
-          <a className="moca-install visoo-film" href={mocaProductSource} target="_blank" rel="noreferrer">
-            <video src={asset('official-sensor-installation.mp4')} width={1112} height={834}
-              autoPlay muted playsInline loop preload="metadata" disablePictureInPicture
-              aria-label={t('传感器与底座的安装演示', 'Attaching the sensor to its base')}/>
-          </a>
+          <div className="moca-install visoo-film editorial-video-frame">
+            <EditorialVideo src={asset('official-sensor-installation.mp4')} poster={asset('sensor-installation-poster.webp')}
+              width={1112} height={834} zh={zh} label={t('传感器与底座的安装演示', 'Attaching the sensor to its base')}
+              source={{ href: mocaProductSource, label: t('查看官方传感器资料', 'View official sensor information') }}/>
+          </div>
           <p className="visoo-artboard-copy moca-description">{t(
             '配套的 IMU 传感器系统包含 17 个运动传感器和 2 个数据采集天线。传感器设计采用极简工业美学，哑光深灰色机身搭配斜纹纹理，增强了握持感，同时强化了整体的科技感。顶部状态指示灯提供清晰的反馈，且不会在拍摄过程中分散注意力。快拆夹与服装上的硅胶底座精准贴合，确保安装稳固高效。',
             'The IMU system includes 17 motion sensors and two data collection antennas. Diagonal ribs on the matte dark grey housing improve grip and give the sensors a restrained technical character. A status light on top offers clear feedback without distracting the wearer during capture. The quick-release clip fits the suit’s silicone base precisely for fast, secure attachment.'

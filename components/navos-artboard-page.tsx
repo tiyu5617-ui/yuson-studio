@@ -5,6 +5,7 @@ import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import type { Project } from '@/lib/projects';
 import { follow, type Navigate } from './reference-chrome';
+import { EditorialVideo } from './editorial-video';
 import './navos-artboard-page.css';
 
 const A = '/projects/navos-fx20/pixso-editorial/assets/';
@@ -119,7 +120,11 @@ function Txt({ x, y, w, W, H, size, line, color, weight = 400, children, classNa
   return <div className={'nvxa-txt ' + className} style={{ ...atlas(W, H, x, y, w), fontSize: px(W, size), lineHeight: px(W, line), color: color ?? '#000', fontWeight: weight }}>{children}</div>;
 }
 function Film({ x, y, w, h, W, H, zh }: { x: number; y: number; w: number; h: number; W: number; H: number; zh: boolean }) {
-  return <div className="nvxa-film" style={atlas(W, H, x, y, w, h)}><video src={withBasePath(filmSrc)} width={1280} height={720} autoPlay muted loop playsInline preload="auto" disablePictureInPicture aria-label={zh ? 'PXN NAVOS FX20 飞行模拟系列上市影片' : 'PXN NAVOS FX20 flight simulation series launch film'}/></div>;
+  return <div className="nvxa-film editorial-video-frame" style={atlas(W, H, x, y, w, h)}>
+    <EditorialVideo src={withBasePath(filmSrc)} poster={withBasePath('/projects/navos-fx20/launch-poster.webp')}
+      width={1280} height={720} zh={zh}
+      label={zh ? 'PXN NAVOS FX20 飞行模拟系列上市影片' : 'PXN NAVOS FX20 flight simulation series launch film'}/>
+  </div>;
 }
 
 function Desktop({ zh }: { zh: boolean }) {

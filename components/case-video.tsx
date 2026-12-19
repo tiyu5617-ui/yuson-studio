@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { useViewportVideo } from './use-viewport-video';
 import './case-video.css';
 
 type Props = {
@@ -29,8 +30,6 @@ export function CaseVideo({ src, poster, label, zh, suspended, autoPlay = false,
   const frame = useRef<HTMLDivElement>(null);
   const player = useRef<FullscreenVideo>(null);
   const picturePointer = useRef('');
-  const autoPlayedSource = useRef<string>(null);
-  const resumeAutoPlayback = useRef(false);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -41,33 +40,8 @@ export function CaseVideo({ src, poster, label, zh, suspended, autoPlay = false,
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
 
-  useEffect(() => {
-    const video = player.current;
-    if (!video || failed) return;
-    if (suspended) {
-      video.pause();
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        if (autoPlay && !video.paused) resumeAutoPlayback.current = true;
-        video.pause();
-        setTouchControls(false);
-      } else if (autoPlay && (autoPlayedSource.current !== src || resumeAutoPlayback.current) && entry.intersectionRatio >= .35 &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        autoPlayedSource.current = src;
-        resumeAutoPlayback.current = false;
-        void video.play().catch(() => {
-          if (video.error) setFailed(true);
-        });
-      }
-    }, { threshold: .35 });
-    observer.observe(video);
-    return () => {
-      observer.disconnect();
-      video.pause();
-    };
-  }, [src, suspended, failed, autoPlay]);
+  const hideTouchControls = useCallback(() => setTouchControls(false), []);
+  const togglePlayback = useViewportVideo(player, { src, autoPlay, suspended: suspended || failed, onOffscreen: hideTouchControls });
 
   useEffect(() => {
     setCanFullscreen(Boolean(document.fullscreenEnabled || player.current?.webkitEnterFullscreen));
@@ -75,16 +49,6 @@ export function CaseVideo({ src, poster, label, zh, suspended, autoPlay = false,
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
   }, []);
-
-  const togglePlayback = () => {
-    const video = player.current;
-    if (!video || suspended) return;
-    if (video.paused) {
-      void video.play().catch(() => {
-        if (video.error) setFailed(true);
-      });
-    } else video.pause();
-  };
 
   const clickPicture = () => {
     const touch = picturePointer.current === 'touch';

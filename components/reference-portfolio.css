@@ -1,4 +1,11 @@
-html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; }
+html:has(.reference-portfolio) {
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+  --studio-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --studio-motion-feedback: 160ms;
+  --studio-motion-panel: 280ms;
+  --studio-motion-route: 220ms;
+}
 .portfolio.reference-portfolio {
   --studio-page-inset: 16px;
   --studio-mobile-inset: max(clamp(16px, 4.5vw, 24px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
@@ -163,7 +170,14 @@ html:has(.reference-portfolio) { scrollbar-gutter: auto; scrollbar-width: none; 
   background: color-mix(in srgb, currentColor 11%, transparent);
 }
 .reference-language button { position: relative; min-inline-size: 30px; min-block-size: 24px; isolation: isolate; }
-.reference-language button::before { content: ''; position: absolute; z-index: -1; inset: 3px 1px; border-radius: 99px; }
+.reference-language button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px 1px;
+  border-radius: 99px;
+  transition: background-color var(--studio-motion-feedback) var(--studio-motion-ease);
+}
 .reference-header .reference-language button:focus-visible {
   border-radius: var(--studio-pill-radius);
   outline: 1px solid var(--studio-focus-color);
@@ -687,62 +701,37 @@ html[data-project-dock-motion=keep]::view-transition-group(editorial-dock) { ani
 html[data-project-dock-motion=keep]::view-transition-old(editorial-dock) { display: none; }
 html[data-project-dock-motion=keep]::view-transition-new(editorial-dock) { animation: none; mix-blend-mode: normal; }
 
-html[data-route-motion=editorial-enter] { --editorial-out: -20px; --editorial-in: 22px; }
-html[data-route-motion=editorial-return] { --editorial-out: 20px; --editorial-in: -22px; }
-html[data-route-motion]::view-transition {
-  pointer-events: none;
-  animation: editorial-paper 316ms ease-in-out both;
-}
+html[data-route-motion=editorial-enter] { --editorial-in: 8px; }
+html[data-route-motion=editorial-return] { --editorial-in: -8px; }
+html[data-route-motion=project-panel-enter] { --studio-motion-route: 180ms; }
+html[data-route-motion]::view-transition { pointer-events: none; }
 html[data-route-motion]::view-transition-group(root) { animation: none; }
 html[data-route-motion]::view-transition-image-pair(root) { isolation: isolate; }
 html[data-route-motion]::view-transition-old(root),
 html[data-route-motion]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
-html[data-route-motion]::view-transition-old(root) {
-  animation: editorial-content-out 316ms linear both;
-}
+html[data-route-motion]::view-transition-old(root) { animation: none; }
 html[data-route-motion]::view-transition-new(root) {
-  animation: editorial-content-in 316ms linear both;
-}
-@keyframes editorial-paper {
-  from { background-color: var(--editorial-from); }
-  to { background-color: var(--editorial-to); }
-}
-@keyframes editorial-content-out {
-  0% { opacity: 1; transform: translateY(0); }
-  18% { opacity: .84; transform: translateY(calc(var(--editorial-out) * .34)); }
-  38% { opacity: .29; transform: translateY(calc(var(--editorial-out) * .7)); }
-  50%, 100% { opacity: 0; transform: translateY(var(--editorial-out)); }
+  animation: editorial-content-in var(--studio-motion-route) var(--studio-motion-ease) both;
 }
 @keyframes editorial-content-in {
-  0%, 38% { opacity: 0; transform: translateY(var(--editorial-in)); }
-  50% { opacity: .25; transform: translateY(calc(var(--editorial-in) * .73)); }
-  71% { opacity: .79; transform: translateY(calc(var(--editorial-in) * .26)); }
-  89% { opacity: 1; transform: translateY(calc(var(--editorial-in) * .05)); }
-  100% { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; translate: 0 var(--editorial-in, 0px); }
+  to { opacity: 1; translate: 0 0; }
 }
 html[data-route-motion] .reference-header { view-transition-name: editorial-header; }
 html[data-route-motion]::view-transition-group(editorial-header) { animation: none; z-index: 3; }
-html[data-route-motion]::view-transition-old(editorial-header) { animation: editorial-header-out 316ms linear both; }
-html[data-route-motion]::view-transition-new(editorial-header) { animation: editorial-header-in 316ms linear both; }
-@keyframes editorial-header-out { 0%, 30% { opacity: 1; } 66%, 100% { opacity: 0; } }
-@keyframes editorial-header-in { 0%, 30% { opacity: 0; } 66%, 100% { opacity: 1; } }
-html[data-route-motion]:not([data-editorial-playing])::view-transition,
-html[data-route-motion]:not([data-editorial-playing])::view-transition-old(root),
-html[data-route-motion]:not([data-editorial-playing])::view-transition-new(root),
-html[data-route-motion]:not([data-editorial-playing])::view-transition-old(editorial-header),
-html[data-route-motion]:not([data-editorial-playing])::view-transition-new(editorial-header) {
-  animation-play-state: paused;
+html[data-route-motion]::view-transition-old(editorial-header) { animation: none; mix-blend-mode: normal; }
+html[data-route-motion]::view-transition-new(editorial-header) {
+  animation: editorial-header-in var(--studio-motion-route) var(--studio-motion-ease) both;
+  mix-blend-mode: normal;
 }
-html[data-route-motion=project-panel-enter]::view-transition { animation-duration: 210ms; }
-html[data-route-motion=project-panel-enter]::view-transition-old(root),
-html[data-route-motion=project-panel-enter]::view-transition-old(editorial-header) { animation: none; }
-html[data-route-motion=project-panel-enter]::view-transition-new(root),
-html[data-route-motion=project-panel-enter]::view-transition-new(editorial-header) {
-  animation: project-panel-in 210ms ease-out both;
+@keyframes editorial-header-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 760px), (max-width: 980px) and (max-height: 480px) and (pointer: coarse) {
+  html:has(.reference-portfolio) { --studio-motion-route: 185ms; }
+  html[data-route-motion] { --editorial-in: 0px; }
 }
-@keyframes project-panel-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 760px) {
   .portfolio.reference-portfolio {
@@ -813,7 +802,14 @@ html[data-route-motion=project-panel-enter]::view-transition-new(editorial-heade
   .reference-archive-image { aspect-ratio: 4 / 3; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reference-portfolio *, .reference-portfolio *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+  .reference-portfolio *, .reference-portfolio *::before, .reference-portfolio *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+  html[data-route-motion]::view-transition-new(root),
+  html[data-route-motion]::view-transition-new(editorial-header) { animation: none; }
 }
 
 .reference-switch-label {

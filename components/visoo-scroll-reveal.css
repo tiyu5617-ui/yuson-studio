@@ -1,4 +1,4 @@
-/* Opacity keeps the original layout and lets each element be observed independently. */
-@media (prefers-reduced-motion: no-preference) {
-  .visoo-page [data-visoo-pending] { opacity: 0; }
+/* Leave the pixels in place if the user turns off motion during a transition. */
+@media (prefers-reduced-motion: reduce) {
+  .reference-stage[data-visoo-editorial] main { scroll-behavior: auto; }
 }

@@ -7,6 +7,7 @@ import type { Language } from '@/lib/project-translations';
 import type { Project } from '@/lib/projects';
 import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
 import { follow, type Navigate } from './reference-chrome';
+import { EditorialVideo } from './editorial-video';
 import './c15-editorial-story.css';
 
 const root = '/projects/c15/pixso/';
@@ -93,12 +94,12 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
           <p className="c15-colophon">{copy.colophon}</p>
         </section>
 
-        <figure className="c15-figure c15-film-product">
-          <video className="c15-product-video" src={withBasePath(root + 'film-product.mp4')} poster={withBasePath(root + 'film-product.webp')}
-            width={1280} height={720} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture
-            aria-label={t('eufy C15 在暗色影棚中行驶的产品影片', 'Product film of eufy C15 driving in a dark studio setting')}>
+        <figure className="c15-figure c15-film-product editorial-video-frame">
+          <EditorialVideo className="c15-product-video" src={withBasePath(root + 'film-product.mp4')} poster={withBasePath(root + 'film-product.webp')}
+            width={1280} height={720} zh={zh}
+            label={t('eufy C15 在暗色影棚中行驶的产品影片', 'Product film of eufy C15 driving in a dark studio setting')}>
             {t('您的浏览器不支持视频播放。', 'Your browser does not support video playback.')}
-          </video>
+          </EditorialVideo>
         </figure>
 
         {plate('vision-studio', 2098, 2806,
@@ -171,12 +172,12 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
             'c15-station-docked')}
         </div>
 
-        <figure className="c15-figure c15-film-docking">
-          <video className="c15-docking-video" src={withBasePath(root + 'film-docking.mp4')} poster={withBasePath(root + 'film-docking.webp')}
-            width={2742} height={1430} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture
-            aria-label={t('eufy C15 自动返回充电基站并停靠的延时影片', 'Time-lapse film of eufy C15 returning to its charging station and docking')}>
+        <figure className="c15-figure c15-film-docking editorial-video-frame">
+          <EditorialVideo className="c15-docking-video" src={withBasePath(root + 'film-docking.mp4')} poster={withBasePath(root + 'film-docking.webp')}
+            width={2742} height={1430} zh={zh}
+            label={t('eufy C15 自动返回充电基站并停靠的延时影片', 'Time-lapse film of eufy C15 returning to its charging station and docking')}>
             {t('您的浏览器不支持视频播放。', 'Your browser does not support video playback.')}
-          </video>
+          </EditorialVideo>
         </figure>
         <p className="c15-charging-caption">{copy.automaticCharging}</p>
 
