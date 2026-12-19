@@ -90,7 +90,11 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
         {plate('79:19', 183, 9233, 1056, 568, '实拍片中的银色上盖', 'Silver lid in the live-action footage')}
         {plate('79:20', 188, 9859, 1047, 556, '实拍片中的桌面场景', 'Desk scene in the live-action footage')}
         {plate('79:15', 183, 10494, 1051, 748, '灯光下的笔记本实拍', 'Live-action photograph of the laptop under light')}
-        {plate('79:21', 183, 11419, 1051, 596, 'Origo 系列宣传片画面', 'Still from the Origo series campaign film', 'origo-campaign')}
+        <section className="origo-slot origo-feature origo-campaign" data-pixso="79:21"
+          style={rectangle(183, 11419, 1051)} aria-label={t('Origo 系列产品宣传片', 'Origo series campaign film')}>
+          <CaseVideo src={withBasePath('/projects/origo/pixso/campaign.mp4')} poster={asset('campaign-poster')}
+            label={t('Origo 系列产品宣传片', 'Origo series campaign film')} zh={zh} suspended={false} autoPlay loop/>
+        </section>
       </div>
       <div className="origo-slot origo-closing" data-pixso="79:23" style={rectangle(0, 12272, 1440, 708)}>
         <img src={asset('79-22')} data-pixso="79:22" width="878" height="559" loading="lazy" decoding="async"

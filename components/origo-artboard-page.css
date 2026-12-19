@@ -32,6 +32,7 @@
 .origo-note { color: #6b6b6b; font-size: calc(14 * 100cqw / 1440); line-height: 1.643; }
 .origo-feature .project-case-video { border-radius: 0; }
 .origo-feature .project-case-video video { object-fit: contain; }
+.origo-campaign .project-case-video { aspect-ratio: 900 / 420; }
 .origo-closing {
   display: grid;
   place-items: center;
@@ -56,6 +57,7 @@
   .origo-feature { width: calc(100% - 40px); margin-inline: auto; }
   .origo-band { display: grid; gap: 12px; margin: 52px 20px 0; }
   .origo-band-media { gap: 16px; }
+  .origo-band-media .origo-campaign { width: 100%; }
   .origo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .origo-note { font-size: 13px; line-height: 21px; }
   .origo-closing { margin-top: 54px; aspect-ratio: 1.4; }
