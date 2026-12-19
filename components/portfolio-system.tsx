@@ -11,6 +11,7 @@ import { MocaEditorialPage } from '@/components/moca-editorial-page';
 import { QinliyArtboardPage } from '@/components/qinliy-artboard-page';
 import { useCaseReveal } from './visoo-scroll-reveal';
 import { CaseEdition } from '@/components/case-edition';
+import { OrigoArtboardPage } from '@/components/origo-artboard-page';
 import { caseEditions } from '@/lib/remaining-case-editions';
 import { AboutPage } from '@/components/about-page';
 import { usePageScroll } from '@/components/use-page-scroll';
@@ -63,6 +64,7 @@ function clearEditorialState(root: HTMLElement) {
 }
 
 function caseHeroSource(id: string) {
+    if (id === 'origo') return '/projects/origo/pixso/63-1' + (window.matchMedia('(max-width: 820px)').matches ? '-mobile' : '') + '.webp';
     if (Object.hasOwn(caseEditions, id)) return caseEditions[id].hero.src;
     const mobile = window.matchMedia('(max-width: 760px)').matches;
     switch (id) {
@@ -393,6 +395,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         navosPage ? <NavosArtboardPage project={project} language={language} go={go}/> :
         mocaPage ? <MocaEditorialPage project={project} language={language} go={go}/> :
         qinliyPage ? <QinliyArtboardPage language={language}/> :
+        project.id === 'origo' ? <OrigoArtboardPage language={language}/> :
         editionPage ? <CaseEdition id={project.id} language={language}/> :
         <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
         onClose={() => {
