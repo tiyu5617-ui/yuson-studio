@@ -126,8 +126,6 @@
 .reference-stage[data-case-theme] .nvxa-desk .nvxa-txt,
 .reference-stage[data-case-theme] .nvxa-mob .nvxa-txt { color: var(--case-ink) !important; }
 .reference-stage[data-case-theme] .nvxa-txt.nvxa-body { color: var(--case-muted) !important; }
-.reference-stage[data-case-theme] .nvxa-facts span { color: var(--case-ink) !important; }
-.reference-stage[data-case-theme] .nvxa-facts p { color: var(--case-muted) !important; }
 /* The image and film rectangles retain their authored black/light studio grounds. */
 
 /* ── Windowed reader cases: MOCA / Qinliy / Origo / MOVA / Hyperpet / Carebene ─ */

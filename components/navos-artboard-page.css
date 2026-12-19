@@ -2,37 +2,43 @@
 .reference-stage[data-navos-dark-header] .home-v5-mark { filter: invert(1) !important; }
 .reference-stage[data-navos-dark-header]:has(.home-v5-navigation[data-open]) .home-v5-mark { filter: var(--home-v5-mark-filter, invert(1)) !important; }
 .reference-stage[data-navos-dark-header] > .home-v5-header .home-v5-navigation:not([data-open]) { color: #f4f6f6; }
+:root[data-home-theme=black] .reference-stage:has(> .nvxa-page) > .home-v5-header:not(:has(.home-v5-navigation[data-open])) {
+  --home-v5-mark-filter: invert(1);
+  --mobile-ui-top: #f4f6f6;
+}
 
 .nvxa-page { background:#fff; }
 .nvxa-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .nvxa-mobile { display:none; }
-.nvxa-canvas { position:relative; width:100%; max-width:1440px; margin:0 auto; overflow:hidden; background:#fff; color:#000; container-type:inline-size; font-family:var(--font-primary); font-weight:400; letter-spacing:0; text-align:left; }
+.nvxa-canvas { position:relative; width:100%; margin:0 auto; overflow:hidden; background:#fff; color:#000; container-type:inline-size; font-family:var(--font-primary); font-weight:400; letter-spacing:0; text-align:left; }
 .nvxa-desk { aspect-ratio:1440 / 13483; }
 .nvxa-mob { max-width:430px; aspect-ratio:390 / 7387; }
 .nvxa-bg { background:#e4e4e3; }
 .nvxa-black { background:#000; }
 .nvxa-img { display:block; max-width:none; object-fit:cover; object-position:center; border:0; }
+.nvxa-desk .nvxa-img[data-view="hero"] { object-position: center top; }
+.nvxa-mob .nvxa-img[data-view="hero"] { object-position: center 47.5%; }
+.nvxa-mob .nvxa-img[data-view="1645"] { object-position: center bottom; }
 .nvxa-txt { position:absolute; margin:0; padding:0; white-space:pre-line; overflow-wrap:break-word; text-wrap:pretty; text-indent:0; text-transform:none; }
 .nvxa-desk .nvxa-txt { text-rendering:optimizeLegibility; }
+.nvxa-credit { text-align:center; }
 .nvxa-film { position:absolute; z-index:2; overflow:hidden; background:#000; line-height:0; }
 .nvxa-film video { display:block; width:100%; height:100%; object-fit:cover; background:#000; }
 
 /* Live project metadata, regularized from the mixed-size text layers in Pixso. */
-.nvxa-facts { position:absolute; display:grid; margin:0; padding:0; }
-.nvxa-facts > div { min-width:0; }
-.nvxa-facts span { display:block; padding:0; margin:0; color:#000; font-weight:500; }
-.nvxa-facts p { padding:0; margin:0; color:#646867; font-weight:400; }
-.nvxa-facts-d { grid-template-columns:249fr 219fr 249fr 249fr; column-gap:0; padding-top:calc(100cqw * 6 / 1440); }
-.nvxa-facts-d span { font-size:calc(100cqw * 12 / 1440); line-height:calc(100cqw * 28 / 1440); }
-.nvxa-facts-d p { font-size:calc(100cqw * 10 / 1440); line-height:calc(100cqw * 24 / 1440); max-width:calc(100cqw * 224 / 1440); }
-.nvxa-facts-m { display:grid; grid-template-columns:1fr; row-gap:calc(100cqw * 8 / 390); }
-.nvxa-facts-m span { font-size:clamp(11.5px, calc(100cqw * 12 / 390), 13px); line-height:1.55; }
-.nvxa-facts-m p { font-size:clamp(11.5px, calc(100cqw * 12 / 390), 13px); line-height:1.55; text-wrap:pretty; }
+.nvxa-facts, .nvxa-facts dt, .nvxa-facts dd { margin:0; }
+.nvxa-facts dt { color:var(--case-ink, #000); font-weight:500; }
+.nvxa-facts dd { color:var(--case-muted, #646867); }
+.nvxa-facts dd span { display:block; }
+.nvxa-facts-d dt { font-size:calc(100cqw * 12 / 1440); line-height:calc(100cqw * 30 / 1440); }
+.nvxa-facts-d dd { font-size:calc(100cqw * 10 / 1440); line-height:calc(100cqw * 15 / 1440); }
+.nvxa-facts-m dt { font-size:calc(100cqw * 12 / 390); line-height:calc(100cqw * 20 / 390); }
+.nvxa-facts-m dd { font-size:calc(100cqw * 10 / 390); line-height:calc(100cqw * 11 / 390); }
 
 /* The English copy runs longer in a few narrow artboard columns; keep its leading generous and measure compact. */
 .nvxa-en .nvxa-txt { text-wrap:pretty; }
-.nvxa-en .nvxa-facts-d p { line-height:calc(100cqw * 22 / 1440); }
 .nvxa-mob.nvxa-en .nvxa-body.nvxa-txt { font-size:calc(100cqw * 11.4 / 390) !important; line-height:calc(100cqw * 18 / 390) !important; }
+.nvxa-mob.nvxa-en .nvxa-ergonomics.nvxa-txt { line-height:calc(100cqw * 16 / 390) !important; }
 
 @media (max-width:760px) {
   .nvxa-desktop { display:none; }

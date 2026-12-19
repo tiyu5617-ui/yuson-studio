@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import type { Project } from '@/lib/projects';
@@ -51,11 +51,42 @@ const T = {
   },
   client: { cn: '客户', en: 'CLIENT' }, clientV: { cn: '莱仕达', en: 'PXN' },
   year: { cn: '年份', en: 'YEAR' }, yearV: { cn: '2024', en: '2024' },
-  designers: { cn: '设计师', en: 'DESIGNERS' }, designersV: { cn: '潘柏元、兀雨桐、袁永聪、谢梓洋', en: 'Pan Baiyuan, Wu Yutong, Yuan Yongcong, Xie Ziyang' },
-  contribution: { cn: '贡献', en: 'CONTRIBUTION' }, contributionV: { cn: '概念开发、工业设计、用户体验、制造量产', en: 'Concept development, industrial design, user experience, manufacturing' },
-  credit: { cn: '于所思完成的设计。', en: 'A design project by Yuson.' },
+  designers: { cn: '设计师', en: 'DESIGNERS' },
+  contribution: { cn: '贡献', en: 'CONTRIBUTION' },
+  credit: { cn: '于所思完成的设计。', en: 'Designed at SUOSI.' },
 } satisfies Record<string, TR>;
 type Key = keyof typeof T;
+
+const designers = [
+  { cn: '潘柏元', en: 'Pan Boyuan' },
+  { cn: '兀雨桐', en: 'Wu Yutong' },
+  { cn: '袁永聪', en: 'Yuan Yongcong' },
+  { cn: '谢梓洋', en: 'Xie Ziyang' },
+];
+
+const contributions = [
+  { cn: '概念开发', en: 'Concept development' },
+  { cn: '工业设计', en: 'Industrial design' },
+  { cn: '用户体验', en: 'User experience' },
+  { cn: '制造量产', en: 'Manufacturing' },
+];
+
+function Facts({ W, H, zh, mobile = false }: { W: number; H: number; zh: boolean; mobile?: boolean }) {
+  const entries = [
+    { label: T.client, values: [T.clientV], x: 330, mobileY: 754 },
+    { label: T.year, values: [T.yearV], x: 579, mobileY: 823 },
+    { label: T.designers, values: designers, x: 798, mobileY: 869 },
+    { label: T.contribution, values: mobile ? contributions.slice(0, 3) : contributions, x: 1047, mobileY: 949 },
+  ];
+  const loc = (text: TR) => zh ? text.cn : text.en;
+
+  return <dl className={`nvxa-facts nvxa-facts-${mobile ? 'm' : 'd'}`}>
+    {entries.map(({ label, values, x, mobileY }) => <div key={label.en} style={atlas(W, H, mobile ? 21 : x, mobile ? mobileY : 962, mobile ? 348 : 200)}>
+      <dt>{loc(label)}</dt>
+      <dd>{values.map(value => <span key={value.en}>{loc(value)}</span>)}</dd>
+    </div>)}
+  </dl>;
+}
 
 const images: { id: string; x: number; y: number; w: number; h?: number; src: string; alt: TR; eager?: boolean }[] = [
   { id: 'hero', x: -1, y: 0, w: 1458, h: 676, src: A + 'desktop-hero.webp', alt: { cn: '暗色影棚中并排放置的 NAVOS 飞行摇杆与油门控制器', en: 'NAVOS flight stick and throttle side by side in a dark studio' }, eager: true },
@@ -80,8 +111,9 @@ const images: { id: string; x: number; y: number; w: number; h?: number; src: st
   { id: 'closing', x: -18, y: 12677, w: 1458, h: 816, src: A + 'closing-render.webp', alt: { cn: '暗色背景下 NAVOS 飞行摇杆与油门的收尾渲染', en: 'Closing render of the NAVOS flight stick and throttle on black' } },
 ];
 
-function Image({ x, y, w, h, src, alt, eager, W, H, zh }: { x: number; y: number; w: number; h?: number; src: string; alt: TR; eager?: boolean; W: number; H: number; zh: boolean }) {
-  return <img className="nvxa-img" style={atlas(W, H, x, y, w, h)} src={withBasePath(src)} alt={zh ? alt.cn : alt.en} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : undefined}/>;
+function Image({ id, x, y, w, h, src, alt, eager, W, H, zh }: { id: string; x: number; y: number; w: number; h?: number; src: string; alt: TR; eager?: boolean; W: number; H: number; zh: boolean }) {
+  return <img className="nvxa-img" data-view={id}
+    style={atlas(W, H, x, y, w, h)} src={withBasePath(src)} alt={zh ? alt.cn : alt.en} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : undefined}/>;
 }
 function Txt({ x, y, w, W, H, size, line, color, weight = 400, children, className = '' }: { x: number; y: number; w: number; W: number; H: number; size: number; line: number; color?: string; weight?: number; children: React.ReactNode; className?: string }) {
   return <div className={'nvxa-txt ' + className} style={{ ...atlas(W, H, x, y, w), fontSize: px(W, size), lineHeight: px(W, line), color: color ?? '#000', fontWeight: weight }}>{children}</div>;
@@ -95,26 +127,21 @@ function Desktop({ zh }: { zh: boolean }) {
   return <div className={`nvxa-canvas nvxa-desk${zh ? '' : ' nvxa-en'}`} lang={zh ? 'zh-CN' : 'en'}>
     <div className="nvxa-bg" style={atlas(W, H, -181, 0, 1796, 676)}/>
     <div className="nvxa-black" style={atlas(W, H, 36, 5241, 848, 318)}/>
-    {images.map(({ id, ...im }) => <Image key={id} {...im} W={W} H={H} zh={zh}/>)}
-    <Txt W={W} H={H} x={330} y={727} w={280} size={25} line={30} weight={900}>{t('title')}</Txt>
-    <Txt W={W} H={H} x={710} y={736} w={420} size={16} line={24} weight={500}>{t('tagline')}</Txt>
-    <Txt W={W} H={H} x={710} y={782} w={381} size={10} line={19} color="#646867" className="nvxa-body">{t('intro')}</Txt>
-    <div className="nvxa-facts nvxa-facts-d" style={atlas(W, H, 330, 954, 950)}>
-      <div><span>{t('client')}</span><p>{t('clientV')}</p></div>
-      <div><span>{t('year')}</span><p>{t('yearV')}</p></div>
-      <div><span>{t('designers')}</span><p>{t('designersV')}</p></div>
-      <div><span>{t('contribution')}</span><p>{t('contributionV')}</p></div>
-    </div>
-    <Txt W={W} H={H} x={665} y={1059} w={260} size={10} line={15} color="#646867" className="nvxa-body">{t('credit')}</Txt>
+    {images.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
+    <Txt W={W} H={H} x={330} y={734} w={280} size={25} line={28} weight={900}>{t('title')}</Txt>
+    <Txt W={W} H={H} x={710} y={737} w={381} size={16} line={20} weight={500}>{t('tagline')}</Txt>
+    <Txt W={W} H={H} x={710} y={777} w={381} size={10} line={20} color="#646867" className="nvxa-body">{t('intro')}</Txt>
+    <Facts W={W} H={H} zh={zh}/>
+    <Txt W={W} H={H} x={570} y={1078} w={280} size={10} line={15} color="#646867" className="nvxa-body nvxa-credit">{t('credit')}</Txt>
     <Film W={W} H={H} x={36} y={1117} w={1375} h={774} zh={zh}/>
-    <Txt W={W} H={H} x={387} y={3672} w={629} size={14} line={23} color="#646867" className="nvxa-body">{t('research')}</Txt>
-    <Txt W={W} H={H} x={206} y={5568} w={988} size={14} line={23} color="#646867" className="nvxa-body">{t('ergonomics')}</Txt>
-    <Txt W={W} H={H} x={1091} y={6408} w={296} size={14} line={23} color="#646867" className="nvxa-body">{t('stick')}</Txt>
-    <Txt W={W} H={H} x={35} y={7935} w={460} size={14} line={23} color="#646867" className="nvxa-body">{t('throttle')}</Txt>
+    <Txt W={W} H={H} x={387} y={3680} w={629} size={14} line={23} color="#646867" className="nvxa-body">{t('research')}</Txt>
+    <Txt W={W} H={H} x={206} y={5580} w={988} size={14} line={20} color="#646867" className="nvxa-body">{t('ergonomics')}</Txt>
+    <Txt W={W} H={H} x={1091} y={6417} w={296} size={14} line={23} color="#646867" className="nvxa-body">{t('stick')}</Txt>
+    <Txt W={W} H={H} x={35} y={7943} w={460} size={14} line={23} color="#646867" className="nvxa-body">{t('throttle')}</Txt>
     <Txt W={W} H={H} x={863} y={9206} w={296} size={14} line={23} color="#646867" className="nvxa-body">{t('reflection')}</Txt>
-    <Txt W={W} H={H} x={36} y={10722} w={237} size={14} line={23} color="#000" weight={700}>{t('reality')}</Txt>
+    <Txt W={W} H={H} x={36} y={10726} w={237} size={14} line={23} color="#000" weight={700}>{t('reality')}</Txt>
     <Txt W={W} H={H} x={36} y={10762} w={237} size={12} line={23} color="#646867" className="nvxa-body">{t('realityBody')}</Txt>
-    <Txt W={W} H={H} x={390} y={12356} w={641} size={20} line={30} color="#666" className="nvxa-body">{t('reflection')}</Txt>
+    <Txt W={W} H={H} x={390} y={12402} w={641} size={20} line={23} color="#666" className="nvxa-body">{t('reflection')}</Txt>
   </div>;
 }
 
@@ -144,23 +171,18 @@ const mobileImages: { id: string; x: number; y: number; w: number; h: number; sr
 function Mobile({ zh }: { zh: boolean }) {
   const W = 390, H = 7387; const t = (k: Key) => zh ? T[k].cn : T[k].en;
   return <div className={`nvxa-canvas nvxa-mob${zh ? '' : ' nvxa-en'}`} lang={zh ? 'zh-CN' : 'en'}>
-    {mobileImages.map(({ id, ...im }) => <Image key={id} {...im} W={W} H={H} zh={zh}/>)}
-    <Txt W={W} H={H} x={18} y={529} w={320} size={16} line={28} weight={900}>{t('title')}</Txt>
-    <Txt W={W} H={H} x={21} y={590} w={351} size={13} line={21} color="#646867" className="nvxa-body">{t('intro')}</Txt>
-    <div className="nvxa-facts nvxa-facts-m" style={atlas(W, H, 21, 754, 348)}>
-      <div><span>{t('client')}</span><p>{t('clientV')}</p></div>
-      <div><span>{t('year')}</span><p>{t('yearV')}</p></div>
-      <div><span>{t('designers')}</span><p>{t('designersV')}</p></div>
-      <div><span>{t('contribution')}</span><p>{t('contributionV')}</p></div>
-    </div>
+    {mobileImages.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
+    <Txt W={W} H={H} x={18} y={531} w={320} size={16} line={28} weight={900}>{t('title')}</Txt>
+    <Txt W={W} H={H} x={21} y={634} w={351} size={13} line={21} color="#646867" className="nvxa-body">{t('intro')}</Txt>
+    <Facts W={W} H={H} zh={zh} mobile/>
     <Film W={W} H={H} x={19} y={1036} w={351} h={198} zh={zh}/>
     <Txt W={W} H={H} x={51} y={1811} w={287} size={12} line={23} color="#646867" className="nvxa-body">{t('research')}</Txt>
-    <Txt W={W} H={H} x={61} y={3045} w={269} size={12} line={23} color="#646867" className="nvxa-body">{t('ergonomics')}</Txt>
+    <Txt W={W} H={H} x={61} y={3045} w={269} size={12} line={16} color="#646867" className="nvxa-body nvxa-ergonomics">{t('ergonomics')}</Txt>
     <Txt W={W} H={H} x={21} y={3145} w={237} size={14} line={23} weight={700}>{t('renders')}</Txt>
     <Txt W={W} H={H} x={45} y={3960} w={296} size={12} line={23} color="#646867" className="nvxa-body">{t('stick')}</Txt>
     <Txt W={W} H={H} x={21} y={4896} w={322} size={12} line={23} color="#646867" className="nvxa-body">{t('throttle')}</Txt>
     <Txt W={W} H={H} x={21} y={5979} w={237} size={14} line={23} weight={700}>{t('reality')}</Txt>
-    <Txt W={W} H={H} x={49} y={6776} w={294} size={12} line={23} color="#666" className="nvxa-body">{t('reflection')}</Txt>
+    <Txt W={W} H={H} x={49} y={6822} w={294} size={12} line={23} color="#666" className="nvxa-body">{t('reflection')}</Txt>
   </div>;
 }
 
@@ -168,12 +190,25 @@ function Mobile({ zh }: { zh: boolean }) {
  *  Raster compositions come from the user's original renders; text stays live and bilingual. */
 export function NavosArtboardPage({ project, language, go }: { project: Project; language: Language; go: Navigate }) {
   const zh = language === 'zh';
+  const page = useRef<HTMLElement>(null);
   useEffect(() => {
-    const stage = document.querySelector<HTMLElement>('.reference-stage');
-    stage?.setAttribute('data-navos-dark-header', '');
-    return () => { stage?.removeAttribute('data-navos-dark-header'); };
+    const stage = page.current?.closest('.reference-stage');
+    const marks = page.current?.querySelectorAll('[data-view="hero"], [data-view="closing"], [data-view="1645"]');
+    if (!stage || !marks) return;
+    const syncHeader = () => stage.toggleAttribute('data-navos-dark-header', [...marks].some(mark => {
+      const { top, bottom } = mark.getBoundingClientRect();
+      return top < 28 && bottom > 36;
+    }));
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    window.addEventListener('resize', syncHeader);
+    return () => {
+      window.removeEventListener('scroll', syncHeader);
+      window.removeEventListener('resize', syncHeader);
+      stage.removeAttribute('data-navos-dark-header');
+    };
   }, []);
-  return <main id="main" className="visoo-page nvxa-page" aria-label={project.title} tabIndex={-1}>
+  return <main ref={page} id="main" className="visoo-page nvxa-page" aria-label={project.title} tabIndex={-1}>
     <h1 className="nvxa-sr-only">{project.title}</h1>
     <div className="nvxa-desktop"><Desktop zh={zh}/></div>
     <div className="nvxa-mobile"><Mobile zh={zh}/></div>
