@@ -1,0 +1,120 @@
+/* Full-width Pixso artboards: editable case header followed by the authored image sequence. */
+.pixso-case-page { background:#fff; color:#191b1a; }
+.pixso-case-artboard {
+  --u: calc(100cqw / 1440);
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  container-type: inline-size;
+  isolation: isolate;
+  background: #fff;
+}
+.pixso-hero, .pixso-gallery { display:block; width:100%; height:auto; }
+.pixso-gallery-stage { position:relative; }
+.pixso-gallery-film {
+  position:absolute;
+  z-index:1;
+  display:block;
+  object-fit:cover;
+  background:#fff;
+}
+.pixso-case-header {
+  position: relative;
+  height: calc(var(--pixso-header-h) * var(--u));
+  overflow: hidden;
+  background:#fff;
+  font-family: var(--font-primary);
+}
+.pixso-title {
+  position:absolute;
+  inset: calc(var(--pixso-title-top) * var(--u)) auto auto calc(330 * var(--u));
+  margin:0;
+  color:#000;
+  font-size: calc(25 * var(--u));
+  font-weight:900;
+  line-height: calc(28 * var(--u));
+  white-space: nowrap;
+}
+.pixso-copy {
+  position:absolute;
+  inset: calc(var(--pixso-copy-top) * var(--u)) auto auto calc(710 * var(--u));
+  width: calc(381 * var(--u));
+  color:#646866;
+  font-size: calc(10 * var(--u));
+  line-height: calc(23 * var(--u));
+}
+.pixso-copy h2 {
+  margin:0;
+  color:#191b1a;
+  font-size: calc(12 * var(--u));
+  font-weight:700;
+  line-height: calc(23 * var(--u));
+}
+.pixso-copy p { margin:0; }
+.pixso-facts {
+  position:absolute;
+  inset: calc(var(--pixso-facts-top) * var(--u)) auto auto 0;
+  width:100%;
+  margin:0;
+}
+.pixso-fact { position:absolute; margin:0; width:calc(441 * var(--u)); }
+.pixso-fact-1 { left:calc(330 * var(--u)); }
+.pixso-fact-2 { left:calc(579 * var(--u)); }
+.pixso-fact-3 { left:calc(798 * var(--u)); }
+.pixso-fact-4 { left:calc(1047 * var(--u)); width:calc(360 * var(--u)); }
+.pixso-fact dt {
+  color:#000;
+  font-size:calc(12 * var(--u));
+  font-weight:500;
+  line-height:calc(30 * var(--u));
+  white-space:nowrap;
+}
+.pixso-fact dd {
+  margin:0;
+  color:#646866;
+  font-size:calc(10 * var(--u));
+  font-weight:400;
+  line-height:calc(15 * var(--u));
+}
+.pixso-fact dd span { display:block; }
+.pixso-fact-1 dd, .pixso-fact-2 dd { line-height:calc(30 * var(--u)); }
+.pixso-fact-3 dd, .pixso-fact-4 dd { margin-top:calc(5 * var(--u)); }
+.pixso-credit {
+  position:absolute;
+  inset: calc(var(--pixso-credit-top) * var(--u)) auto auto calc(665 * var(--u));
+  margin:0;
+  color:#646866;
+  font-size:calc(10 * var(--u));
+  line-height:calc(15 * var(--u));
+  white-space:nowrap;
+}
+
+.pixso-case-mobile { display:none; }
+
+@media (max-width: 760px) {
+  .pixso-case-artboard { display:none; }
+  .pixso-case-mobile {
+    display:block;
+    background:#fff;
+    color:#191b1a;
+    font-family:var(--font-primary);
+    text-align:left;
+  }
+  .pixso-mobile-hero, .pixso-mobile-gallery { display:block; width:100%; height:auto; }
+  .pixso-mobile-header { padding:30px 24px 0; }
+  .pixso-mobile-title { margin:0 0 24px; color:#000; font-size:28px; font-weight:900; line-height:1.2; letter-spacing:-.01em; }
+  .pixso-mobile-copy { color:#646866; font-size:15px; line-height:1.72; }
+  .pixso-mobile-copy h2 { margin:0; color:#191b1a; font-size:16px; font-weight:700; line-height:1.55; }
+  .pixso-mobile-copy p { margin:0; }
+  .pixso-mobile-copy p + div { margin-top:14px; }
+  .pixso-case-mobile .pixso-facts { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 18px; width:auto; margin-top:32px; }
+  .pixso-case-mobile .pixso-fact { position:static; width:auto; }
+  .pixso-case-mobile .pixso-fact dt { color:#000; font-size:13px; font-weight:500; line-height:1.55; white-space:normal; }
+  .pixso-case-mobile .pixso-fact dd { margin:4px 0 0; color:#646866; font-size:13px; font-weight:400; line-height:1.55; overflow-wrap:break-word; }
+  .pixso-case-mobile .pixso-fact dd span { display:block; }
+  .pixso-case-mobile .pixso-fact-3 dd, .pixso-case-mobile .pixso-fact-4 dd { margin-top:4px; }
+  .pixso-mobile-credit { margin:25px 0 0; color:#646866; font-size:13px; line-height:1.55; }
+  .pixso-mobile-gallery-stage { margin-top:34px; }
+  .pixso-gallery-film { max-width:none; }
+}

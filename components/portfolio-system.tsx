@@ -8,6 +8,7 @@ import { VisooEditorialPage } from '@/components/visoo-editorial-page';
 import { C15EditorialPage } from '@/components/c15-editorial-story';
 import { NavosArtboardPage } from '@/components/navos-artboard-page';
 import { MocaEditorialPage } from '@/components/moca-editorial-page';
+import { PixsoArtboardCase } from '@/components/pixso-artboard-case';
 import { QinliyArtboardPage } from '@/components/qinliy-artboard-page';
 import { useCaseReveal } from './visoo-scroll-reveal';
 import { CaseEdition } from '@/components/case-edition';
@@ -146,6 +147,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const mocaPage = project?.id === 'moca';
     const qinliyPage = project?.id === 'qinliy';
     const editionPage = Boolean(project && Object.hasOwn(caseEditions, project.id));
+    const pixsoArtboardPage = project?.id === 'mova-fresh-20' || project?.id === 'carebene';
     const editorialPage = visooPage || c15Page || navosPage || mocaPage || qinliyPage || editionPage;
     useCaseReveal(editorialPage ? project?.id : undefined, language);
     const windowedCase = Boolean(project && !editorialPage);
@@ -395,6 +397,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         navosPage ? <NavosArtboardPage project={project} language={language} go={go}/> :
         mocaPage ? <MocaEditorialPage project={project} language={language} go={go}/> :
         qinliyPage ? <QinliyArtboardPage language={language}/> :
+        pixsoArtboardPage ? <PixsoArtboardCase project={project} language={language}/> :
         project.id === 'origo' ? <OrigoArtboardPage language={language}/> :
         editionPage ? <CaseEdition id={project.id} language={language}/> :
         <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
