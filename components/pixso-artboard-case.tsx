@@ -12,6 +12,7 @@ type Fact = { label: string; lines: string[] };
 const content = {
   'mova-fresh-20': {
     asset: 'toothbrush',
+    title: 'Qinliy',
     heroHeight: 676,
     galleryHeight: 12167,
     headerHeight: 482,
@@ -47,6 +48,7 @@ const content = {
   },
   carebene: {
     asset: 'rollator',
+    title: 'Qinliy',
     heroHeight: 709,
     galleryHeight: 10585,
     headerHeight: 409,
@@ -75,7 +77,7 @@ const content = {
     },
   },
 } satisfies Record<string, {
-  asset: string; heroHeight: number; galleryHeight: number; headerHeight: number;
+  asset: string; title: string; heroHeight: number; galleryHeight: number; headerHeight: number;
   titleTop: number; copyTop: number; film: { x: number; y: number; width: number; height: number; src: string; duration: number };
   zh: Copy & { facts: Fact[]; credit: string };
   en: Copy & { facts: Fact[]; credit: string };
@@ -131,7 +133,7 @@ export function PixsoArtboardCase({ project, language }: { project: Project; lan
       <img className="pixso-hero" src={src('hero')} width={1440} height={design.heroHeight}
         alt={alt} decoding="async" fetchPriority="high" />
       <header className="pixso-case-header">
-        <h1 className="pixso-title">{project.title}</h1>
+        <h1 className="pixso-title">{design.title}</h1>
         <div className="pixso-copy"><Intro copy={text}/></div>
         <FactList facts={text.facts}/>
         <p className="pixso-credit">{text.credit}</p>
@@ -147,7 +149,7 @@ export function PixsoArtboardCase({ project, language }: { project: Project; lan
       <img className="pixso-mobile-hero" src={src('hero')} width={1440} height={design.heroHeight}
         alt={alt} decoding="async" fetchPriority="high" />
       <header className="pixso-mobile-header">
-        <h1 className="pixso-mobile-title">{project.title}</h1>
+        <h1 className="pixso-mobile-title">{design.title}</h1>
         <div className="pixso-mobile-copy"><Intro copy={text}/></div>
         <FactList facts={text.facts}/>
         <p className="pixso-mobile-credit">{text.credit}</p>
