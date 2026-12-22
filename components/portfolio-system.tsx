@@ -8,10 +8,10 @@ import { VisooEditorialPage } from '@/components/visoo-editorial-page';
 import { C15EditorialPage } from '@/components/c15-editorial-story';
 import { NavosArtboardPage } from '@/components/navos-artboard-page';
 import { MocaEditorialPage } from '@/components/moca-editorial-page';
-import { PixsoArtboardCase } from '@/components/pixso-artboard-case';
 import { QinliyArtboardPage } from '@/components/qinliy-artboard-page';
 import { useCaseReveal } from './visoo-scroll-reveal';
 import { CaseEdition } from '@/components/case-edition';
+import { PixsoCasePage } from '@/components/pixso-case-page';
 import { OrigoArtboardPage } from '@/components/origo-artboard-page';
 import { caseEditions } from '@/lib/remaining-case-editions';
 import { AboutPage } from '@/components/about-page';
@@ -65,6 +65,11 @@ function clearEditorialState(root: HTMLElement) {
 }
 
 function caseHeroSource(id: string) {
+    if (window.matchMedia('(min-width: 1000px)').matches) {
+        if (id === 'mova-fresh-20') return '/projects/mova-display/pixso/83-64.webp';
+        if (id === 'carebene') return '/projects/carebene/pixso/88-493.webp';
+        if (id === 'hyperpet') return '/projects/hyperpet/pixso/104-70.webp';
+    }
     if (id === 'origo') return '/projects/origo/pixso/63-1' + (window.matchMedia('(max-width: 820px)').matches ? '-mobile' : '') + '.webp';
     if (Object.hasOwn(caseEditions, id)) return caseEditions[id].hero.src;
     const mobile = window.matchMedia('(max-width: 760px)').matches;
@@ -147,7 +152,6 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const mocaPage = project?.id === 'moca';
     const qinliyPage = project?.id === 'qinliy';
     const editionPage = Boolean(project && Object.hasOwn(caseEditions, project.id));
-    const pixsoArtboardPage = project?.id === 'mova-fresh-20' || project?.id === 'carebene';
     const editorialPage = visooPage || c15Page || navosPage || mocaPage || qinliyPage || editionPage;
     useCaseReveal(editorialPage ? project?.id : undefined, language);
     const windowedCase = Boolean(project && !editorialPage);
@@ -397,8 +401,9 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         navosPage ? <NavosArtboardPage project={project} language={language} go={go}/> :
         mocaPage ? <MocaEditorialPage project={project} language={language} go={go}/> :
         qinliyPage ? <QinliyArtboardPage language={language}/> :
-        pixsoArtboardPage ? <PixsoArtboardCase project={project} language={language}/> :
         project.id === 'origo' ? <OrigoArtboardPage language={language}/> :
+        project.id === 'mova-fresh-20' || project.id === 'carebene' || project.id === 'hyperpet'
+          ? <PixsoCasePage id={project.id} language={language}/> :
         editionPage ? <CaseEdition id={project.id} language={language}/> :
         <CaseStudy key={project.id} project={project} language={language} go={go} onLanguage={changeLanguage} windowSource={caseWindowSource.current}
         onClose={() => {

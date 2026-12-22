@@ -1,0 +1,25 @@
+.reference-stage[data-case-theme] > main.visoo-page.pixso-case-page {
+  background: #fff !important;
+  color: #000;
+  overflow: clip;
+  font-family: var(--font-primary);
+}
+.pixso-case-board {
+  position: relative;
+  width: 1440px;
+  height: calc(var(--board-height) * 1px);
+  margin-inline: auto;
+  overflow: hidden;
+  background: #fff;
+}
+.pixso-case-layer { position: absolute; display: block; margin: 0; }
+.pixso-case-image { max-width: none; object-fit: fill; }
+.pixso-case-film .project-case-video { height: 100%; border-radius: 0; aspect-ratio: auto; }
+.pixso-case-film video { object-fit: contain; }
+.pixso-case-copy { margin: 0; white-space: normal; overflow-wrap: anywhere; letter-spacing: 0; }
+h1.pixso-case-copy { white-space: nowrap; overflow-wrap: normal; }
+.pixso-case-line { display: block; }
+.pixso-case-gradient { background: linear-gradient(#070707, #8e8e8e); }
+@media (min-width: 1000px) and (max-width: 1439px) {
+  .pixso-case-board { zoom: calc(100vw / 1440px); }
+}

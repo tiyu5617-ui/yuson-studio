@@ -27,7 +27,9 @@ function PlateImage({ image, language, priority, full }: {
   </figure>;
 }
 
-export function CaseEdition({ id, language }: { id: string; language: Language }) {
+export function CaseEdition({ id, language, mobileFilm }: {
+  id: string; language: Language; mobileFilm?: { src: string; poster: string; label: [string, string] };
+}) {
   const story = caseEditions[id];
   const cn = language === 'zh';
   const loc = (text: readonly [string, string]) => text[cn ? 0 : 1];
@@ -46,6 +48,10 @@ export function CaseEdition({ id, language }: { id: string; language: Language }
       </div>
     </header>
 
+    {mobileFilm && <section className="case-edition-inner case-edition-film" aria-label={loc(mobileFilm.label)}>
+      <CaseVideo src={withBasePath(mobileFilm.src)} poster={withBasePath(mobileFilm.poster)}
+        zh={cn} label={loc(mobileFilm.label)} suspended={false} autoPlay loop/>
+    </section>}
     {story.film && <section className="case-edition-inner case-edition-film" data-edition-group={loc(story.film.label)}
       aria-label={loc(story.film.label)}>
       <CaseVideo src={withBasePath(story.film.src)} poster={withBasePath(story.film.poster)}
