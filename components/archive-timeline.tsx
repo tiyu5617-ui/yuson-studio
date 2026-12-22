@@ -11,8 +11,9 @@ import './archive-timeline.css';
 const limit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const touchAxis = (x: number, y: number) => Math.hypot(x, y) < 8 ? null : Math.abs(x) > Math.abs(y) * 1.15 ? 'x' : 'y';
 
-function ArchiveFocus({ item, index, total, zh, select, close }: {
+export function ArchiveFocus({ item, index, total, zh, select, close, imageLabel, showOriginal = false }: {
   item: ArchiveItem; index: number; total: number; zh: boolean; select: (index: number) => void; close: () => void;
+  imageLabel?: string; showOriginal?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<{x: number; y: number; id: number} | null>(null);
@@ -40,7 +41,7 @@ function ArchiveFocus({ item, index, total, zh, select, close }: {
       const distance = e.clientX - down.x;
       if (Math.abs(distance) > 36 && touchAxis(distance, e.clientY - down.y) === 'x') select(index - Math.sign(distance));
     }}>
-      <img key={item.key} src={item.src} alt={item.description || (zh ? '档案图片 ' : 'Archive image ') + (index + 1)} draggable={false}/>
+      <img key={item.key} src={item.src} alt={imageLabel || item.description || (zh ? '档案图片 ' : 'Archive image ') + (index + 1)} draggable={false}/>
     </figure>
     <footer>
       <div className="archive-focus-notes">
@@ -48,6 +49,7 @@ function ArchiveFocus({ item, index, total, zh, select, close }: {
         {item.author && <span>{item.author}</span>}
         {/^https?:\/\//i.test(item.source) && <a href={item.source} target="_blank" rel="noreferrer">{zh ? '来源' : 'Source'}</a>}
         {item.tags && <small>{item.tags}</small>}
+        {showOriginal && <a href={item.src} target="_blank" rel="noreferrer">{zh ? '查看原图' : 'View full image'}</a>}
       </div>
       <div className="archive-steps">
         <button disabled={index === 0} onClick={() => select(index-1)}>{zh ? '上一张' : 'Previous'}</button>

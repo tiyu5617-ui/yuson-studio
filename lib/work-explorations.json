@@ -1,0 +1,92 @@
+[
+  {
+    "key": "racing-x-red",
+    "width": 1400,
+    "height": 1867,
+    "label": {
+      "zh": "Racing X · 红光近景",
+      "en": "Racing X · Red-lit close-up"
+    }
+  },
+  {
+    "key": "hyperpet-living-space",
+    "width": 4000,
+    "height": 5001,
+    "label": {
+      "zh": "HyperPet · 室内场景渲染",
+      "en": "HyperPet · Interior rendering"
+    }
+  },
+  {
+    "key": "qinliy-filter",
+    "width": 6720,
+    "height": 5400,
+    "label": {
+      "zh": "Qinliy · 滤芯和水槽细节",
+      "en": "Qinliy · Filter and basin detail"
+    }
+  },
+  {
+    "key": "origo-open-study",
+    "width": 3750,
+    "height": 5000,
+    "label": {
+      "zh": "iGame Origo · 银色机身展开",
+      "en": "iGame Origo · Open silver chassis"
+    }
+  },
+  {
+    "key": "carebene-grip",
+    "width": 4800,
+    "height": 1683,
+    "label": {
+      "zh": "Carebene · 握把和刹车细节",
+      "en": "Carebene · Grip and brake detail"
+    }
+  },
+  {
+    "key": "racing-x-front",
+    "width": 1400,
+    "height": 1867,
+    "label": {
+      "zh": "Racing X · 方向盘正面",
+      "en": "Racing X · Front view"
+    }
+  },
+  {
+    "key": "origo-ports-study",
+    "width": 3750,
+    "height": 5000,
+    "label": {
+      "zh": "iGame Origo · 转角与接口特写",
+      "en": "iGame Origo · Corner and ports close-up"
+    }
+  },
+  {
+    "key": "qinliy-cats",
+    "width": 1602,
+    "height": 1035,
+    "label": {
+      "zh": "Qinliy · 猫咪与饮水机",
+      "en": "Qinliy · Cats by the fountain"
+    }
+  },
+  {
+    "key": "hyperpet-controls",
+    "width": 4000,
+    "height": 5001,
+    "label": {
+      "zh": "HyperPet · 控制区局部渲染",
+      "en": "HyperPet · Control panel rendering"
+    }
+  },
+  {
+    "key": "carebene-frame",
+    "width": 1836,
+    "height": 1854,
+    "label": {
+      "zh": "Carebene · 红色车架渲染",
+      "en": "Carebene · Red frame rendering"
+    }
+  }
+]

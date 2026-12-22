@@ -3,8 +3,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ArchiveItem } from '@/lib/visual-archive';
 
-export function ArchiveMasonry({ items, onOpen, label }: {
-  items: ArchiveItem[]; onOpen: (index: number) => void; label: (index: number) => string;
+export function ArchiveMasonry({ items, onOpen, label, defer = false }: {
+  items: ArchiveItem[]; onOpen: (index: number) => void; label: (index: number) => string; defer?: boolean;
 }) {
   const grid = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
@@ -50,7 +50,7 @@ export function ArchiveMasonry({ items, onOpen, label }: {
   }, [items]);
   return <ul className="spatial-archive-grid" ref={grid} role="list">
     {items.map((item, i) => <li key={item.key}><button type="button" onClick={() => onOpen(i)} aria-label={label(i)}>
-      <img src={item.preview ?? item.src} width={item.width} height={item.height} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async"/>
+      <img src={item.preview ?? item.src} width={item.width} height={item.height} alt="" loading={defer || i >= 6 ? 'lazy' : 'eager'} decoding="async"/>
     </button></li>)}
   </ul>;
 }

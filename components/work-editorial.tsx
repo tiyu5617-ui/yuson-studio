@@ -11,6 +11,7 @@ import { workProjectListing } from '@/lib/work-project-listing';
 import { HomeLayout } from './home-layout';
 import { follow, type Navigate } from './reference-chrome';
 import { useLayoutDevice } from './reference-index';
+import { WorkExplorations } from './work-explorations';
 import './work-editorial.css';
 
 export type WorkMode = 'gallery' | 'list';
@@ -44,7 +45,7 @@ export function WorkPage({ language, go, mode, preview }: {
     })).values()] : [];
   return <main id="main" className="work-editorial" data-work-mode={mode}>
     <HomeLayout doc={mode === 'gallery' ? doc : intro} device={device} locale={language} workProjects={listings}
-      workGalleryEnd={mode === 'gallery' && unreleasedProjects.map(({ id, title }) => (
+      workGalleryEnd={mode === 'gallery' && <>{unreleasedProjects.map(({ id, title }) => (
         <article key={id} className="home-canvas-item home-canvas-image work-unreleased" aria-labelledby={`work-unreleased-${id}`}>
           <div className="home-image-frame">
             <img src={withBasePath(`/projects/work-gallery/${id}-preview.webp`)} alt=""
@@ -56,7 +57,7 @@ export function WorkPage({ language, go, mode, preview }: {
             <span className="work-cover-detail">{language === 'zh' ? '不公开' : 'Undisclosed'}</span>
           </div>
         </article>
-      ))}
+      ))}<WorkExplorations language={language}/></>}
       workClick={(event, route = '/cases') => follow(event, route, go,
         event.currentTarget.querySelector<HTMLElement>('.home-image-frame') ?? event.currentTarget)}/>
     {mode === 'list' && <ul className="work-editorial-list" aria-label={language === 'zh' ? '设计作品' : 'Design projects'}>
