@@ -3,10 +3,21 @@ import phoneAssembly from './visoo-phone-assembly.json';
 
 let seenInDocument = false;
 const assemblyDuration = 3144;
+const productLead = 650;
+export const homeEntranceReadyEvent = 'yuson:home-entrance-ready';
 
 function releaseWhenFinished(animation: Animation) {
   void animation.finished.then(() => animation.cancel(), () => {});
   return animation;
+}
+
+function holdIntroduction(stage: HTMLElement) {
+  stage.setAttribute('data-entrance-pending', '');
+  return () => {
+    if (!stage.hasAttribute('data-entrance-pending')) return;
+    stage.removeAttribute('data-entrance-pending');
+    stage.dispatchEvent(new Event(homeEntranceReadyEvent, { bubbles: true }));
+  };
 }
 
 function afterPoster(image: HTMLImageElement, action: () => void, maxWait = 1500) {
@@ -57,9 +68,14 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     seenInDocument = true;
     return;
   }
-  if (!image) return;
 
   const name = stage.querySelector<HTMLElement>('.home-v5-name-rail');
+  const greeting = mobile ? null : stage.querySelector<HTMLElement>('.home-stack-intro');
+  const caret = greeting?.querySelector<HTMLElement>('.home-stack-entrance-caret');
+  const lines = Array.from(greeting?.querySelectorAll<HTMLElement>('.home-stack-intro-line') ?? []);
+  const canType = Boolean(caret && lines.length);
+  if (!image && !canType) return;
+
   const controller = new AbortController();
   const {signal} = controller;
   const realtime = new AbortController();
@@ -68,9 +84,10 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
   let fallbackStarted = false;
   let usingPoster = false;
   let started = false;
-  let stopped = false;
-  image.style.opacity = '0';
+  if (image) image.style.opacity = '0';
+  const releaseIntroduction = image && mobile ? holdIntroduction(stage) : undefined;
   let timeout: number | undefined;
+  let introductionTimer: number | undefined;
   function whenVisible(action: () => void) {
     if (!document.hidden) { action(); return; }
     const resume = () => {
@@ -84,6 +101,11 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     window.clearTimeout(timeout);
     if (stopped || started) return;
     started = true;
+    if (canType) {
+      stopTime = performance.now() + productLead;
+      timer = window.setTimeout(typeNext, productLead);
+    }
+    if (releaseIntroduction) introductionTimer = window.setTimeout(releaseIntroduction, productLead);
     nameAnimation?.play();
   }
   function finishProduct() {
@@ -251,48 +273,102 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     recording.src = withBasePath('/media/visoo-assembly-desktop.webp');
     void recording.decode?.().then(onRecordingReady, () => {});
   }
-  const nameAnimation = name ? releaseWhenFinished(name.animate([{ opacity: 0 }, { opacity: 1 }], {
+  const nameAnimation = image && name ? releaseWhenFinished(name.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: 550, delay: 1200, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both',
   })) : undefined;
   nameAnimation?.pause();
+  const range = document.createRange();
+  const characters = lines.map(line => Array.from(line.textContent ?? ''));
+  const intervals = [67, 74, 63, 76, 70];
+  let row = 0;
+  let nextCharacter = 0;
+  let offset = 0;
+  let stopTime = 0;
+  let stopped = false;
+  let timer: number | undefined;
+  let caretFade: Animation | undefined;
+
+  for (const line of lines) line.style.clipPath = 'inset(0 100% 0 0)';
   // React can clean up and remount the effect before the first paint in development.
   queueMicrotask(() => {
     if (stopped) return;
     if (seenInDocument) return stop();
     seenInDocument = true;
     whenVisible(() => {
-      if (mobile) {
+      if (image && mobile) {
         timeout = window.setTimeout(useAnimatedPoster, 3000);
         void playPhoneAssembly().catch(useAnimatedPoster);
       } else {
-        timeout = window.setTimeout(useRecording, 2200);
+        if (image) timeout = window.setTimeout(useRecording, 2200);
         void startAssembly().catch(withoutRealtime);
       }
     });
   });
 
+  function typeNext() {
+    const line = lines[row];
+    const text = line.firstChild;
+    const letter = characters[row][nextCharacter];
+    if (!text || !letter || !caret || !greeting) { showGreeting(); return; }
+    range.setStart(text, offset);
+    offset += letter.length;
+    range.setEnd(text, offset);
+    const glyph = range.getBoundingClientRect();
+    const bounds = line.getBoundingClientRect();
+    const intro = greeting.getBoundingClientRect();
+    const x = glyph.right - bounds.left;
+    const top = Math.max(0, glyph.top - bounds.top);
+    const bottom = glyph.bottom >= bounds.bottom - 2 ? bounds.height : glyph.bottom - bounds.top;
+    const endOfLine = ++nextCharacter === characters[row].length;
+    // Clip the full text in place so wrapping, kerning and line height match the static greeting.
+    line.style.clipPath = endOfLine ? '' : `polygon(0 0, 100% 0, 100% ${top}px, ${x}px ${top}px, ${x}px ${bottom}px, 0 ${bottom}px)`;
+    caret.hidden = false;
+    caret.toggleAttribute('data-second-line', row > 0);
+    caret.style.height = `${glyph.height * .78}px`;
+    caret.style.transform = `translate(${glyph.right - intro.left + 2}px, ${glyph.top - intro.top + glyph.height * .11}px)`;
+
+    if (endOfLine && row === lines.length - 1) {
+      caretFade = caret.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+      void caretFade.finished.then(showGreeting, () => {});
+      return;
+    }
+    stopTime += endOfLine ? 200 : intervals[nextCharacter % intervals.length];
+    if (endOfLine) { row += 1; nextCharacter = 0; offset = 0; }
+    timer = window.setTimeout(typeNext, Math.max(0, stopTime - performance.now()));
+  }
+
+  function showGreeting() {
+    window.clearTimeout(timer);
+    if (caret) caret.hidden = true;
+    caretFade?.cancel();
+    for (const line of lines) line.style.removeProperty('clip-path');
+  }
+
   function stop(settle = false) {
     if (stopped) return;
     stopped = true;
     motion.removeEventListener('change', onMotionChange);
-    const interrupted = settle && image && !signal.aborted;
+    const interrupted = settle && !signal.aborted;
     const overlay = product?.querySelector('canvas, .home-visoo-recording');
     const current = image && getComputedStyle(image).opacity;
     const opacity = settle && nameAnimation && name && getComputedStyle(name).opacity;
-    if (interrupted && overlay) {
+    if (interrupted && image && overlay) {
       const fade = overlay.animate([{ opacity: getComputedStyle(overlay).opacity }, { opacity: 0 }],
         { duration: 120, fill: 'forwards' });
       void fade.finished.then(finishProduct, finishProduct);
     } else finishProduct();
+    window.clearTimeout(introductionTimer);
+    releaseIntroduction?.();
     nameAnimation?.cancel();
-    if (interrupted) releaseWhenFinished(image.animate([{ opacity: Number(current) }, { opacity: 1 }], { duration: 150 }));
+    showGreeting();
+    if (interrupted && image) releaseWhenFinished(image.animate([{ opacity: Number(current) }, { opacity: 1 }], { duration: 150 }));
     if (name && opacity && opacity !== '1') {
       releaseWhenFinished(name.animate([{ opacity }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }));
     }
   }
 
   function onMotionChange() { stop(); }
-  if (mobile) window.addEventListener('scroll', () => {
+  if (image && mobile) window.addEventListener('scroll', () => {
     if (stage.getBoundingClientRect().bottom <= 0) stop();
   }, { passive: true, signal });
   motion.addEventListener('change', onMotionChange);

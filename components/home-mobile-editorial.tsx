@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { withBasePath } from '@/lib/base-path';
+import { homeEntranceReadyEvent } from '@/lib/home-entrance';
 import { layerLayout, loadPublishedHome } from '@/lib/home-layout';
 import type { Language } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
@@ -34,9 +35,78 @@ function subscribeMobile(listener: () => void) {
 }
 
 function MobileIntroduction({ language }: { language: Language }) {
+  const copy = useRef<HTMLSpanElement>(null);
   const [first, second] = introduction[language];
+  useLayoutEffect(() => {
+    const node = copy.current;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!node || motion.matches || !('IntersectionObserver' in window)) return;
+    const content = node.firstChild;
+    const paragraph = node.parentElement;
+    const container = paragraph?.parentElement;
+    const home = container?.closest('.reference-home');
+    if (!content || !paragraph || !container || !home) return;
+
+    const letters = Array.from(first);
+    const range = document.createRange();
+    let index = 0;
+    let offset = 0;
+    let timer: number | undefined;
+    let inView = false;
+    let finished = false;
+    let started = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= .18;
+      updatePlayback();
+    }, { threshold: .18 });
+
+    function updatePlayback() {
+      window.clearTimeout(timer);
+      if (finished || !inView || document.hidden || motion.matches ||
+          home?.querySelector('[data-entrance-pending]')) return;
+      timer = window.setTimeout(reveal, started ? 0 : 100);
+    }
+
+    function finish() {
+      finished = true;
+      observer.disconnect();
+      window.clearTimeout(timer);
+      node?.style.removeProperty('clip-path');
+      container?.removeAttribute('data-copy-starting');
+    }
+
+    function reveal() {
+      if (!node || !content || index === letters.length) { finish(); return; }
+      started = true;
+      const letter = letters[index++];
+      range.setStart(content, offset);
+      offset += letter.length;
+      range.setEnd(content, offset);
+      const glyph = range.getBoundingClientRect();
+      const bounds = node.getBoundingClientRect();
+      const x = glyph.right - bounds.left;
+      const y = Math.max(0, glyph.top - bounds.top);
+      const bottom = glyph.bottom - bounds.top;
+      node.style.clipPath = `polygon(0 0, 100% 0, 100% ${y}px, ${x}px ${y}px, ${x}px ${bottom}px, 0 ${bottom}px)`;
+      if (index === 1) container?.removeAttribute('data-copy-starting');
+      timer = window.setTimeout(reveal, /[，,.。]/.test(letter) ? 110 : language === 'zh' ? 52 : 36);
+    }
+
+    node.style.clipPath = 'inset(0 100% 0 0)';
+    container.setAttribute('data-copy-starting', '');
+    observer.observe(paragraph);
+    home.addEventListener(homeEntranceReadyEvent, updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+    motion.addEventListener('change', finish);
+    return () => {
+      motion.removeEventListener('change', finish);
+      home.removeEventListener(homeEntranceReadyEvent, updatePlayback);
+      document.removeEventListener('visibilitychange', updatePlayback);
+      finish();
+    };
+  }, [first, language]);
   return <div className="home-mobile-introduction">
-    <p><span>{first}</span></p>
+    <p><span ref={copy}>{first}</span></p>
     <p className="home-mobile-introduction-secondary">{second}</p>
   </div>;
 }
@@ -72,15 +142,82 @@ function BrandMarquee({ language }: { language: Language }) {
 }
 
 function FeaturedWorkTitle({ language }: { language: Language }) {
+  const holder = useRef<HTMLSpanElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
   const title = language === 'zh' ? '我做过的一些东西' : "Some Things I've Made";
+
+  useLayoutEffect(() => {
+    const group = holder.current;
+    const text = label.current?.firstChild;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!group || !text || !('IntersectionObserver' in window)) return;
+
+    const offsets = [0];
+    for (const letter of title) offsets.push(offsets[offsets.length - 1] + letter.length);
+    const length = offsets.length - 1;
+    const selection = document.createRange();
+    selection.setStart(text, 0);
+    let index = 0;
+    let step = 1;
+    let delay = 140;
+    let visible = false;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .55;
+      updatePlayback();
+    }, { rootMargin: '-56px 0px -8% 0px', threshold: .55 });
+
+    function updatePlayback() {
+      window.clearTimeout(timer);
+      if (!group) return;
+      if (motion.matches) {
+        group.removeAttribute('data-typing');
+        return;
+      }
+      const playing = visible && !document.hidden;
+      group.dataset.typing = playing ? 'active' : 'pending';
+      if (playing) timer = window.setTimeout(typeNext, delay);
+    }
+
+    function typeNext() {
+      if (!group || !text) return;
+      index += step;
+      selection.setEnd(text, offsets[index]);
+      const width = selection.getBoundingClientRect().right - group.getBoundingClientRect().left;
+      group.style.setProperty('--typed-width', index === length ? '100%' : `${Math.max(0, width)}px`);
+      if (index === length) {
+        step = -1;
+        delay = 1500;
+      } else if (index === 0) {
+        step = 1;
+        delay = 360;
+      } else {
+        delay = step < 0 ? 28 : language === 'zh' ? 70 : 40;
+      }
+      updatePlayback();
+    }
+
+    updatePlayback();
+    observer.observe(group);
+    motion.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', updatePlayback);
+      document.removeEventListener('visibilitychange', updatePlayback);
+      window.clearTimeout(timer);
+      group.removeAttribute('data-typing');
+      group.style.removeProperty('--typed-width');
+    };
+  }, [language, title]);
 
   return <h2 id="home-selected-works"><span className="home-mobile-feature-heading">
     <svg className="home-mobile-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M11.1 4.8a7.4 7.4 0 1 0 8.2 8m-2.2 5.2 4 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="m18.2 1.6 1.36 3.29 3.35 1.42-3.35 1.36L18.2 11l-1.43-3.33-3.28-1.36 3.28-1.42L18.2 1.6Z" fill="currentColor"/>
     </svg>
-    <span className="home-mobile-feature-title">
-      <span>{title}</span>
+    <span className="home-mobile-feature-title" ref={holder}>
+      <span ref={label}>{title}</span><span className="home-mobile-feature-caret" aria-hidden="true"/>
     </span>
   </span></h2>;
 }

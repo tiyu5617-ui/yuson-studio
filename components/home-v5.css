@@ -408,6 +408,21 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
   color: var(--home-v5-muted);
   transition: color var(--home-v5-duration) ease;
 }
+.home-stack-entrance-caret {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 2px;
+  pointer-events: none;
+}
+.home-stack-entrance-caret[data-second-line] { color: var(--home-v5-muted); }
+.home-stack-entrance-caret::before {
+  content: '';
+  display: block;
+  block-size: 100%;
+  background: currentColor;
+  animation: home-entrance-cursor 750ms step-end infinite;
+}
+@keyframes home-entrance-cursor { 50% { opacity: 0; } }
 .reference-stage[data-home-v5-theme] .home-stack-stage[data-editorial] .home-stack-side {
   position: absolute;
   inset: 51% calc(var(--home-v5-edge) + 4px) auto auto;
