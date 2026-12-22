@@ -9,6 +9,7 @@ export type ArchiveNotes = { author: string; source: string; description: string
 export type ArchiveItem = {
   key: string; src: string; category: ArchiveCategory; preview?: string;
   width?: number; height?: number;
+  crop?: { left: number; top: number; width: number; height: number };
 } & ArchiveNotes;
 
 const collected = 'archive.collection.';

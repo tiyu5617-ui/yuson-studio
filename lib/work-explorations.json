@@ -1,92 +1,240 @@
 [
   {
-    "key": "racing-x-red",
-    "width": 1400,
-    "height": 1867,
+    "key": "selected-racing-x-red",
+    "width": 1372,
+    "height": 1715,
+    "originalWidth": 1400,
+    "originalHeight": 1867,
+    "crop": {
+      "left": 0,
+      "top": 0.06052490626673808,
+      "width": 0.98,
+      "height": 0.9185859667916444
+    },
     "label": {
-      "zh": "Racing X · 红光近景",
-      "en": "Racing X · Red-lit close-up"
+      "zh": "红光下的赛车方向盘",
+      "en": "Red-lit racing wheel"
     }
   },
   {
-    "key": "hyperpet-living-space",
+    "key": "selected-round-table",
+    "width": 3920,
+    "height": 4900,
+    "originalWidth": 4000,
+    "originalHeight": 5000,
+    "crop": {
+      "left": 0.01,
+      "top": 0.01,
+      "width": 0.98,
+      "height": 0.98
+    },
+    "label": {
+      "zh": "窗边的白色圆桌",
+      "en": "White side table by a window"
+    }
+  },
+  {
+    "key": "selected-suitcase",
+    "width": 1728,
+    "height": 2160,
+    "originalWidth": 4000,
+    "originalHeight": 2250,
+    "crop": {
+      "left": 0.284,
+      "top": 0.030222222222222223,
+      "width": 0.432,
+      "height": 0.96
+    },
+    "label": {
+      "zh": "暖色空间里的立式行李箱",
+      "en": "Upright suitcase in a warm interior"
+    }
+  },
+  {
+    "key": "selected-racing-rig",
     "width": 4000,
-    "height": 5001,
+    "height": 2250,
+    "originalWidth": 4000,
+    "originalHeight": 2250,
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 1
+    },
     "label": {
-      "zh": "HyperPet · 室内场景渲染",
-      "en": "HyperPet · Interior rendering"
+      "zh": "模拟赛车座舱与基座",
+      "en": "Racing simulator and wheelbase"
     }
   },
   {
-    "key": "qinliy-filter",
-    "width": 6720,
-    "height": 5400,
+    "key": "selected-toothbrush-hand",
+    "width": 3372,
+    "height": 4215,
+    "originalWidth": 4000,
+    "originalHeight": 4302,
+    "crop": {
+      "left": 0.0885,
+      "top": 0.020223152022315203,
+      "width": 0.843,
+      "height": 0.9797768479776848
+    },
     "label": {
-      "zh": "Qinliy · 滤芯和水槽细节",
-      "en": "Qinliy · Filter and basin detail"
+      "zh": "手持白色电动牙刷近景",
+      "en": "Handheld white electric toothbrush"
     }
   },
   {
-    "key": "origo-open-study",
-    "width": 3750,
-    "height": 5000,
+    "key": "selected-wearable-vertical",
+    "width": 5511,
+    "height": 7348,
+    "originalWidth": 6000,
+    "originalHeight": 7500,
+    "crop": {
+      "left": 0.04083333333333333,
+      "top": 0.010133333333333333,
+      "width": 0.9185,
+      "height": 0.9797333333333333
+    },
     "label": {
-      "zh": "iGame Origo · 银色机身展开",
-      "en": "iGame Origo · Open silver chassis"
+      "zh": "银色可穿戴设备侧面",
+      "en": "Silver wearable, side view"
     }
   },
   {
-    "key": "carebene-grip",
-    "width": 4800,
-    "height": 1683,
+    "key": "selected-touchland",
+    "width": 819,
+    "height": 1092,
+    "originalWidth": 828,
+    "originalHeight": 1224,
+    "crop": {
+      "left": 0.010869565217391304,
+      "top": 0.07352941176470588,
+      "width": 0.9891304347826086,
+      "height": 0.8921568627450981
+    },
     "label": {
-      "zh": "Carebene · 握把和刹车细节",
-      "en": "Carebene · Grip and brake detail"
+      "zh": "浅色双仓便携装置",
+      "en": "Light dual-compartment portable device"
     }
   },
   {
-    "key": "racing-x-front",
-    "width": 1400,
-    "height": 1867,
+    "key": "selected-speaker-console",
+    "width": 2198,
+    "height": 2198,
+    "originalWidth": 4000,
+    "originalHeight": 2498,
+    "crop": {
+      "left": 0.22525,
+      "top": 0.07005604483586869,
+      "width": 0.5495,
+      "height": 0.8799039231385108
+    },
     "label": {
-      "zh": "Racing X · 方向盘正面",
-      "en": "Racing X · Front view"
+      "zh": "带穿孔面板的银色设备",
+      "en": "Silver device with a perforated grille"
     }
   },
   {
-    "key": "origo-ports-study",
-    "width": 3750,
-    "height": 5000,
+    "key": "selected-label-printer",
+    "width": 2502,
+    "height": 2502,
+    "originalWidth": 5000,
+    "originalHeight": 2812,
+    "crop": {
+      "left": 0.2598,
+      "top": 0.03520625889046942,
+      "width": 0.5004,
+      "height": 0.8897581792318634
+    },
     "label": {
-      "zh": "iGame Origo · 转角与接口特写",
-      "en": "iGame Origo · Corner and ports close-up"
+      "zh": "奶白色标签打印机",
+      "en": "Cream label printer"
     }
   },
   {
-    "key": "qinliy-cats",
-    "width": 1602,
-    "height": 1035,
+    "key": "selected-earbuds",
+    "width": 4448,
+    "height": 5560,
+    "originalWidth": 5000,
+    "originalHeight": 6667,
+    "crop": {
+      "left": 0.0552,
+      "top": 0.07304634768261586,
+      "width": 0.8896,
+      "height": 0.8339583020848957
+    },
     "label": {
-      "zh": "Qinliy · 猫咪与饮水机",
-      "en": "Qinliy · Cats by the fountain"
+      "zh": "打开的耳机充电盒",
+      "en": "Open wireless-earbud charging case"
     }
   },
   {
-    "key": "hyperpet-controls",
-    "width": 4000,
-    "height": 5001,
+    "key": "selected-toothbrush-portrait",
+    "width": 3072,
+    "height": 3840,
+    "originalWidth": 4000,
+    "originalHeight": 3844,
+    "crop": {
+      "left": 0.196,
+      "top": 0,
+      "width": 0.768,
+      "height": 0.9989594172736732
+    },
     "label": {
-      "zh": "HyperPet · 控制区局部渲染",
-      "en": "HyperPet · Control panel rendering"
+      "zh": "人物手持白色电动牙刷",
+      "en": "White electric toothbrush in a portrait"
     }
   },
   {
-    "key": "carebene-frame",
-    "width": 1836,
-    "height": 1854,
+    "key": "selected-ribbed-console",
+    "width": 2970,
+    "height": 1980,
+    "originalWidth": 4000,
+    "originalHeight": 2250,
+    "crop": {
+      "left": 0.14875,
+      "top": 0.06,
+      "width": 0.7425,
+      "height": 0.88
+    },
     "label": {
-      "zh": "Carebene · 红色车架渲染",
-      "en": "Carebene · Red frame rendering"
+      "zh": "深灰色格栅与旋钮细节",
+      "en": "Dark grille and controls"
+    }
+  },
+  {
+    "key": "selected-gamepad",
+    "width": 3108,
+    "height": 2072,
+    "originalWidth": 3840,
+    "originalHeight": 2160,
+    "crop": {
+      "left": 0.10520833333333333,
+      "top": 0.030555555555555555,
+      "width": 0.809375,
+      "height": 0.9592592592592593
+    },
+    "label": {
+      "zh": "浅色游戏手柄和底座",
+      "en": "Light game controller and stand"
+    }
+  },
+  {
+    "key": "selected-wearable-horizontal",
+    "width": 5280,
+    "height": 2263,
+    "originalWidth": 6000,
+    "originalHeight": 2263,
+    "crop": {
+      "left": 0.12,
+      "top": 0,
+      "width": 0.88,
+      "height": 1
+    },
+    "label": {
+      "zh": "银色可穿戴设备横向细节",
+      "en": "Silver wearable, horizontal detail"
     }
   }
 ]

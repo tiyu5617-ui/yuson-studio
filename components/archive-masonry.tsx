@@ -49,8 +49,14 @@ export function ArchiveMasonry({ items, onOpen, label, defer = false }: {
     return () => { observer.disconnect(); list.removeEventListener('load', schedule, true); cancelAnimationFrame(frame); };
   }, [items]);
   return <ul className="spatial-archive-grid" ref={grid} role="list">
-    {items.map((item, i) => <li key={item.key}><button type="button" onClick={() => onOpen(i)} aria-label={label(i)}>
-      <img src={item.preview ?? item.src} width={item.width} height={item.height} alt="" loading={defer || i >= 6 ? 'lazy' : 'eager'} decoding="async"/>
-    </button></li>)}
+    {items.map((item, i) => {
+      const crop = item.crop;
+      return <li key={item.key}><button type="button" onClick={() => onOpen(i)} aria-label={label(i)}
+        style={crop ? { position: 'relative', overflow: 'hidden', aspectRatio: `${item.width} / ${item.height}` } : undefined}>
+        <img src={item.preview ?? item.src} width={item.width} height={item.height} alt="" loading={defer || i >= 6 ? 'lazy' : 'eager'} decoding="async"
+          style={crop ? { position: 'absolute', maxWidth: 'none', width: `${100 / crop.width}%`, height: `${100 / crop.height}%`,
+            left: `${-100 * crop.left / crop.width}%`, top: `${-100 * crop.top / crop.height}%` } : undefined}/>
+      </button></li>;
+    })}
   </ul>;
 }

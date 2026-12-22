@@ -9,9 +9,9 @@ import images from '@/lib/work-explorations.json';
 import { ArchiveMasonry } from './archive-masonry';
 import { ArchiveFocus } from './archive-timeline';
 
-const items: ArchiveItem[] = images.map(({ key, width, height }) => ({
+const items: ArchiveItem[] = images.map(({ key, width, height, crop }) => ({
   ...blankNotes,
-  key, width, height, category: 'collection',
+  key, width, height, crop, category: 'collection',
   src: withBasePath(`/projects/design-explorations/${key}.webp`),
   preview: withBasePath(`/projects/design-explorations/${key}-preview.webp`),
 }));
