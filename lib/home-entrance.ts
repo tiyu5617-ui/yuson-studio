@@ -102,7 +102,6 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     if (stopped || started) return;
     started = true;
     if (canType) {
-      stopTime = performance.now() + productLead;
       timer = window.setTimeout(typeNext, productLead);
     }
     if (releaseIntroduction) introductionTimer = window.setTimeout(releaseIntroduction, productLead);
@@ -283,7 +282,6 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
   let row = 0;
   let nextCharacter = 0;
   let offset = 0;
-  let stopTime = 0;
   let stopped = false;
   let timer: number | undefined;
   let caretFade: Animation | undefined;
@@ -332,9 +330,10 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
       void caretFade.finished.then(showGreeting, () => {});
       return;
     }
-    stopTime += endOfLine ? 200 : intervals[nextCharacter % intervals.length];
+    // After a slow frame, keep the next character readable at the normal pace.
+    const delay = endOfLine ? 200 : intervals[nextCharacter % intervals.length];
     if (endOfLine) { row += 1; nextCharacter = 0; offset = 0; }
-    timer = window.setTimeout(typeNext, Math.max(0, stopTime - performance.now()));
+    timer = window.setTimeout(typeNext, delay);
   }
 
   function showGreeting() {
