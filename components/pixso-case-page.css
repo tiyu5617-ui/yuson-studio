@@ -8,7 +8,7 @@
   position: relative;
   width: 1440px;
   height: calc(var(--board-height) * 1px);
-  margin-inline: auto;
+  zoom: calc(100vw / 1440px);
   overflow: hidden;
   background: #fff;
 }
@@ -20,6 +20,3 @@
 h1.pixso-case-copy { white-space: nowrap; overflow-wrap: normal; }
 .pixso-case-line { display: block; }
 .pixso-case-gradient { background: linear-gradient(#070707, #8e8e8e); }
-@media (min-width: 1000px) and (max-width: 1439px) {
-  .pixso-case-board { zoom: calc(100vw / 1440px); }
-}
