@@ -67,10 +67,10 @@ function clearEditorialState(root: HTMLElement) {
 function caseHeroSource(id: string) {
     if (window.matchMedia('(min-width: 1000px)').matches) {
         if (id === 'mova-fresh-20') return '/projects/mova-display/pixso/83-64.webp';
-        if (id === 'carebene') return '/projects/carebene/pixso/88-493.webp';
+        if (id === 'carebene') return '/projects/carebene/pixso/88-493-hd.webp';
         if (id === 'hyperpet') return '/projects/hyperpet/pixso/104-70.webp';
     }
-    if (id === 'origo') return '/projects/origo/pixso/63-1' + (window.matchMedia('(max-width: 820px)').matches ? '-mobile' : '') + '.webp';
+    if (id === 'origo') return '/projects/origo/pixso/63-1' + (window.matchMedia('(max-width: 820px)').matches ? '-mobile' : '') + '-hd.webp';
     if (Object.hasOwn(caseEditions, id)) return caseEditions[id].hero.src;
     const mobile = window.matchMedia('(max-width: 760px)').matches;
     switch (id) {
@@ -79,7 +79,7 @@ function caseHeroSource(id: string) {
             return hero?.kind === 'image' ? '/projects/visoo/pixso-layout/' + hero.asset : undefined;
         }
         case 'eufy-c15': return '/projects/c15/pixso/' + (mobile ? 'hero-mobile.webp' : 'hero-side.webp');
-        case 'navos-fx20': return '/projects/navos-fx20/pixso-editorial/assets/' + (mobile ? 'mobile-hero.webp' : 'desktop-hero.webp');
+        case 'navos-fx20': return '/projects/navos-fx20/pixso-editorial/assets/' + (mobile ? 'mobile-hero.webp' : 'desktop-hero-hd.webp');
         case 'moca': return '/projects/moca/pixso/workstation.webp';
         case 'qinliy': return '/projects/qinliy/hero-pixso.webp';
     }

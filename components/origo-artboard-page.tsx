@@ -6,7 +6,8 @@ import type { Language } from '@/lib/project-translations';
 import { CaseVideo } from './case-video';
 import './origo-artboard-page.css';
 
-const asset = (name: string) => withBasePath('/projects/origo/pixso/' + name + '.webp');
+const highResolutionImages = new Set(['63-3','63-6','63-9','74-914','79-2','79-3','79-4','63-1','63-1-mobile']);
+const asset = (name: string) => withBasePath('/projects/origo/pixso/' + name + (highResolutionImages.has(name) ? '-hd.webp' : '.webp'));
 const rectangle = (x: number, y: number, width: number, height?: number) => ({
   '--origo-x': x, '--origo-y': y, '--origo-width': width, '--origo-height': height,
 }) as CSSProperties;

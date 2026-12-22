@@ -128,7 +128,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
               t('浅灰底上的 C15 造型草图总览，多种比例与曲面方向的缩略研究',
                 'Overview sheet of C15 form sketches on pale grey, exploring proportions and surface directions'),
               'c15-sketches c15-sketches-desktop')}
-            {plate('sketches-mobile', 774, 374,
+            {plate('sketches-mobile-hd', 774, 374,
               t('黑底上的 C15 造型草图总览，中央三张较大的比例探索与周围的小稿',
                 'Overview of C15 sketches on black, with three larger form studies surrounded by smaller exploratory sketches'),
               'c15-sketches c15-sketches-mobile')}
@@ -209,7 +209,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
         {plate('closing-portrait', 2200, 1238,
           t('从上方俯视的 eufy C15 正视图，银黑机身置于浅灰到深蓝的渐变背景',
             'Top-down portrait of eufy C15, its silver and black form against a pale-to-deep-blue gradient'),
-          'c15-closing-portrait', false, '/projects/c15-display/eufy-11-13.webp')}
+          'c15-closing-portrait', false, '/projects/c15-display/eufy-11-13-hd.webp')}
       </div>
     </div>
     <a className="visoo-next-link" href={withBasePath('/project/navos-fx20')}
