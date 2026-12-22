@@ -57,7 +57,7 @@ export function QinliyArtboardPage({ language }: { language: Language }) {
   };
 
   const facts = [
-    ['70:6', 330, t('品牌', 'Brand'), ['Qinliy']],
+    ['70:6', 330, t('客户', 'Client'), [t('亲哩科技', 'Qinli Technology')]],
     ['70:7', 579, t('年份', 'Year'), ['2023–2024']],
     ['70:10', 798, t('设计师', 'Designers'), zh ? ['潘柏元', '袁永聪', '兀雨桐'] : ['Pan Boyuan', 'Yuan Yongcong', 'Wu Yutong']],
     ['70:11', 1047, t('贡献', 'Contribution'), zh ? ['概念开发', '工业设计', '用户体验', '制造量产'] : ['Concept development', 'Industrial design', 'User experience', 'Production']],

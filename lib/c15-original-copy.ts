@@ -35,8 +35,8 @@ export const c15EditorialCopy = {
   zh: {
     lead: '在约束中，找到更低、更亲和的姿态。',
     overview: "eufy C15 面向小型庭院，采用纯视觉感知。全新的底盘给了我们重新推敲前部比例的机会，同时要为摄像头和内部结构留出空间。",
-    labels: { client: '品牌', year: '年份', designers: '设计师', contribution: '贡献' },
-    client: 'eufy',
+    labels: { client: '客户', year: '年份', designers: '设计师', contribution: '贡献' },
+    client: '安克创新',
     designers: ['袁健燊', '潘柏元', '袁永聪', '谢梓洋'],
     contribution: ['概念开发', '工业设计', '用户体验', '制造量产'],
     colophon: '于所思完成的设计。',
@@ -52,8 +52,8 @@ export const c15EditorialCopy = {
   en: {
     lead: 'A lower, more approachable stance.',
     overview: "The eufy C15 is a vision-based mower for smaller lawns. Its new chassis gave us room to rethink the proportions at the front while making space for the camera and internal components.",
-    labels: { client: 'Brand', year: 'Year', designers: 'Designers', contribution: 'Contribution' },
-    client: 'eufy',
+    labels: { client: 'Client', year: 'Year', designers: 'Designers', contribution: 'Contribution' },
+    client: 'Anker Innovations',
     designers: ['Yuan Jianshen', 'Pan Boyuan', 'Yuan Yongcong', 'Xie Ziyang'],
     contribution: ['Concept development', 'Industrial design', 'User experience', 'Manufacturing'],
     colophon: 'Designed at SUOSI.',

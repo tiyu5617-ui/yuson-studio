@@ -37,7 +37,7 @@ export function MocaEditorialPage({ project, language, go }: {
   const zh = language === 'zh';
   const t = (cn: string, en: string) => zh ? cn : en;
   const facts = [
-    [t('品牌', 'Brand'), t('戴世', 'DAISCH')],
+    [t('客户', 'Client'), t('戴世', 'DAISCH')],
     [t('年份', 'Year'), '2025–2026'],
     [t('设计师', 'Designers'), t('潘柏元\n袁永聪\n谢梓洋', 'Boyuan Pan\nYongcong Yuan\nZiyang Xie')],
     [t('贡献', 'Contribution'), t('概念开发\n工业设计\n用户体验\n制造量产', 'Concept development\nIndustrial design\nUser experience\nProduction')],
