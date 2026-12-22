@@ -7,7 +7,7 @@ import { desktopArtboards, type PixsoCaseId } from '@/lib/pixso-case-artboards';
 import { CaseVideo } from './case-video';
 import './pixso-case-mobile.css';
 
-export type MobileCaseId = Exclude<PixsoCaseId, 'hyperpet'>;
+export type MobileCaseId = PixsoCaseId;
 type Row = { ids: string[] };
 const row = (...ids: string[]): Row => ({ ids });
 
@@ -21,6 +21,10 @@ const stories: Record<MobileCaseId, { intro: string[]; sections: { label: string
       { label: '刷头、清洁和随身使用', rows: [row('85:18','85:19'),row('85:15'),row('85:21'),row('85:16')] },
       { label: '产品细节与包装', rows: [row('85:6','85:7'),row('85:8'),row('85:12'),row('85:20')] },
     ],
+  },
+  hyperpet: {
+    intro: ['104:11','104:12','104:13','104:14','104:15','104:17','104:16','104:18','104:19'],
+    sections: [{ label: '产品展示', rows: [row('104:71'),row('104:81')] }],
   },
   carebene: {
     intro: ['85:120','85:121','85:122','85:123','85:124','85:126','85:125','85:127','85:128'],
@@ -38,12 +42,6 @@ export const pixsoCaseFilms: Record<string, { file: string; label: [string, stri
   '85:17': { file: 'toothbrush-film.mp4', label: ['MOVA 产品影片', 'MOVA product film'] },
   '88:489': { file: 'rollator-film.mp4', label: ['Carebene 折叠演示', 'Carebene folding demonstration'] },
 };
-// This paragraph differs from the previously published desktop web copy. The mobile design follows the Pixso source.
-const carebeneIntro = {
-  zh: ['建立统一语言以增强智能意识','世界首款可以整车折叠并可直接放入飞机行李架的助行车，飞机出行时携带无需托运，同时也能非常轻松的折叠存放在家用小汽车的后备箱，方便使用者日常高频自驾出行使用。'],
-  en: ['A shared design language for smarter mobility','The brief describes a rollator that folds as a complete unit for aircraft overhead storage and fits easily in a car trunk for everyday trips.'],
-};
-
 export function PixsoCaseMobile({ id, language }: { id: MobileCaseId; language: Language }) {
   const { layers } = desktopArtboards[id];
   const story = stories[id];
@@ -57,18 +55,17 @@ export function PixsoCaseMobile({ id, language }: { id: MobileCaseId; language: 
     if (layer.kind === 'gradient') return <div className="pixso-mobile-gradient" data-mobile-layer={id} key={id} style={ratio}/>;
     if (layer.kind === 'image') {
       const film = pixsoCaseFilms[id];
-      const source = id === '85:15' ? '/projects/mova-display/pixso/85-15-mobile.webp' : layer.src;
       return <figure className={'pixso-mobile-media' + (role === 'hero' ? ' pixso-mobile-hero' : '')}
         data-mobile-layer={id} key={id} style={ratio}>
         {film ? <CaseVideo src={withBasePath('/projects/pixso-editorial/' + film.file)} poster={withBasePath(layer.src)}
           zh={zh} label={film.label[zh ? 0 : 1]} suspended={false} autoPlay loop/> :
-          <img src={withBasePath(source)} width={Math.round(w)} height={Math.round(h)}
+          <img src={withBasePath(layer.src)} width={Math.round(w)} height={Math.round(h)}
             alt={layer.label[zh ? 0 : 1]} loading={role === 'hero' ? 'eager' : 'lazy'}
             fetchPriority={role === 'hero' ? 'high' : undefined} data-route-hero={role === 'hero' ? '' : undefined} decoding="async"/>}
       </figure>;
     }
     const Tag = role === 'title' ? 'h1' : 'div';
-    const content = (id === '85:121' ? carebeneIntro : layer)[language];
+    const content = layer[language];
     return <Tag className={'pixso-mobile-copy' + (role ? ' pixso-mobile-' + role : '')} data-mobile-layer={id} key={id}>
       {content.map((line, i) => line.trim() ? <span key={i}
         className={role === 'lead' && layer.styles[i]?.[1] === 'Bold' ? 'pixso-mobile-subheading' :

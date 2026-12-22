@@ -6,48 +6,9 @@ import './qinliy-artboard-page.css';
 
 // Editorial text and placement from Pixso “饮水机”, node 70:1.
 const copy = {
-  "70:5": {
-    "zh": [
-      "重新思考宠物的日常饮水",
-      "作为秦力（Qinliy）进入宠物智能硬件领域的首款产品，我们希望从宠物与主人日常使用饮水机的体验出发，重新审视现有产品在水质维护、水流噪音以及供电方式上的不足，并通过结构与功能上的调整，探索一种更加直观、便捷的宠物饮水体验"
-    ],
-    "en": [
-      "Rethinking how pets drink",
-      "Qinliy’s first smart pet product started with a daily routine. We revisited how fountains keep water clean, how much noise they make and how they are powered to make them easier to live with."
-    ]
-  },
-  "70:31": {
-    "zh": [
-      "让滤芯状态清晰可见",
-      "滤芯是宠物饮水机中需要定期更换的部件，也是品牌与用户产生长期联系的一部分。但在以往的产品中，滤芯往往被隐藏在机身内部，用户很容易忽略它的使用状态。",
-      "我们尝试通过重新设计水流路径，让滤芯直接呈现在用户的视线中。相比于单纯依靠时间提醒，我更希望用户能够通过观察滤芯的状态，自然地意识到清洁与更换的必要性。这对宠物、用户和品牌来说，都是一件好事。"
-    ],
-    "en": [
-      "Making the filter visible",
-      "A pet fountain’s filter needs regular replacement. In many fountains it sits inside the housing, where it’s easy to forget.",
-      "We redesigned the water path to bring the filter into view. Owners can see when it needs cleaning or replacing without relying on a timer."
-    ]
-  },
-  "70:79": {
-    "zh": [
-      "让滤芯更容易接触",
-      "既然滤芯已经变得可见，我们也希望它的清洁与更换能够更加简单。通过将滤芯布置在饮水机顶部，并采用翻盖式设计，用户无需拆卸其他部件，打开盖子即可完成日常维护。"
-    ],
-    "en": [
-      "Making the filter easier to reach",
-      "We moved the filter to the top of the fountain. A hinged lid lets owners clean or replace it without taking anything else apart."
-    ]
-  },
-  "70:32": {
-    "zh": [
-      "让更换滤芯成为一个简单的日常动作。",
-      "无需拆卸其他部件，只需翻开透明盖，即可直接取出滤芯进行清洁或更换"
-    ],
-    "en": [
-      "Making filter changes part of the routine",
-      "Lift the clear lid to remove the filter for cleaning or replacement."
-    ]
-  },
+  "70:5": { zh: ["重新思考宠物的日常饮水","我们从三个日常问题开始：怎么判断滤芯该换了，水流能不能更安静，以及充电时能不能只取下电池。"], en: ["Rethinking how pets drink","We started with three everyday questions: how to see when the filter needs changing, how to quiet the water flow, and whether the battery could be charged separately."] },
+  "70:31": { zh: ["让滤芯状态清晰可见","滤芯藏在机身里时，容易忘记检查。我们重新安排了水流路径，让滤芯露在视线里，方便主人观察它的使用状态。"], en: ["Making the filter visible","A filter tucked away inside the housing is easy to forget. We changed the water path so owners can see the filter and check its condition."] },
+  "70:79": { zh: ["让滤芯更容易接触","滤芯被放在饮水机顶部，盖子掀开后就能直接取出，清洁时无需拆开机身。"], en: ["Making the filter easier to reach","We put the filter at the top. Opening the lid exposes the filter so it can be removed without taking the fountain apart."] },
   "70:77": {
     "zh": [
       "除了通过阶梯式水流路径降低运行时的噪音，我们也考虑了产品的包装与运输。通过合理规划各个部件的尺寸与拆分方式，使拆卸后的部件都能够收纳在水箱内部，充分利用产品自身的空间，减少不必要的包装体积与运输成本"
@@ -66,28 +27,13 @@ const copy = {
   },
   "70:51": {
     "zh": [
-      "考虑到欧美市场对不锈钢宠物用品的偏好，以及日常清洁的需求，我们在既定的材质基础上，尽量保持造型的简洁与克制，让产品能够自然地融入不同的家居环境"
+      "不锈钢便于日常清洁。我们沿用这一材质，并把机身的外轮廓做得简单一些。"
     ],
     "en": [
-      "Stainless steel suits everyday cleaning and is familiar to pet owners in Europe and North America. We kept the form simple so the fountain could feel at home in different interiors."
+      "Stainless steel is easy to clean. We kept the material and simplified the outer silhouette."
     ]
   },
-  "45:46": {
-    "zh": [
-      "从设计师到使用者",
-      "在设计这款饮水机的时候，我还没有养猫。有意思的是，项目落地后没多久，家里就迎来了一个新成员——绵绵。",
-      "虽然这并不是一个特别复杂的项目，却是我亲自参与设计的产品中，实际使用时间最长的一个。随着与绵绵相处的时间越来越长，我对这类产品也有了更深的理解，逐渐注意到一些当时站在设计师角度未曾体会到的问题。如果现在重新设计这款饮水机，我想自己可能会有一些不一样的想法。",
-      "这段经历也让我意识到，真正成为一类产品的使用者，和仅仅站在设计师的角度去理解用户，还是有很大区别的。越是深入地体验一种生活方式，就越有机会发现那些容易被忽略的细节。",
-      "也希望自己以后能一直保持对不同事物的好奇心，有兴趣也有精力去尝试更多的爱好和生活体验。或许在未来的某个设计项目中，这些看似无关的经历，会带给我一些意想不到的启发。"
-    ],
-    "en": [
-      "From designer to user",
-      "I didn’t have a cat when I designed this fountain. Soon after it went into production, Mianmian joined our household.",
-      "It was a straightforward project, yet it became the product I’d helped design and used for the longest. Living with Mianmian revealed things I’d missed during design. I would approach some of those details differently today.",
-      "Designing for people and living with a product are different experiences. The longer I used the fountain, the more of its small details I noticed.",
-      "I hope to keep trying new things and making time for different interests. Experiences that seem unrelated today might prompt an idea in a future project."
-    ]
-  }
+  "45:46": { zh: ["从设计师到使用者","设计这款饮水机时，我还没有养猫。项目落地后不久，绵绵来到了家里。","这是我参与设计的产品里，自己连续用得最久的一件。和绵绵一起生活后，我才注意到一些当时做设计没体会到的细节。现在重做，我会带着这些日常经验重新看一遍。"], en: ["From designer to user","I didn’t have a cat when I designed the fountain. Mianmian came to live with us soon after the project wrapped.","It’s the product I helped design that I’ve used for the longest. Living with Mianmian brought small details to my attention that I’d missed during design. I would bring those everyday observations into a redesign."] }
 } as const;
 
 const projectMedia = '/projects/qinliy/';
@@ -111,7 +57,7 @@ export function QinliyArtboardPage({ language }: { language: Language }) {
   };
 
   const facts = [
-    ['70:6', 330, t('客户', 'Client'), [t('概念设计', 'Concept design')]],
+    ['70:6', 330, t('品牌', 'Brand'), ['Qinliy']],
     ['70:7', 579, t('年份', 'Year'), ['2023–2024']],
     ['70:10', 798, t('设计师', 'Designers'), zh ? ['潘柏元', '袁永聪', '兀雨桐'] : ['Pan Boyuan', 'Yuan Yongcong', 'Wu Yutong']],
     ['70:11', 1047, t('贡献', 'Contribution'), zh ? ['概念开发', '工业设计', '用户体验', '制造量产'] : ['Concept development', 'Industrial design', 'User experience', 'Production']],
@@ -157,7 +103,6 @@ export function QinliyArtboardPage({ language }: { language: Language }) {
             {picture('70:46', 'qinliy-09', 34, 4780, 676, 935, t('双手打开透明盖', 'Opening the clear lid with both hands'))}
             {picture('70:47', 'qinliy-08', 721, 4780, 675, 935, t('打开盖后可直接接触滤芯', 'The filter is within reach with the lid open'))}
           </div>
-          {text('70:32', 942, 4699, 454, true, 'qinliy-filter-note')}
         </section>
 
         <section className="qinliy-group" aria-label={t('电池与使用场景', 'Battery and daily use')}>

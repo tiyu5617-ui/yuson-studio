@@ -4,7 +4,6 @@ import { useSyncExternalStore, type CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import { desktopArtboards, type PixsoCaseId, type TextRun } from '@/lib/pixso-case-artboards';
-import { CaseEdition } from './case-edition';
 import { CaseVideo } from './case-video';
 import { PixsoCaseMobile, pixsoCaseFilms as films } from './pixso-case-mobile';
 import './pixso-case-page.css';
@@ -32,7 +31,7 @@ export function PixsoCasePage({ id, language }: { id: PixsoCaseId; language: Lan
   const desktop = useSyncExternalStore(subscribeDesktop, desktopSnapshot, serverSnapshot);
   const board = desktopArtboards[id];
   if (!desktop) {
-    return id === 'hyperpet' ? <CaseEdition id={id} language={language}/> : <PixsoCaseMobile id={id} language={language}/>;
+    return <PixsoCaseMobile id={id} language={language}/>;
   }
   const zh = language === 'zh';
   return <main id="main" tabIndex={-1} className="visoo-page pixso-case-page" lang={zh ? 'zh-CN' : 'en'} data-board={board.id}>

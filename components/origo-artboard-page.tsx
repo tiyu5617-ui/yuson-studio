@@ -42,11 +42,9 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
       <header className="origo-intro">
         <h1 className="origo-slot" data-pixso="52:7" style={rectangle(330, 734, 345)}>iGame M16 Origo</h1>
         <div className="origo-slot origo-summary" data-pixso="52:8" style={rectangle(710, 737, 381)}>
-          <h2>{t('AI 时代下的品牌设计探索', 'An identity for a new generation of PCs')}</h2>
-          <p>{t('随着 AI PC 概念的兴起，以及办公、创作与娱乐等使用场景的不断融合，性能笔记本逐渐向轻薄化、商务化和全能化发展。在这一趋势下，如何兼顾多元场景需求，并建立具有品牌辨识度的产品设计语言，成为本次项目的核心课题。',
-            'As work, creative software and games converge on the same computer, the performance laptop is becoming slimmer and more versatile. The challenge was to serve those different uses while giving the product a recognizable design language.')}</p>
-          <p>{t('七彩虹携手 SUOSI，在延续 iGame 品牌性能基因的基础上，探索符合 AI 时代科技审美的产品形态，构建兼具商务质感、先锋科技感与品牌个性的全新 Origo 产品系列。',
-            'Colorful and SUOSI built on iGame’s performance heritage to develop Origo, a series that brings a more understated finish to a distinctive gaming laptop.')}</p>
+          <h2>{t("为游戏和日常工作共用的笔记本", "A laptop for work and play")}</h2>
+          <p>{t("七彩虹与所思一起探索 Origo 系列，希望同一台性能笔记本放在游戏桌和工作桌上都合适。", "Colorful and SUOSI explored how the Origo series could work on both a gaming desk and a work desk.")}</p>
+          <p>{t("我们把上盖的辨识度留给星环弧线和光线变化，把转轴、散热和接口集中到后缘，让打开后的操作区保持简洁。", "We kept the lid recognizable through the orbital arc and its changing reflections. The hinge, vents and ports gather along the rear edge to leave the working surface clear.")}</p>
         </div>
         <dl className="origo-facts">
           {facts.map(([x, term, values]) => <div className="origo-slot" style={rectangle(x, 962, 160)} key={term}>
@@ -58,9 +56,10 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
         </p>
       </header>
       <section className="origo-slot origo-feature" data-pixso="63:4" style={rectangle(34, 1118, 1374, 773)}
-        aria-label={t('Origo 系列设计短片', 'Origo series design film')}>
+        aria-label={t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')}>
         <CaseVideo src={withBasePath('/projects/origo/colorful-laptop-video-h264.mp4')} poster={asset('63-4')}
-          label={t('Origo 系列设计短片', 'Origo series design film')} zh={zh} suspended={false} autoPlay loop/>
+          label={t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')} zh={zh} suspended={false} autoPlay loop/>
+        <p className="origo-film-caption">{t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')}</p>
       </section>
       <div className="origo-band">
         {plate('63:10', 87, 2091, 514, 386, '闭合的笔记本上盖', 'The closed laptop lid')}

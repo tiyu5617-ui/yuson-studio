@@ -37,7 +37,7 @@ export function MocaEditorialPage({ project, language, go }: {
   const zh = language === 'zh';
   const t = (cn: string, en: string) => zh ? cn : en;
   const facts = [
-    [t('客户', 'Client'), t('概念设计', 'Concept design')],
+    [t('品牌', 'Brand'), t('戴世', 'DAISCH')],
     [t('年份', 'Year'), '2025–2026'],
     [t('设计师', 'Designers'), t('潘柏元\n袁永聪\n谢梓洋', 'Boyuan Pan\nYongcong Yuan\nZiyang Xie')],
     [t('贡献', 'Contribution'), t('概念开发\n工业设计\n用户体验\n制造量产', 'Concept development\nIndustrial design\nUser experience\nProduction')],
@@ -85,8 +85,8 @@ export function MocaEditorialPage({ project, language, go }: {
             'DAISCH has long developed sensors for automotive and industrial applications. To extend its inertial sensing technology to robot teleoperation and human motion data collection, we worked with the team to design a wearable capture system comprising sensors, a suit and mounting hardware.'
           )}</p>
           <p className="visoo-artboard-copy">{t(
-            '在满足工程约束的前提下，我们希望尽可能降低传感器的物理存在感。通过服装分色与结构设计，我们将传感器布局转化为机械外骨骼式的视觉语言，让设备既融入人体动作，又传达面向机器人行业的专业属性，实现穿戴体验与技术表达之间的平衡。',
-            'Within the engineering constraints, we wanted wearers to feel the sensors as little as possible. The suit’s colour blocking and panel seams trace the sensor layout like a mechanical exoskeleton, allowing the suit to move with the body while expressing its connection to robotics.'
+            "传感器穿在身上时，既要保持定位，也要尽量少干扰动作。服装的分区从传感器位置出发。",
+            "The sensors had to stay in place during movement and let the wearer move freely. Their positions became the starting point for the suit panels."
           )}</p>
         </div>
         <dl className="visoo-mobile-details moca-facts">
@@ -104,8 +104,8 @@ export function MocaEditorialPage({ project, language, go }: {
           <div className="moca-drawings">{plate('studies')}</div>
           <div className="moca-inspiration" aria-hidden="true">{plate('studies')}</div>
           <figcaption className="visoo-artboard-copy">{t(
-            '以机械外骨骼为设计灵感，将传感器的功能布局转化为装甲式的服装分型，在弱化独立器件存在感的同时，建立与机器人之间的视觉关联。',
-            'Taking inspiration from mechanical exoskeletons, we mapped the sensors onto armour-like panels. The individual devices recede into the garment, while the silhouette echoes the robot.'
+            "我从机械外骨骼借鉴了装甲的分块方式，用来组织服装上的传感器区域。",
+            "I drew on the panel divisions of mechanical exoskeletons to organize the sensor areas on the suit."
           )}</figcaption>
         </figure>
 
@@ -113,8 +113,8 @@ export function MocaEditorialPage({ project, language, go }: {
           <figure>
             {plate('suit')}
             <figcaption className="visoo-artboard-copy">{t(
-              '以传感器的分布定义服装的分色与轮廓，使原本独立的硬件模块在视觉上融入服装，形成统一的机械装备形态。',
-              'Sensor positions define the colour breaks and contours of the suit. Together, the hardware and fabric read as one piece of equipment.'
+              "沿着传感器的分布调整分色边界和轮廓，让硬件和服装在视觉上连在一起。",
+              "Colour breaks and contours follow the sensor positions, bringing the hardware and fabric together visually."
             )}</figcaption>
           </figure>
           <figure className="moca-samples">
@@ -142,8 +142,8 @@ export function MocaEditorialPage({ project, language, go }: {
               source={{ href: mocaProductSource, label: t('查看官方传感器资料', 'View official sensor information') }}/>
           </div>
           <p className="visoo-artboard-copy moca-description">{t(
-            '配套的 IMU 传感器系统包含 17 个运动传感器和 2 个数据采集天线。传感器设计采用极简工业美学，哑光深灰色机身搭配斜纹纹理，增强了握持感，同时强化了整体的科技感。顶部状态指示灯提供清晰的反馈，且不会在拍摄过程中分散注意力。快拆夹与服装上的硅胶底座精准贴合，确保安装稳固高效。',
-            'The IMU system includes 17 motion sensors and two data collection antennas. Diagonal ribs on the matte dark grey housing improve grip and give the sensors a restrained technical character. A status light on top offers clear feedback without distracting the wearer during capture. The quick-release clip fits the suit’s silicone base precisely for fast, secure attachment.'
+            "IMU 系统包含 17 个运动传感器和 2 个数据采集天线。外壳的斜纹便于抓握，顶部指示灯用来查看传感器状态。",
+            "The IMU system includes 17 motion sensors and two data collection antennas. Diagonal ribs help with grip, and the light on top shows the sensor status."
           )}</p>
           {plate('release', 'moca-release')}
         </section>
@@ -153,16 +153,6 @@ export function MocaEditorialPage({ project, language, go }: {
           <figcaption className="visoo-artboard-copy">{mocaCopy[language].charging.body}</figcaption>
         </figure>
         <div className="moca-pair">{plate('closed')}{plate('open')}</div>
-        <section className="moca-reflection">
-          <p className="visoo-artboard-copy">{t(
-            '回过头来看，这次项目让我重新认识了时间分配的重要性。尤其是在三维建模阶段，如何更高效地验证想法，以及如何在有限的时间内做出合理的取舍，都是我需要继续提升的地方。',
-            'Looking back, this project made me rethink how I allocate time, especially during 3D modelling. I want to get better at testing ideas quickly and deciding what to prioritise when time is limited.'
-          )}</p>
-          <p className="visoo-artboard-copy">{t(
-            '虽然过程中留下了一些遗憾，但也正是这次经历，让我对这类项目的设计流程有了更清晰的认识。我想，这些收获对之后的设计工作同样重要。',
-            'There are things I wish I had done differently. Working through them gave me a clearer understanding of how to approach projects like this, and I’ll carry those lessons into future work.'
-          )}</p>
-        </section>
       </div>
       {plate('sensors')}
     </div>

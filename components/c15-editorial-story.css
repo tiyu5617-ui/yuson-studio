@@ -351,7 +351,7 @@
     letter-spacing: inherit;
   }
   .c15-book .c15-overview-copy { margin-top: calc(51 * var(--c15-u)); padding-top: 0; }
-  .c15-book .c15-overview-lead { display: none; }
+  .c15-book .c15-overview-lead { display: block; margin-block-end: 12px; }
   .c15-book .c15-overview-body {
     margin-top: 0 !important;
     color: #646866;
@@ -417,7 +417,7 @@
     line-height: 1.4;
     letter-spacing: inherit;
   }
-  .c15-book .c15-exploration-lead { display: none; }
+  .c15-book .c15-exploration-lead { display: block; margin-block-end: 12px; }
   .c15-book .c15-sketches-desktop { display: none; }
   .c15-book .c15-sketches-mobile { display: block; width: 100%; }
   .c15-book .c15-structure-studies { width: 131%; margin: calc(46 * var(--c15-u)) -15.5% 0; }

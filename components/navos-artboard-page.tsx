@@ -18,38 +18,19 @@ function px(W: number, n: number) { return `calc(100cqw * ${n / W})`; }
 
 type TR = { cn: string; en: string };
 const T = {
-  title: { cn: 'NAVOS 20', en: 'NAVOS 20' },
+  title: { cn: 'NAVOS FX20', en: 'NAVOS FX20' },
   tagline: { cn: '为桌面飞行模拟，重新设计双手的操控体验。', en: 'A new feel for desktop flight simulation.' },
-  intro: {
-    cn: '这是为莱仕达设计的一套桌面飞行模拟控制系统，由飞行摇杆和油门控制器组成。我们的目标是在保留飞行模拟操控体验的同时，通过更具电竞感的设计语言，让专业飞行模拟设备自然融入玩家的日常桌面环境。',
-    en: 'A desktop flight simulation control system designed for PXN, consisting of a flight stick and throttle controller. Our goal was to preserve the authentic flight-simulation experience while using a more player-focused design language, letting professional flight controls fit naturally into everyday desktop setups.',
-  },
-  research: {
-    cn: '通过竞品调研及与客户的沟通，我们将产品定位于入门级飞行模拟市场。对于初次接触飞行模拟的玩家而言，产品的视觉吸引力可能比对真实飞行设备的高度还原更为重要。因此在造型探索阶段，我尝试弱化传统飞控设备的军工感，采用更具电竞属性的设计语言，让它自然融入玩家的桌面环境。',
-    en: 'Competitor research and client conversations positioned the product in the entry-level flight-simulation market. For first-time players, visual appeal can matter more than a literal copy of real flight hardware. During form exploration, I softened the military feel of traditional flight controls and adopted a more gaming-oriented language so the product could sit naturally on a desktop.',
-  },
+  intro: { cn: "这套莱仕达桌面飞行模拟控制系统由飞行摇杆和油门控制器组成，分别由左右手操作。", en: "This desktop flight simulation system for PXN pairs a flight stick and a separate throttle for two-handed operation." },
+  research: { cn: "竞品调研和客户沟通把方向收敛到初次接触飞行模拟的玩家。造型探索时，我弱化了传统飞控设备的军工感，让它更接近日常桌面上的电竞外设。", en: "Competitor research and conversations with PXN helped us focus the design on people new to flight simulation. I softened the military look of conventional controls and drew on the forms of desktop gaming peripherals." },
   ergonomics: {
     cn: '由于飞行模拟涉及大量功能的双手协同操作，按键的可触达性与握持舒适度成为设计重点。在过程中我通过反复打板和实际握持测试，不断调整手柄形态及按键位置。',
     en: 'Flight simulation requires two-handed coordination across many controls, so button reach and grip comfort were central. Hands-on mock-ups and grip tests repeatedly refined the grip shape and button layout.',
   },
-  stick: {
-    cn: '摇杆部分在保留操控力量感和方向感的同时，通过底座的造型和细节处理弱化军工感，把专业设备的印象转化为更适合桌面环境的造型语言。',
-    en: 'The flight stick retains a strong sense of control and direction. Its base and detailing soften the military character of conventional hardware, translating the impression of professional equipment into a form language better suited to the desktop.',
-  },
-  throttle: {
-    cn: '油门控制器采用更圆润饱满的体块和简洁的曲面，配合局部亮色点缀，让它更接近消费级电竞外设的桌搭气质，而不是专业驾驶舱设备。',
-    en: 'The throttle uses fuller, more rounded volumes and clean surfaces with selective bright accents. The result feels closer to a consumer gaming peripheral on a desktop than to a professional cockpit instrument.',
-  },
+  stick: { cn: "我通过底座的轮廓和细节处理减轻摇杆的军工感，握把仍保留明确的操控方向。", en: "I softened the military character through the contours and details of the base while keeping the grip's directionality clear." },
+  throttle: { cn: "油门控制器采用饱满的体块、连续曲面和少量亮色点缀。", en: "The throttle uses fuller volumes, continuous surfaces and a few bright accents." },
   renders: { cn: '渲染展示', en: 'RENDERED STUDIES' },
   reality: { cn: '从设计到现实', en: 'FROM DESIGN TO REALITY' },
-  realityBody: {
-    cn: '从早期形态探索到最终样机，NAVOS 20 逐渐走出三维模型，进入真实的双手握持与操作测试。',
-    en: 'From early form studies to working prototypes, NAVOS 20 moved beyond the 3D model and into real hands-on grip and operation tests.',
-  },
-  reflection: {
-    cn: '回过头来看，这次项目让我重新认识了时间分配的重要性。尤其是在三维建模阶段，如何更高效地验证想法，以及如何在有限的时间内做出合理的取舍，都是我需要继续提升的地方。\n\n虽然过程中留下了一些遗憾，但也正是这次经历，让我对这类项目的设计流程有了更清晰的认识。我想，这些收获对之后的设计工作同样重要。',
-    en: 'Looking back, this project taught me how much time allocation matters. During 3D modelling especially, validating ideas more efficiently and making sensible trade-offs within a limited schedule are areas I still want to improve.\n\nThere were some regrets along the way, but the experience gave me a clearer understanding of the design process for projects like this. I believe these lessons will remain valuable in my future work.',
-  },
+  realityBody: { cn: "我们用实体样机一起测试摇杆与油门，检查双手握持时能否顺手触达各个控件。", en: "We tested the stick and throttle together on physical prototypes to check which controls people could reach with both hands in position." },
   client: { cn: '客户', en: 'CLIENT' }, clientV: { cn: '莱仕达', en: 'PXN' },
   year: { cn: '年份', en: 'YEAR' }, yearV: { cn: '2024', en: '2024' },
   designers: { cn: '设计师', en: 'DESIGNERS' },
@@ -69,7 +50,6 @@ const contributions = [
   { cn: '概念开发', en: 'Concept development' },
   { cn: '工业设计', en: 'Industrial design' },
   { cn: '用户体验', en: 'User experience' },
-  { cn: '制造量产', en: 'Manufacturing' },
 ];
 
 function Facts({ W, H, zh, mobile = false }: { W: number; H: number; zh: boolean; mobile?: boolean }) {
@@ -77,7 +57,7 @@ function Facts({ W, H, zh, mobile = false }: { W: number; H: number; zh: boolean
     { label: T.client, values: [T.clientV], x: 330, mobileY: 754 },
     { label: T.year, values: [T.yearV], x: 579, mobileY: 823 },
     { label: T.designers, values: designers, x: 798, mobileY: 869 },
-    { label: T.contribution, values: mobile ? contributions.slice(0, 3) : contributions, x: 1047, mobileY: 949 },
+    { label: T.contribution, values: contributions, x: 1047, mobileY: 949 },
   ];
   const loc = (text: TR) => zh ? text.cn : text.en;
 
@@ -108,7 +88,7 @@ const images: { id: string; x: number; y: number; w: number; h?: number; src: st
   { id: '8867', x: 524, y: 10391, w: 574, h: 784, src: A + 'photo-8867.webp', alt: { cn: '双手操作摇杆与油门的真实使用场景', en: 'Hands operating the flight stick and throttle in use' } },
   { id: '8852', x: 1114, y: 10391, w: 296, h: 409, src: A + 'photo-8852.webp', alt: { cn: '手持摇杆的侧面使用姿态', en: 'Side view of a hand holding the flight stick' } },
   { id: '8851', x: 1114, y: 10808, w: 294, h: 368, src: A + 'photo-8851.webp', alt: { cn: '手握油门控制器的手部操作特写', en: 'Close-up of a hand operating the throttle' } },
-  { id: '8904', x: 334, y: 11453, w: 732, h: 809, src: A + 'photo-8904.webp', alt: { cn: 'NAVOS 20 原型机与灰白外观样件的工作台记录', en: 'NAVOS 20 prototypes and grey and white appearance samples on a workbench' } },
+  { id: '8904', x: 334, y: 11453, w: 732, h: 809, src: A + 'photo-8904.webp', alt: { cn: 'NAVOS FX20 原型机与灰白外观样件的工作台记录', en: 'NAVOS FX20 prototypes and grey and white appearance samples on a workbench' } },
   { id: 'closing', x: -18, y: 12677, w: 1458, h: 816, src: A + 'closing-render.webp', alt: { cn: '暗色背景下 NAVOS 飞行摇杆与油门的收尾渲染', en: 'Closing render of the NAVOS flight stick and throttle on black' } },
 ];
 
@@ -143,10 +123,8 @@ function Desktop({ zh }: { zh: boolean }) {
     <Txt W={W} H={H} x={206} y={5580} w={988} size={14} line={20} color="#646867" className="nvxa-body">{t('ergonomics')}</Txt>
     <Txt W={W} H={H} x={1091} y={6417} w={296} size={14} line={23} color="#646867" className="nvxa-body">{t('stick')}</Txt>
     <Txt W={W} H={H} x={35} y={7943} w={460} size={14} line={23} color="#646867" className="nvxa-body">{t('throttle')}</Txt>
-    <Txt W={W} H={H} x={863} y={9206} w={296} size={14} line={23} color="#646867" className="nvxa-body">{t('reflection')}</Txt>
     <Txt W={W} H={H} x={36} y={10726} w={237} size={14} line={23} color="#000" weight={700}>{t('reality')}</Txt>
     <Txt W={W} H={H} x={36} y={10762} w={237} size={12} line={23} color="#646867" className="nvxa-body">{t('realityBody')}</Txt>
-    <Txt W={W} H={H} x={390} y={12402} w={641} size={20} line={23} color="#666" className="nvxa-body">{t('reflection')}</Txt>
   </div>;
 }
 
@@ -169,7 +147,7 @@ const mobileImages: { id: string; x: number; y: number; w: number; h: number; sr
   { id: '8867', x: 20, y: 6006, w: 226, h: 310, src: A + 'photo-8867.webp', alt: { cn: '双手操作摇杆与油门的真实使用场景', en: 'Hands operating the flight stick and throttle in use' } },
   { id: '8852', x: 253, y: 6006, w: 117, h: 162, src: A + 'photo-8852.webp', alt: { cn: '手持摇杆的侧面使用姿态', en: 'Side view of a hand holding the flight stick' } },
   { id: '8851', x: 253, y: 6170, w: 116, h: 146, src: A + 'photo-8851.webp', alt: { cn: '手握油门控制器的手部操作特写', en: 'Close-up of a hand operating the throttle' } },
-  { id: '8904', x: 20, y: 6333, w: 350, h: 386, src: A + 'photo-8904.webp', alt: { cn: 'NAVOS 20 原型机与灰白外观样件的工作台记录', en: 'NAVOS 20 prototypes and appearance samples on a workbench' } },
+  { id: '8904', x: 20, y: 6333, w: 350, h: 386, src: A + 'photo-8904.webp', alt: { cn: 'NAVOS FX20 原型机与灰白外观样件的工作台记录', en: 'NAVOS FX20 prototypes and appearance samples on a workbench' } },
   { id: '1645', x: -12, y: 7127, w: 424, h: 490, src: A + 'render-1645.webp', alt: { cn: '暗色背景下油门握把局部特写渲染', en: 'Close-up throttle grip render on a dark background' } },
 ];
 
@@ -178,6 +156,7 @@ function Mobile({ zh }: { zh: boolean }) {
   return <div className={`nvxa-canvas nvxa-mob${zh ? '' : ' nvxa-en'}`} lang={zh ? 'zh-CN' : 'en'}>
     {mobileImages.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
     <Txt W={W} H={H} x={18} y={531} w={320} size={16} line={28} weight={900}>{t('title')}</Txt>
+    <Txt W={W} H={H} x={21} y={594} w={351} size={13} line={20} weight={500}>{t('tagline')}</Txt>
     <Txt W={W} H={H} x={21} y={634} w={351} size={13} line={21} color="#646867" className="nvxa-body">{t('intro')}</Txt>
     <Facts W={W} H={H} zh={zh} mobile/>
     <Film W={W} H={H} x={19} y={1036} w={351} h={198} zh={zh}/>
@@ -187,7 +166,7 @@ function Mobile({ zh }: { zh: boolean }) {
     <Txt W={W} H={H} x={45} y={3960} w={296} size={12} line={23} color="#646867" className="nvxa-body">{t('stick')}</Txt>
     <Txt W={W} H={H} x={21} y={4896} w={322} size={12} line={23} color="#646867" className="nvxa-body">{t('throttle')}</Txt>
     <Txt W={W} H={H} x={21} y={5979} w={237} size={14} line={23} weight={700}>{t('reality')}</Txt>
-    <Txt W={W} H={H} x={49} y={6822} w={294} size={12} line={23} color="#666" className="nvxa-body">{t('reflection')}</Txt>
+    <Txt W={W} H={H} x={49} y={6822} w={294} size={12} line={23} color="#666" className="nvxa-body">{t('realityBody')}</Txt>
   </div>;
 }
 
