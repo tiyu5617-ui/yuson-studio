@@ -6,6 +6,7 @@ import type { Language } from '@/lib/project-translations';
 import { desktopArtboards, type PixsoCaseId, type TextRun } from '@/lib/pixso-case-artboards';
 import { CaseEdition } from './case-edition';
 import { CaseVideo } from './case-video';
+import { PixsoCaseMobile, pixsoCaseFilms as films } from './pixso-case-mobile';
 import './pixso-case-page.css';
 
 const desktopQuery = '(min-width: 1000px)';
@@ -18,10 +19,6 @@ function subscribeDesktop(update: () => void) {
 }
 
 const weights: Record<string, number> = { Regular: 400, Medium: 500, Bold: 700, Heavy: 900 };
-const films: Record<string, { file: string; label: [string, string] }> = {
-  '85:17': { file: 'toothbrush-film.mp4', label: ['MOVA 产品影片', 'MOVA product film'] },
-  '88:489': { file: 'rollator-film.mp4', label: ['Carebene 折叠演示', 'Carebene folding demonstration'] },
-};
 function textStyle(run: TextRun | undefined) {
   if (!run) return undefined;
   return {
@@ -35,11 +32,7 @@ export function PixsoCasePage({ id, language }: { id: PixsoCaseId; language: Lan
   const desktop = useSyncExternalStore(subscribeDesktop, desktopSnapshot, serverSnapshot);
   const board = desktopArtboards[id];
   if (!desktop) {
-    const media = board.layers.find(layer => layer.kind === 'image' && films[layer.id]);
-    const film = media ? films[media.id] : undefined;
-    return <CaseEdition id={id} language={language} mobileFilm={film && media?.kind === 'image'
-      ? { src: '/projects/pixso-editorial/' + film.file, poster: media.src, label: film.label }
-      : undefined}/>;
+    return id === 'hyperpet' ? <CaseEdition id={id} language={language}/> : <PixsoCaseMobile id={id} language={language}/>;
   }
   const zh = language === 'zh';
   return <main id="main" tabIndex={-1} className="visoo-page pixso-case-page" lang={zh ? 'zh-CN' : 'en'} data-board={board.id}>
