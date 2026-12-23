@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
-import { contactEmail } from '@/lib/site-profile';
+
 import { emptySiteContent, siteContentSnapshot, siteText, subscribeSiteContent } from '@/lib/site-content';
 import { workProjectListing } from '@/lib/work-project-listing';
 import { recognitions } from './about-recognition';
@@ -65,37 +65,6 @@ function ResumeRow({ year, yearNote, title, detail }: { year?: string; yearNote?
       <span className="about-resume-detail"> / {detail}</span>
     </div>
   </li>;
-}
-
-function ResumeContact({ language }: { language: Language }) {
-  const [status, setStatus] = useState<'copied' | 'failed'>();
-  useEffect(() => {
-    if (status !== 'copied') return;
-    const timeout = window.setTimeout(() => setStatus(undefined), 2000);
-    return () => window.clearTimeout(timeout);
-  }, [status]);
-  const zh = language === 'zh';
-  const copyLabel = zh ? '复制邮箱' : 'Copy email';
-  const message = status === 'copied' ? (zh ? '已复制' : 'Copied') :
-    status === 'failed' ? (zh ? '复制失败，请重试' : 'Copy failed. Try again.') : '';
-
-  return <footer id="contact" className="about-resume-row about-resume-contact">
-    <div>
-      <div className="about-resume-contact-email">
-        <button type="button" aria-label={`${copyLabel} ${contactEmail}`} title={copyLabel} onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(contactEmail);
-            setStatus('copied');
-          } catch {
-            setStatus('failed');
-          }
-        }}>{contactEmail}</button>
-        <span className="about-resume-contact-status" role="status">{message}</span>
-      </div>
-      <img src={withBasePath('/media/yuson-wechat-qr.png')} width={128} height={128} loading="lazy"
-        alt={zh ? '微信二维码' : 'WeChat QR code'}/>
-    </div>
-  </footer>;
 }
 
 function observeResumeText(page: HTMLElement) {
@@ -231,7 +200,7 @@ export function AboutPage({ language, navigate }: { language: Language; navigate
         }) : <ResumeRow key={recognition.id} detail={t.unverified}
           title={<a href="https://ifdesign.com/en/winner-ranking" target="_blank" rel="noreferrer">{recognition.name[language]}</a>}/>)}
       </ResumeGroup>
-      <ResumeContact language={language}/>
+
     </div>
   </main>;
 }

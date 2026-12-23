@@ -413,11 +413,12 @@ export default function PortfolioSystem({ initialHome, homePreview }:
           else void go('/cases');
         }}/> :
         showArchive ? <ArchivePage language={language}/> : null}
-      {editorialPage && <CaseSiteFooter language={language} go={go}/>}
+
       {dialogMenu && <div className="reference-menu-glass" aria-hidden="true"/>}
       {sharedChrome && showWork && <div className="home-mobile-work-preferences" inert={menu}>
         <WorkViewButtons language={language} work={{ mode: workMode, onMode: changeWorkMode }}/>
       </div>}
+      {sharedChrome && <CaseSiteFooter language={language} go={go}/>}
     </div>
     {dialogMenu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
       mobileFooter={<PortfolioClock language={language}/>}/>}
