@@ -35,6 +35,7 @@ import '../app/typography.css';
 import './home-v5.css';
 import './home-mobile.css';
 import './case-theme.css';
+import './case-typography.css';
 const labels = {
     en: { index: 'Index', about: 'About', resume: 'Resume', selected: 'Selected projects', discipline: 'Industrial design', back: '← Index', overview: 'Overview', development: 'Design approach', gallery: 'Gallery', year: 'Year', category: 'Category', role: 'Contribution', process: 'Development', decisions: 'Design decisions', sources: 'Project information', film: 'Product film', prev: 'Previous project', next: 'Next project', zoom: 'View full image', close: 'Close', skip: 'Skip to content', local: 'Local project archive', intro: 'An industrial designer shaping intelligent hardware, robotics and physical experiences for everyday life.', end: 'Thoughtful objects. Useful technology. Everyday life.', sourceLink: 'Original project', footer: 'Industrial design & physical experiences' },
     zh: { index: '首页', about: '关于', resume: '简历', selected: '精选项目', discipline: '工业设计', back: '← 首页', overview: '概览', development: '设计思路', gallery: '图像', year: '年份', category: '类别', role: '设计职责', process: '设计过程', decisions: '设计判断', sources: '项目信息', film: '产品影片', prev: '上一个项目', next: '下一个项目', zoom: '放大查看', close: '关闭', skip: '跳至内容', local: '本地项目档案', intro: '一名关注智能硬件、机器人，以及日常物理体验的工业设计师。', end: '有思考的物件，有用的技术，日常的生活。', sourceLink: '原始项目', footer: '工业设计与物理体验' }

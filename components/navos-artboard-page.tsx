@@ -12,9 +12,13 @@ const A = '/projects/navos-fx20/pixso-editorial/assets/';
 const filmSrc = '/projects/navos-fx20/navos-fx20-launch.mp4';
 
 function atlas(W: number, H: number, x: number, y: number, w: number, h?: number): CSSProperties {
+  if (W === 390) {
+    const top = `calc(${y / W * 100}cqw${y >= 2007 ? ' + var(--navos-research-spacing)' : ''}${y >= 3154 ? ' + var(--navos-render-spacing)' : ''})`;
+    return { position: 'absolute', left: `${x / W * 100}%`, top, width: `${w / W * 100}%`,
+      ...(h === undefined ? {} : { height: `${h / W * 100}cqw` }) };
+  }
   return { position: 'absolute', left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, ...(h === undefined ? {} : { height: `${(h / H) * 100}%` }) };
 }
-function px(W: number, n: number) { return `calc(100cqw * ${n / W})`; }
 
 type TR = { cn: string; en: string };
 const T = {
@@ -54,15 +58,15 @@ const contributions = [
 
 function Facts({ W, H, zh, mobile = false }: { W: number; H: number; zh: boolean; mobile?: boolean }) {
   const entries = [
-    { label: T.client, values: [T.clientV], x: 330, mobileY: 754 },
-    { label: T.year, values: [T.yearV], x: 579, mobileY: 823 },
-    { label: T.designers, values: designers, x: 798, mobileY: 869 },
-    { label: T.contribution, values: contributions, x: 1047, mobileY: 949 },
+    { label: T.client, values: [T.clientV], x: 330 },
+    { label: T.year, values: [T.yearV], x: 579 },
+    { label: T.designers, values: designers, x: 798 },
+    { label: T.contribution, values: contributions, x: 1047 },
   ];
   const loc = (text: TR) => zh ? text.cn : text.en;
 
   return <dl className={`nvxa-facts nvxa-facts-${mobile ? 'm' : 'd'}`}>
-    {entries.map(({ label, values, x, mobileY }) => <div key={label.en} style={atlas(W, H, mobile ? 21 : x, mobile ? mobileY : 962, mobile ? 348 : 200)}>
+    {entries.map(({ label, values, x }) => <div key={label.en} style={mobile ? undefined : atlas(W, H, x, 962, 200)}>
       <dt>{loc(label)}</dt>
       <dd>{values.map(value => <span key={value.en}>{loc(value)}</span>)}</dd>
     </div>)}
@@ -96,8 +100,10 @@ function Image({ id, x, y, w, h, src, alt, eager, W, H, zh }: { id: string; x: n
   return <img className="nvxa-img" data-view={id}
     style={atlas(W, H, x, y, w, h)} src={withBasePath(src)} alt={zh ? alt.cn : alt.en} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : undefined}/>;
 }
-function Txt({ x, y, w, W, H, size, line, color, weight = 400, children, className = '' }: { x: number; y: number; w: number; W: number; H: number; size: number; line: number; color?: string; weight?: number; children: React.ReactNode; className?: string }) {
-  return <div className={'nvxa-txt ' + className} style={{ ...atlas(W, H, x, y, w), fontSize: px(W, size), lineHeight: px(W, line), color: color ?? '#000', fontWeight: weight }}>{children}</div>;
+function Txt({ x, y, w, W, H, weight = 400, children, className = '' }: { x: number; y: number; w: number; W: number; H: number; weight?: number; children: React.ReactNode; className?: string }) {
+  const role = weight === 900 ? 'title' : weight === 700 ? 'section' : weight === 500 ? 'background'
+    : className?.includes('nvxa-credit') ? 'caption' : 'body';
+  return <div className={'nvxa-txt ' + className} data-case-type={role} style={atlas(W, H, x, y, w)}>{children}</div>;
 }
 function Film({ x, y, w, h, W, H, zh }: { x: number; y: number; w: number; h: number; W: number; H: number; zh: boolean }) {
   return <div className="nvxa-film editorial-video-frame" style={atlas(W, H, x, y, w, h)}>
@@ -113,18 +119,18 @@ function Desktop({ zh }: { zh: boolean }) {
     <div className="nvxa-bg" style={atlas(W, H, -181, 0, 1796, 676)}/>
     <div className="nvxa-black" style={atlas(W, H, 36, 5241, 848, 318)}/>
     {images.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
-    <Txt W={W} H={H} x={330} y={734} w={280} size={25} line={28} weight={900}>{t('title')}</Txt>
-    <Txt W={W} H={H} x={710} y={737} w={381} size={16} line={20} weight={500}>{t('tagline')}</Txt>
-    <Txt W={W} H={H} x={710} y={777} w={381} size={10} line={20} color="#646867" className="nvxa-body">{t('intro')}</Txt>
+    <Txt W={W} H={H} x={330} y={734} w={280} weight={900}>{t('title')}</Txt>
+    <Txt W={W} H={H} x={710} y={737} w={381} weight={500}>{t('tagline')}</Txt>
+    <Txt W={W} H={H} x={710} y={777} w={381} className="nvxa-body">{t('intro')}</Txt>
     <Facts W={W} H={H} zh={zh}/>
-    <Txt W={W} H={H} x={570} y={1078} w={280} size={10} line={15} color="#646867" className="nvxa-body nvxa-credit">{t('credit')}</Txt>
+    <Txt W={W} H={H} x={570} y={1078} w={280} className="nvxa-body nvxa-credit">{t('credit')}</Txt>
     <Film W={W} H={H} x={36} y={1117} w={1375} h={774} zh={zh}/>
-    <Txt W={W} H={H} x={387} y={3680} w={629} size={14} line={23} color="#646867" className="nvxa-body">{t('research')}</Txt>
-    <Txt W={W} H={H} x={206} y={5580} w={988} size={14} line={20} color="#646867" className="nvxa-body">{t('ergonomics')}</Txt>
-    <Txt W={W} H={H} x={1091} y={6417} w={296} size={14} line={23} color="#646867" className="nvxa-body">{t('stick')}</Txt>
-    <Txt W={W} H={H} x={35} y={7943} w={460} size={14} line={23} color="#646867" className="nvxa-body">{t('throttle')}</Txt>
-    <Txt W={W} H={H} x={36} y={10726} w={237} size={14} line={23} color="#000" weight={700}>{t('reality')}</Txt>
-    <Txt W={W} H={H} x={36} y={10762} w={237} size={12} line={23} color="#646867" className="nvxa-body">{t('realityBody')}</Txt>
+    <Txt W={W} H={H} x={387} y={3680} w={629} className="nvxa-body">{t('research')}</Txt>
+    <Txt W={W} H={H} x={206} y={5580} w={988} className="nvxa-body">{t('ergonomics')}</Txt>
+    <Txt W={W} H={H} x={1091} y={6417} w={296} className="nvxa-body">{t('stick')}</Txt>
+    <Txt W={W} H={H} x={35} y={7943} w={460} className="nvxa-body">{t('throttle')}</Txt>
+    <Txt W={W} H={H} x={36} y={10726} w={237} weight={700}>{t('reality')}</Txt>
+    <Txt W={W} H={H} x={36} y={10762} w={237} className="nvxa-body">{t('realityBody')}</Txt>
   </div>;
 }
 
@@ -155,18 +161,18 @@ function Mobile({ zh }: { zh: boolean }) {
   const W = 390, H = 7387; const t = (k: Key) => zh ? T[k].cn : T[k].en;
   return <div className={`nvxa-canvas nvxa-mob${zh ? '' : ' nvxa-en'}`} lang={zh ? 'zh-CN' : 'en'}>
     {mobileImages.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
-    <Txt W={W} H={H} x={18} y={531} w={320} size={16} line={28} weight={900}>{t('title')}</Txt>
-    <Txt W={W} H={H} x={21} y={594} w={351} size={13} line={20} weight={500}>{t('tagline')}</Txt>
-    <Txt W={W} H={H} x={21} y={634} w={351} size={13} line={21} color="#646867" className="nvxa-body">{t('intro')}</Txt>
+    <Txt W={W} H={H} x={18} y={531} w={320} weight={900}>{t('title')}</Txt>
+    <Txt W={W} H={H} x={21} y={580} w={351} weight={500}>{t('tagline')}</Txt>
+    <Txt W={W} H={H} x={21} y={667} w={351} className="nvxa-body">{t('intro')}</Txt>
     <Facts W={W} H={H} zh={zh} mobile/>
     <Film W={W} H={H} x={19} y={1036} w={351} h={198} zh={zh}/>
-    <Txt W={W} H={H} x={51} y={1811} w={287} size={12} line={23} color="#646867" className="nvxa-body">{t('research')}</Txt>
-    <Txt W={W} H={H} x={61} y={3045} w={269} size={12} line={16} color="#646867" className="nvxa-body nvxa-ergonomics">{t('ergonomics')}</Txt>
-    <Txt W={W} H={H} x={21} y={3145} w={237} size={14} line={23} weight={700}>{t('renders')}</Txt>
-    <Txt W={W} H={H} x={45} y={3960} w={296} size={12} line={23} color="#646867" className="nvxa-body">{t('stick')}</Txt>
-    <Txt W={W} H={H} x={21} y={4896} w={322} size={12} line={23} color="#646867" className="nvxa-body">{t('throttle')}</Txt>
-    <Txt W={W} H={H} x={21} y={5979} w={237} size={14} line={23} weight={700}>{t('reality')}</Txt>
-    <Txt W={W} H={H} x={49} y={6822} w={294} size={12} line={23} color="#666" className="nvxa-body">{t('realityBody')}</Txt>
+    <Txt W={W} H={H} x={51} y={1811} w={287} className="nvxa-body">{t('research')}</Txt>
+    <Txt W={W} H={H} x={21} y={3025} w={348} className="nvxa-body nvxa-ergonomics">{t('ergonomics')}</Txt>
+    <Txt W={W} H={H} x={21} y={3154} w={237} weight={700}>{t('renders')}</Txt>
+    <Txt W={W} H={H} x={45} y={3960} w={296} className="nvxa-body">{t('stick')}</Txt>
+    <Txt W={W} H={H} x={21} y={4896} w={322} className="nvxa-body">{t('throttle')}</Txt>
+    <Txt W={W} H={H} x={21} y={5979} w={237} weight={700}>{t('reality')}</Txt>
+    <Txt W={W} H={H} x={49} y={6822} w={294} className="nvxa-body">{t('realityBody')}</Txt>
   </div>;
 }
 

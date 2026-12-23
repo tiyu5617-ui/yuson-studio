@@ -12,7 +12,7 @@ type Row = { ids: string[] };
 const row = (...ids: string[]): Row => ({ ids });
 
 // The desktop reading order uses vertical position first and left-to-right for a horizontal pair.
-const stories: Record<MobileCaseId, { intro: string[]; sections: { label: string; rows: Row[] }[] }> = {
+export const pixsoCaseStories: Record<MobileCaseId, { intro: string[]; sections: { label: string; rows: Row[] }[] }> = {
   'mova-fresh-20': {
     intro: ['83:4','83:5','83:6','83:7','83:8','83:10','83:9','83:11','83:12'],
     sections: [
@@ -44,7 +44,7 @@ export const pixsoCaseFilms: Record<string, { file: string; label: [string, stri
 };
 export function PixsoCaseMobile({ id, language }: { id: MobileCaseId; language: Language }) {
   const { layers } = desktopArtboards[id];
-  const story = stories[id];
+  const story = pixsoCaseStories[id];
   const byId = new Map(layers.map(layer => [layer.id, layer]));
   const zh = language === 'zh';
   const render = (id: string, role?: 'title' | 'lead' | 'fact' | 'credit' | 'hero') => {
@@ -68,6 +68,7 @@ export function PixsoCaseMobile({ id, language }: { id: MobileCaseId; language: 
     const content = layer[language];
     return <Tag className={'pixso-mobile-copy' + (role ? ' pixso-mobile-' + role : '')} data-mobile-layer={id} key={id}>
       {content.map((line, i) => line.trim() ? <span key={i}
+        data-case-type={id === '104:5' ? 'caption' : id === '88:488' ? 'conclusion' : undefined}
         className={role === 'lead' && layer.styles[i]?.[1] === 'Bold' ? 'pixso-mobile-subheading' :
           role === 'fact' && layer.styles[i]?.[1] === 'Medium' ? 'pixso-mobile-fact-label' : undefined}>{line}</span>
         : !role && i > 0 && i < content.length - 1 ? <span key={i} className="pixso-mobile-break" aria-hidden="true"/> : null)}

@@ -102,7 +102,7 @@ function MobileCopy({ layer, language }: {
     ? /(?:\p{Script=Han}[，。！？、；：）》”’」』]?){4}$/u
     : /\S+[ \t]+\S+$/u;
   return <>
-    {lead && <span className={`visoo-mobile-lead${isSecondaryTone(layer.runs[0].color) ? ' is-muted' : ''}`} style={{ color: layer.runs[0].color }}>{lead}</span>}
+    {lead && <span className={`visoo-mobile-lead${isSecondaryTone(layer.runs[0].color) ? ' is-muted' : ''}`} data-case-type="section">{lead}</span>}
     {body.split(/\n{2,}/).map((paragraph, index) => {
       const ending = paragraph.match(finalPhrase);
       return <span className={`visoo-mobile-paragraph${isSecondaryTone(bodyColor ?? '') ? ' is-muted' : ''}`} key={index} style={{ color: bodyColor }}>
@@ -158,13 +158,22 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
         const Component = layer.title ? 'h1' : layer.footer ? 'footer' : 'p';
         const mobileRole = mobile ? layer.mobileRole ?? (layer.title ? 'title' : undefined) : undefined;
         const mobileSize = mobileRole ? `var(--visoo-mobile-${mobileRole}-size)` : undefined;
+        const role = layer.title ? 'title' : layer.footer ? undefined : mobile
+          ? layer.z === 38 ? 'conclusion' : mobileRole === 'label' ? 'section' : mobileRole === 'caption' ? 'caption' : 'body'
+          : [6, 12, 20, 38].includes(layer.z) ? 'caption'
+          : [11, 14].includes(layer.z) ? 'section'
+          : layer.z === 41 ? 'conclusion' : 'body';
         return <Component key={key} className="visoo-layer visoo-artboard-copy" id={layer.title ? `visoo-title-${suffix}` : undefined}
-          data-mobile-type={mobileRole}
+          data-mobile-type={mobileRole} data-case-type={role}
           style={{ ...style, textAlign: layer.center ? 'center' : 'left', fontSize: mobileSize ?? unit(layer.runs[0].size),
             fontWeight: layer.runs[0].weight, lineHeight: mobileRole ? undefined : unit(layer.leading) }}>
           {mobile && !layer.title && !layer.footer ? <MobileCopy layer={layer} language={language} /> :
           layer.runs.map((run, index) => <span key={index} className={`visoo-copy-run${isSecondaryTone(run.color) ? ' is-muted' : ''}`}
-            style={{ color: run.color, fontSize: mobileSize ? 'inherit' : unit(run.size), fontWeight: run.weight }}>
+            data-case-type={!run[language].trim() || mobile || layer.footer ? undefined
+              : layer.z === 5 && index === 0 ? 'background'
+              : [13, 15, 16, 17, 18, 19].includes(layer.z) ? run.weight === 500 ? 'label' : 'value'
+              : layer.z === 7 && index === 0 ? 'section' : role}
+            style={layer.footer ? { color: run.color, fontSize: mobileSize ? 'inherit' : unit(run.size), fontWeight: run.weight } : undefined}>
             {layer.title ? (projectLink
               ? <a title="VISOO · Behance" href={projectLink} target="_blank" rel="noreferrer">{title}</a>
               : title) : layer.footer

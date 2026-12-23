@@ -1,0 +1,98 @@
+/* Case-study type, measured in viewport CSS pixels independently of artwork. */
+.reference-stage[data-case-theme] {
+  --case-title-type: 900 25px/28px;
+  --case-background-type: 500 16px/22px;
+  --case-section-type: 500 14px/20px;
+  --case-body-type: 400 12px/20px;
+  --case-caption-type: 400 11px/17px;
+  --case-label-type: 500 12px/20px;
+  --case-value-type: 400 11px/17px;
+  --case-tracking: 0em;
+}
+
+@media (max-width: 760px) {
+  .reference-stage[data-case-theme] {
+    --case-title-type: 900 17px/24px;
+    --case-background-type: 500 16px/23px;
+    --case-section-type: 500 14px/20px;
+    --case-body-type: 400 16px/25.6px;
+    --case-caption-type: 400 13px/20px;
+    --case-label-type: 500 14px/20px;
+    --case-value-type: 400 13px/20px;
+    --case-tracking: .005em;
+  }
+  .reference-stage[data-case-theme]:lang(zh) { --case-tracking: .015em; }
+}
+
+/* These imported canvases keep a white paper ground in every navigation theme. */
+#main:is(.pixso-case-page, .pixso-mobile-case, .origo-page, .qinliy-page) {
+  --case-ink: #191b1a;
+  --case-muted: #585d59;
+}
+
+#main :is([data-case-type="title"], .c15-project-title, .moca-intro h1, .origo-intro h1, .qinliy-title, .pixso-mobile-title) {
+  --case-role-type: var(--case-title-type);
+  --case-role-color: var(--case-ink);
+}
+
+#main :is([data-case-type="background"], .c15-overview-lead, .moca-intro h2, .origo-summary h2, .qinliy-lead h2, .pixso-mobile-subheading) {
+  --case-role-type: var(--case-background-type);
+  --case-role-color: var(--case-ink);
+}
+
+#main :is([data-case-type="section"], .c15-book h2, .qinliy-copy:not(.qinliy-lead) h2) {
+  --case-role-type: var(--case-section-type);
+  --case-role-color: var(--case-ink);
+}
+
+#main :is([data-case-type="body"], [data-case-type="conclusion"], .c15-overview-body, .c15-field-caption p, .c15-reflection p, .moca-intro p:not(.moca-credit), .moca-description, .origo-summary p, .origo-note, .qinliy-copy p, .pixso-mobile-copy:not(.pixso-mobile-title, .pixso-mobile-fact, .pixso-mobile-credit)) {
+  --case-role-type: var(--case-body-type);
+  --case-role-color: var(--case-muted);
+}
+
+#main :is([data-case-type="caption"], .c15-colophon, .c15-exploration-caption, .c15-detail-note, .c15-charging-caption, .moca-credit, .moca-page figcaption, .origo-credit, .origo-film-caption, .qinliy-studio, .pixso-mobile-credit) {
+  --case-role-type: var(--case-caption-type);
+  --case-role-color: var(--case-muted);
+}
+
+#main :is([data-case-type="label"], .c15-fact dt, .visoo-mobile-details dt, .nvxa-facts dt, .origo-facts dt, .qinliy-facts dt, .pixso-mobile-fact-label) {
+  --case-role-type: var(--case-label-type);
+  --case-role-color: var(--case-ink);
+}
+
+#main :is([data-case-type="value"], .c15-fact dd, .visoo-mobile-details dd, .nvxa-facts dd, .origo-facts dd, .qinliy-facts dd, .pixso-mobile-fact) {
+  --case-role-type: var(--case-value-type);
+  --case-role-color: var(--case-muted);
+}
+
+#main :is(
+  [data-case-type], .c15-book :is(h1, h2, p, dt, dd), .visoo-mobile-details :is(dt, dd),
+  .moca-page :is(figcaption, .moca-description), .moca-intro :is(h1, h2, p),
+  .nvxa-facts :is(dt, dd), .origo-intro :is(h1, h2, p, dt, dd), .origo-note, .origo-film-caption,
+  .qinliy-title, .qinliy-copy :is(h2, p), .qinliy-facts :is(dt, dd), .qinliy-studio,
+  .pixso-mobile-copy, .pixso-mobile-fact-label, .pixso-mobile-subheading
+) {
+  font: var(--case-role-type) var(--font-primary) !important;
+  letter-spacing: var(--case-tracking) !important;
+  color: var(--case-role-color) !important;
+}
+
+#main .visoo-artboard-copy[data-case-type] .visoo-mobile-paragraph {
+  color: inherit !important;
+  line-height: inherit;
+}
+#main .c15-dark-stage { --case-ink: #fff; --case-muted: #d4d8d5; }
+#main .pixso-case-copy:has([data-case-type="title"]) { width: max-content !important; }
+
+/* CSS zoom scales the imported desktop image coordinates. Invert it on text only. */
+#main .pixso-case-board {
+  --case-text-unzoom: calc(1440px / 100vw);
+  --case-title-type: 900 calc(25px * var(--case-text-unzoom))/calc(28px * var(--case-text-unzoom));
+  --case-background-type: 500 calc(16px * var(--case-text-unzoom))/calc(22px * var(--case-text-unzoom));
+  --case-section-type: 500 calc(14px * var(--case-text-unzoom))/calc(20px * var(--case-text-unzoom));
+  --case-body-type: 400 calc(12px * var(--case-text-unzoom))/calc(20px * var(--case-text-unzoom));
+  --case-caption-type: 400 calc(11px * var(--case-text-unzoom))/calc(17px * var(--case-text-unzoom));
+  --case-label-type: 500 calc(12px * var(--case-text-unzoom))/calc(20px * var(--case-text-unzoom));
+  --case-value-type: 400 calc(11px * var(--case-text-unzoom))/calc(17px * var(--case-text-unzoom));
+}
+
