@@ -1,24 +1,24 @@
 /* Case-study type, measured in viewport CSS pixels independently of artwork. */
 .reference-stage[data-case-theme] {
-  --case-title-type: 900 25px/28px;
-  --case-background-type: 500 16px/22px;
-  --case-section-type: 500 14px/20px;
-  --case-body-type: 400 12px/20px;
-  --case-caption-type: 400 11px/17px;
-  --case-label-type: 500 12px/20px;
-  --case-value-type: 400 11px/17px;
+  --case-title-type: 900 28px/33px;
+  --case-background-type: 500 18px/26px;
+  --case-section-type: 500 16px/23px;
+  --case-body-type: 400 14px/23px;
+  --case-caption-type: 400 12px/19px;
+  --case-label-type: 500 13px/20px;
+  --case-value-type: 400 12px/19px;
   --case-tracking: 0em;
 }
 
 @media (max-width: 760px) {
   .reference-stage[data-case-theme] {
-    --case-title-type: 900 17px/24px;
-    --case-background-type: 500 16px/23px;
-    --case-section-type: 500 14px/20px;
-    --case-body-type: 400 16px/25.6px;
-    --case-caption-type: 400 13px/20px;
-    --case-label-type: 500 14px/20px;
-    --case-value-type: 400 13px/20px;
+    --case-title-type: 900 16px/22px;
+    --case-background-type: 500 15px/22px;
+    --case-section-type: 500 13px/19px;
+    --case-body-type: 400 15px/24px;
+    --case-caption-type: 400 12px/18px;
+    --case-label-type: 500 13px/19px;
+    --case-value-type: 400 12px/18px;
     --case-tracking: .005em;
   }
   .reference-stage[data-case-theme]:lang(zh) { --case-tracking: .015em; }
@@ -27,7 +27,7 @@
 /* These imported canvases keep a white paper ground in every navigation theme. */
 #main:is(.pixso-case-page, .pixso-mobile-case, .origo-page, .qinliy-page) {
   --case-ink: #191b1a;
-  --case-muted: #585d59;
+  --case-muted: #4e5450;
 }
 
 #main :is([data-case-type="title"], .c15-project-title, .moca-intro h1, .origo-intro h1, .qinliy-title, .pixso-mobile-title) {
@@ -87,12 +87,66 @@
 /* CSS zoom scales the imported desktop image coordinates. Invert it on text only. */
 #main .pixso-case-board {
   --case-text-unzoom: calc(1440px / 100vw);
-  --case-title-type: 900 calc(25px * var(--case-text-unzoom))/calc(28px * var(--case-text-unzoom));
-  --case-background-type: 500 calc(16px * var(--case-text-unzoom))/calc(22px * var(--case-text-unzoom));
-  --case-section-type: 500 calc(14px * var(--case-text-unzoom))/calc(20px * var(--case-text-unzoom));
-  --case-body-type: 400 calc(12px * var(--case-text-unzoom))/calc(20px * var(--case-text-unzoom));
-  --case-caption-type: 400 calc(11px * var(--case-text-unzoom))/calc(17px * var(--case-text-unzoom));
-  --case-label-type: 500 calc(12px * var(--case-text-unzoom))/calc(20px * var(--case-text-unzoom));
-  --case-value-type: 400 calc(11px * var(--case-text-unzoom))/calc(17px * var(--case-text-unzoom));
+  --case-title-type: 900 calc(28px * var(--case-text-unzoom))/calc(33px * var(--case-text-unzoom));
+  --case-background-type: 500 calc(18px * var(--case-text-unzoom))/calc(26px * var(--case-text-unzoom));
+  --case-section-type: 500 calc(16px * var(--case-text-unzoom))/calc(23px * var(--case-text-unzoom));
+  --case-body-type: 400 calc(14px * var(--case-text-unzoom))/calc(23px * var(--case-text-unzoom));
+  --case-caption-type: 400 calc(12px * var(--case-text-unzoom))/calc(19px * var(--case-text-unzoom));
+  --case-label-type: 500 calc(13px * var(--case-text-unzoom))/calc(20px * var(--case-text-unzoom));
+  --case-value-type: 400 calc(12px * var(--case-text-unzoom))/calc(19px * var(--case-text-unzoom));
 }
 
+
+/* Align editorial text to its existing image grid and keep extended English copy readable. */
+#main :is(.c15-overview-body, .c15-field-caption p, .c15-reflection p, .moca-description,
+    .origo-note, .qinliy-copy p, .pixso-mobile-section .pixso-mobile-copy, .visoo-mobile-paragraph) {
+  max-inline-size: 62ch;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+#main:lang(zh) :is(.c15-overview-body, .c15-field-caption p, .c15-reflection p, .moca-description,
+    .origo-note, .qinliy-copy p, .pixso-mobile-section .pixso-mobile-copy, .visoo-mobile-paragraph) {
+  max-inline-size: 38em;
+}
+#main :is(.c15-overview-lead, .moca-intro h2, .origo-summary h2, .qinliy-copy h2, .pixso-mobile-subheading) {
+  text-wrap: balance;
+}
+#main :is(.c15-facts, .moca-facts, .pixso-case-facts) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: start;
+}
+#main :is(.c15-fact, .visoo-mobile-details > div, .moca-facts > div, .pixso-case-facts > div, .nvxa-facts > div, .origo-facts > div, .qinliy-facts > div) dd {
+  margin-block-start: 0;
+}
+#main :is(.c15-fact, .visoo-mobile-details > div, .moca-facts > div, .pixso-case-facts > div, .nvxa-facts > div, .origo-facts > div, .qinliy-facts > div) dt {
+  margin-block-end: 5px;
+}
+
+@media (min-width: 761px) {
+  #main .c15-overview-copy { padding-top: 2px; }
+  #main .c15-overview-lead { margin-bottom: 12px; }
+  #main .origo-summary p { margin-top: 9px; }
+  #main .qinliy-copy :is(h2,p) + p { margin-top: 12px; }
+}
+@media (max-width: 760px) {
+  #main :is(.c15-facts, .moca-facts) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 16px;
+  }
+  #main .c15-fact { order: initial; text-align: start; }
+  #main .c15-overview-copy { margin-block-start: 20px; }
+  #main .moca-intro h1 { margin-block-end: 20px; }
+  #main .visoo-artboard-mobile {
+    --visoo-mobile-paragraph-gap: 10px;
+    --visoo-mobile-section-gap: calc(42 * var(--visoo-unit));
+  }
+  #main :is(.pixso-mobile-facts, .origo-facts, .qinliy-facts) { gap: 15px 16px; }
+  #main .origo-facts { margin-block-start: 24px; }
+  #main .visoo-mobile-details { text-align: start; }
+  #main .visoo-mobile-details > div { text-align: start; }
+}
+@media (min-width: 761px) {
+  #main .c15-facts { width: calc(876 * var(--c15-u)); inset-block-start: calc(261 * var(--c15-u)); }
+  #main .c15-overview-grid { grid-template-columns: calc(380 * var(--c15-u)) calc(420 * var(--c15-u)); }
+}

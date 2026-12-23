@@ -29,16 +29,17 @@ function arrangeDesktopBands(board: Artboard, language: Language): Band[] {
       [Math.max(start, layer.at[1]), layerEnd(layer)])])].sort((a, b) => a - b);
     const rows = lines.slice(1).map((line, i) => {
       const gap = unit(line - lines[i]);
-      return language === 'en' ? `minmax(${gap}, auto)` : gap;
+      return `minmax(${gap}, auto)`;
     }).join(' ');
     return { start, style: { gridTemplateRows: rows }, layers: layers.map(layer => {
       const [x, y, width, height] = layer.at;
+      const factColumn = [[13], [15], [16, 18], [17, 19]].findIndex(group => layer.kind === 'text' && group.includes(layer.z));
       const rowStart = lines.indexOf(Math.max(start, y)) + 1;
       const rowEnd = lines.indexOf(layerEnd(layer)) + 1;
       const style = {
-        gridRow: `${rowStart} / ${rowEnd}`, marginInlineStart: unit(x),
+        gridRow: `${rowStart} / ${rowEnd}`, marginInlineStart: unit(factColumn < 0 ? x : 340 + 225 * factColumn),
         marginBlockStart: unit(Math.min(0, y - start)),
-        width: unit(language === 'en' && layer.kind === 'text' ? layer.enWidth ?? width : width),
+        width: unit(factColumn < 0 ? language === 'en' && layer.kind === 'text' ? layer.enWidth ?? width : width : 201),
         '--layer-height': unit(height), zIndex: layer.z,
       } as CSSProperties;
       return { layer, style };
@@ -52,7 +53,7 @@ const sectionGap = 'var(--visoo-mobile-section-gap)';
 // The larger pauses are part of the original mobile composition. Figure
 // captions use a shared gap and the copy no longer reserves a fixed row height.
 const mobileGaps: Record<number, number | string> = {
-  2: 66, 1: sectionGap, 9: sectionGap, 7: sectionGap,
+  2: 66, 1: 24, 9: sectionGap, 7: sectionGap,
   6: figureGap, 15: 32, 16: figureGap, 17: 24, 20: 38,
   18: figureGap, 19: 7, 23: 108, 21: figureGap,
   24: 95, 25: 23, 26: figureGap, 27: sectionGap, 30: figureGap,
@@ -150,7 +151,7 @@ function CaseArtboard({ board, language, project, title, mobile, go }: {
           ? <ProductFilm key={key} asset={layer.asset} src={project.video} label={filmLabel} style={style} zh={zh} />
           : <img key={key} src={media(layer.asset)} className="visoo-layer visoo-image" style={style} alt={filmLabel} />;
         if (layer.kind === 'details') return <dl key={key} className="visoo-layer visoo-mobile-details" style={style}>
-          {layer.entries.map(({ label, value }) => <div key={label.en}>
+          {[layer.entries[0], layer.entries[2], layer.entries[1], layer.entries[3]].map(({ label, value }) => <div key={label.en}>
             <dt>{label[language]}</dt>
             <dd>{value[language]}</dd>
           </div>)}

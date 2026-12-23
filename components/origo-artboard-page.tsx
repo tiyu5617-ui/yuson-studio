@@ -26,9 +26,9 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
   );
   const facts = [
     [330, t('客户', 'Client'), [t('七彩虹', 'Colorful')]],
-    [579, t('年份', 'Year'), ['2024–2025']],
-    [798, t('设计师', 'Design team'), [t('肖定域', 'Xiao Dingyu'), t('袁永聪', 'Yuan Yongcong'), t('谢梓洋', 'Xie Ziyang')]],
-    [1047, t('项目范围', 'Project scope'), [t('概念开发', 'Concept development'), t('工业设计', 'Industrial design'), t('用户体验', 'User experience'), t('制造量产', 'Production')]],
+    [555, t('年份', 'Year'), ['2024–2025']],
+    [780, t('设计师', 'Design team'), [t('肖定域', 'Xiao Dingyu'), t('袁永聪', 'Yuan Yongcong'), t('谢梓洋', 'Xie Ziyang')]],
+    [1005, t('项目范围', 'Project scope'), [t('概念开发', 'Concept development'), t('工业设计', 'Industrial design'), t('用户体验', 'User experience'), t('制造量产', 'Production')]],
   ] as const;
 
   return <main id="main" className="origo-page visoo-page" lang={zh ? 'zh-CN' : 'en'} tabIndex={-1}>
@@ -42,13 +42,13 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
       </figure>
       <header className="origo-intro">
         <h1 className="origo-slot" data-pixso="52:7" style={rectangle(330, 734, 345)}>iGame M16 Origo</h1>
-        <div className="origo-slot origo-summary" data-pixso="52:8" style={rectangle(710, 737, 381)}>
+        <div className="origo-slot origo-summary" data-pixso="52:8" style={rectangle(710, 734, 420)}>
           <h2>{t("为游戏和日常工作共用的笔记本", "A laptop for work and play")}</h2>
           <p>{t("七彩虹与所思一起探索 Origo 系列，希望同一台性能笔记本放在游戏桌和工作桌上都合适。", "Colorful and SUOSI explored how the Origo series could work on both a gaming desk and a work desk.")}</p>
           <p>{t("我们把上盖的辨识度留给星环弧线和光线变化，把转轴、散热和接口集中到后缘，让打开后的操作区保持简洁。", "We kept the lid recognizable through the orbital arc and its changing reflections. The hinge, vents and ports gather along the rear edge to leave the working surface clear.")}</p>
         </div>
         <dl className="origo-facts">
-          {facts.map(([x, term, values]) => <div className="origo-slot" style={rectangle(x, 962, 160)} key={term}>
+          {facts.map(([x, term, values]) => <div className="origo-slot" style={rectangle(x, 930, 201)} key={term}>
             <dt>{term}</dt>{values.map(v => <dd key={v}>{v}</dd>)}
           </div>)}
         </dl>
@@ -88,7 +88,7 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
           {plate('79:18', 720, 8691, 516, 519, '外观设计展示', 'Enclosure design presentation')}
         </div>
         {plate('79:19', 183, 9233, 1056, 568, '实拍片中的银色上盖', 'Silver lid in the live-action footage')}
-        {plate('79:20', 188, 9859, 1047, 556, '实拍片中的桌面场景', 'Desk scene in the live-action footage')}
+        {plate('79:20', 188, 9859, 1005, 556, '实拍片中的桌面场景', 'Desk scene in the live-action footage')}
         {plate('79:15', 183, 10494, 1051, 748, '灯光下的笔记本实拍', 'Live-action photograph of the laptop under light')}
         <section className="origo-slot origo-feature origo-campaign" data-pixso="79:21"
           style={rectangle(183, 11419, 1051)} aria-label={t('Origo 系列产品宣传片', 'Origo series campaign film')}>

@@ -25,9 +25,12 @@ export function PixsoCasePage({ id, language }: { id: PixsoCaseId; language: Lan
     return <PixsoCaseMobile id={id} language={language}/>;
   }
   const zh = language === 'zh';
+  const factGroups = [[intro[2]], [intro[3]], [intro[4], intro[5]], [intro[6], intro[7]]];
+  const factIds = new Set(factGroups.flat());
   return <main id="main" tabIndex={-1} className="visoo-page pixso-case-page" lang={zh ? 'zh-CN' : 'en'} data-board={board.id}>
     <div className="pixso-case-board" style={{ '--board-height': board.height } as CSSProperties}>
       {board.layers.map(layer => {
+        if (factIds.has(layer.id)) return null;
         const [left, top, width, height] = layer.rect;
         const style = { left, top, width, height };
         if (layer.kind === 'gradient') return <div className="pixso-case-layer pixso-case-gradient" key={layer.id} style={style}/>;
@@ -50,13 +53,26 @@ export function PixsoCasePage({ id, language }: { id: PixsoCaseId; language: Lan
             const role = layer.heading ? 'title'
               : index === 1 ? weight === 'Bold' ? 'background' : 'body'
               : index === 8 ? 'caption'
-              : index >= 2 ? weight === 'Medium' ? 'label' : 'value'
               : weight === 'Bold' || weight === 'Medium' ? 'section'
               : layer.id === '104:5' ? 'caption' : layer.id === '88:488' ? 'conclusion' : 'body';
             return <span className="pixso-case-line" key={i} data-case-type={line.trim() ? role : undefined}>{line || '\u00a0'}</span>;
           })}
         </Tag>;
       })}
+      <dl className="pixso-case-facts">
+        {factGroups.map(([labelId, detailId]) => {
+          const label = board.layers.find(layer => layer.id === labelId && layer.kind === 'text');
+          const detail = board.layers.find(layer => layer.id === detailId && layer.kind === 'text');
+          if (!label || label.kind !== 'text') return null;
+          const [term, ...values] = zh ? label.zh : label.en;
+          const details = detail?.kind === 'text' ? zh ? detail.zh : detail.en : [];
+          return <div key={labelId}>
+            <dt data-case-type="label">{term}</dt>
+            <dd data-case-type="value">{[...values, ...details].filter(line => line.trim()).map((line, i) =>
+              <span className="pixso-case-line" key={i}>{line}</span>)}</dd>
+          </div>;
+        })}
+      </dl>
     </div>
   </main>;
 }

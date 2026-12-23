@@ -59,14 +59,14 @@ const contributions = [
 function Facts({ W, H, zh, mobile = false }: { W: number; H: number; zh: boolean; mobile?: boolean }) {
   const entries = [
     { label: T.client, values: [T.clientV], x: 330 },
-    { label: T.year, values: [T.yearV], x: 579 },
-    { label: T.designers, values: designers, x: 798 },
-    { label: T.contribution, values: contributions, x: 1047 },
+    { label: T.year, values: [T.yearV], x: 555 },
+    { label: T.designers, values: designers, x: 780 },
+    { label: T.contribution, values: contributions, x: 1005 },
   ];
   const loc = (text: TR) => zh ? text.cn : text.en;
 
   return <dl className={`nvxa-facts nvxa-facts-${mobile ? 'm' : 'd'}`}>
-    {entries.map(({ label, values, x }) => <div key={label.en} style={mobile ? undefined : atlas(W, H, x, 962, 200)}>
+    {entries.map(({ label, values, x }) => <div key={label.en} style={mobile ? undefined : atlas(W, H, x, 930, 200)}>
       <dt>{loc(label)}</dt>
       <dd>{values.map(value => <span key={value.en}>{loc(value)}</span>)}</dd>
     </div>)}
@@ -120,8 +120,8 @@ function Desktop({ zh }: { zh: boolean }) {
     <div className="nvxa-black" style={atlas(W, H, 36, 5241, 848, 318)}/>
     {images.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
     <Txt W={W} H={H} x={330} y={734} w={280} weight={900}>{t('title')}</Txt>
-    <Txt W={W} H={H} x={710} y={737} w={381} weight={500}>{t('tagline')}</Txt>
-    <Txt W={W} H={H} x={710} y={777} w={381} className="nvxa-body">{t('intro')}</Txt>
+    <Txt W={W} H={H} x={710} y={734} w={420} weight={500}>{t('tagline')}</Txt>
+    <Txt W={W} H={H} x={710} y={772} w={420} className="nvxa-body">{t('intro')}</Txt>
     <Facts W={W} H={H} zh={zh}/>
     <Txt W={W} H={H} x={570} y={1078} w={280} className="nvxa-body nvxa-credit">{t('credit')}</Txt>
     <Film W={W} H={H} x={36} y={1117} w={1375} h={774} zh={zh}/>
@@ -163,7 +163,7 @@ function Mobile({ zh }: { zh: boolean }) {
     {mobileImages.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
     <Txt W={W} H={H} x={18} y={531} w={320} weight={900}>{t('title')}</Txt>
     <Txt W={W} H={H} x={21} y={580} w={351} weight={500}>{t('tagline')}</Txt>
-    <Txt W={W} H={H} x={21} y={667} w={351} className="nvxa-body">{t('intro')}</Txt>
+    <Txt W={W} H={H} x={21} y={638} w={351} className="nvxa-body">{t('intro')}</Txt>
     <Facts W={W} H={H} zh={zh} mobile/>
     <Film W={W} H={H} x={19} y={1036} w={351} h={198} zh={zh}/>
     <Txt W={W} H={H} x={51} y={1811} w={287} className="nvxa-body">{t('research')}</Txt>

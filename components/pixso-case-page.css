@@ -19,4 +19,12 @@
 .pixso-case-copy { margin: 0; white-space: normal; overflow-wrap: anywhere; letter-spacing: 0; }
 h1.pixso-case-copy { white-space: nowrap; overflow-wrap: normal; }
 .pixso-case-line { display: block; }
+.pixso-case-facts {
+  position: absolute;
+  display: grid;
+  inset: 930px auto auto 330px;
+  width: 917px;
+  margin: 0;
+}
+.pixso-case-facts dd { margin: 0; }
 .pixso-case-gradient { background: linear-gradient(#070707, #8e8e8e); }

@@ -58,9 +58,9 @@ export function QinliyArtboardPage({ language }: { language: Language }) {
 
   const facts = [
     ['70:6', 330, t('客户', 'Client'), [t('亲哩科技', 'Qinli Technology')]],
-    ['70:7', 579, t('年份', 'Year'), ['2023–2024']],
-    ['70:10', 798, t('设计师', 'Designers'), zh ? ['潘柏元', '袁永聪', '兀雨桐'] : ['Pan Boyuan', 'Yuan Yongcong', 'Wu Yutong']],
-    ['70:11', 1047, t('贡献', 'Contribution'), zh ? ['概念开发', '工业设计', '用户体验', '制造量产'] : ['Concept development', 'Industrial design', 'User experience', 'Production']],
+    ['70:7', 555, t('年份', 'Year'), ['2023–2024']],
+    ['70:10', 780, t('设计师', 'Designers'), zh ? ['潘柏元', '袁永聪', '兀雨桐'] : ['Pan Boyuan', 'Yuan Yongcong', 'Wu Yutong']],
+    ['70:11', 1005, t('贡献', 'Contribution'), zh ? ['概念开发', '工业设计', '用户体验', '制造量产'] : ['Concept development', 'Industrial design', 'User experience', 'Production']],
   ] as const;
 
   return <main className="qinliy-page" id="main" lang={zh ? 'zh-CN' : 'en'}>
@@ -70,9 +70,9 @@ export function QinliyArtboardPage({ language }: { language: Language }) {
           <div className="qinliy-place qinliy-hero-background" style={place(0, 0, 1440)}/>
           {picture('70:42', 'hero-pixso', 160, 0, 1100, 676, t('饮水机俯视图', 'Fountain viewed from above'), 'qinliy-hero')}
           <h1 className="qinliy-place qinliy-title" style={place(330, 734, 300)} data-pixso="70:4">Qinliy</h1>
-          {text('70:5', 710, 737, 381, true, 'qinliy-lead')}
+          {text('70:5', 710, 734, 420, true, 'qinliy-lead')}
           <dl className="qinliy-facts">
-            {facts.map(([id, x, label, lines]) => <div key={id} className="qinliy-place qinliy-fact" style={place(x, 962, 200)} data-pixso={id}>
+            {facts.map(([id, x, label, lines]) => <div key={id} className="qinliy-place qinliy-fact" style={place(x, 930, 201)} data-pixso={id}>
               <dt>{label}</dt><dd>{lines.map(line => <span key={line}>{line}</span>)}</dd>
             </div>)}
           </dl>
