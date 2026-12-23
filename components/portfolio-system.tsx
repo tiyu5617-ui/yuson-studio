@@ -418,7 +418,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
       {sharedChrome && showWork && <div className="home-mobile-work-preferences" inert={menu}>
         <WorkViewButtons language={language} work={{ mode: workMode, onMode: changeWorkMode }}/>
       </div>}
-      {sharedChrome && <CaseSiteFooter language={language} go={go}/>}
+      {sharedChrome && <CaseSiteFooter projectId={project?.id} language={language} go={go}/>}
     </div>
     {dialogMenu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
       mobileFooter={<PortfolioClock language={language}/>}/>}
