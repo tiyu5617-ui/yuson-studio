@@ -24,12 +24,6 @@
   .reference-stage[data-case-theme]:lang(zh) { --case-tracking: .015em; }
 }
 
-/* These imported canvases keep a white paper ground in every navigation theme. */
-#main:is(.pixso-case-page, .pixso-mobile-case, .origo-page, .qinliy-page) {
-  --case-ink: #191b1a;
-  --case-muted: #4e5450;
-}
-
 #main :is([data-case-type="title"], .c15-project-title, .moca-intro h1, .origo-intro h1, .qinliy-title, .pixso-mobile-title) {
   --case-role-type: var(--case-title-type);
   --case-role-color: var(--case-ink);
@@ -66,7 +60,7 @@
 }
 
 #main :is(
-  [data-case-type], .c15-book :is(h1, h2, p, dt, dd), .visoo-mobile-details :is(dt, dd),
+  [data-case-type], .c15-book :is(h1, h2, p, dt, dd):where(:not(.case-opening *,.passage *)), .visoo-mobile-details :is(dt, dd),
   .moca-page :is(figcaption, .moca-description), .moca-intro :is(h1, h2, p),
   .nvxa-facts :is(dt, dd), .origo-intro :is(h1, h2, p, dt, dd), .origo-note, .origo-film-caption,
   .qinliy-title, .qinliy-copy :is(h2, p), .qinliy-facts :is(dt, dd), .qinliy-studio,

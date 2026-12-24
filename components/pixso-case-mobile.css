@@ -1,6 +1,4 @@
 .reference-stage[data-case-theme] > .visoo-page.pixso-mobile-case {
-  background: #fff !important;
-  color: #191b1a;
   font-family: var(--font-primary);
 }
 .pixso-mobile-case { --case-mobile-gutter: 20px; }
@@ -16,15 +14,15 @@
   margin-inline: auto;
 }
 .pixso-mobile-intro { padding-block: 48px 44px; }
-.pixso-mobile-copy { font-size: 13px; line-height: 22px; color: #535855; }
+.pixso-mobile-copy { font-size: 13px; line-height: 22px; color: var(--case-muted); }
 .pixso-mobile-copy span { display: block; }
-.pixso-mobile-title { color: #111; font-size: 23px; line-height: 29px; font-weight: 900; }
+.pixso-mobile-title { color: var(--case-ink); font-size: 23px; line-height: 29px; font-weight: 900; }
 .pixso-mobile-lead { margin-block-start: 18px; }
-.pixso-mobile-subheading { font-size: 14px; font-weight: 700; color: #191b1a; margin-block-end: 4px; }
+.pixso-mobile-subheading { font-size: 14px; font-weight: 700; color: var(--case-ink); margin-block-end: 4px; }
 .pixso-mobile-lead span + .pixso-mobile-subheading { margin-block-start: 16px; }
 .pixso-mobile-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 14px; margin-block-start: 30px; }
 .pixso-mobile-fact { font-size: 11px; line-height: 17px; }
-.pixso-mobile-fact-label { font-size: 12px; font-weight: 500; color: #171917; margin-block-end: 4px; }
+.pixso-mobile-fact-label { font-size: 12px; font-weight: 500; color: var(--case-ink); margin-block-end: 4px; }
 .pixso-mobile-credit { font-size: 11px; margin-block-start: 24px; }
 .pixso-mobile-section { display: grid; gap: 14px; }
 .pixso-mobile-section + .pixso-mobile-section { margin-block-start: 50px; }
@@ -32,4 +30,4 @@
 .pixso-mobile-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; align-items: start; }
 .pixso-mobile-section .pixso-mobile-copy { padding: 6px 8px; }
 .pixso-mobile-break { height: 12px; }
-.pixso-mobile-gradient { height: 32px; margin-top: -14px; background: linear-gradient(#101010, #fff); }
+.pixso-mobile-gradient { height: 32px; margin-top: -14px; background: linear-gradient(#101010, transparent); }

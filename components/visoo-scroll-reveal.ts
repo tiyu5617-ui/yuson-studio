@@ -1,71 +1,63 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect } from 'react';
 
-const copy = [
-  '.visoo-artboard-copy', '.nvxa-txt', '.qinliy-copy', '.case-edition-note',
-  '.case-edition-overview', '.c15-page p', '.c15-page h2',
-].join(', ');
-
-// One observer across all nine cases. Nothing is hidden while waiting for
-// the browser, so a restored scroll position or a slow decode stays readable.
 export function useCaseReveal(project: string | undefined, language: string) {
-  const previous = useRef({ project, language });
-  useEffect(() => {
-    const translated = previous.current.project === project && previous.current.language !== language;
-    previous.current = { project, language };
-    if (!project || !window.IntersectionObserver || !Element.prototype.animate) return;
-    const root = document.querySelector('.reference-stage > main');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!root || reduced.matches) return;
-    const style = getComputedStyle(root);
-    const easing = style.getPropertyValue('--studio-motion-ease').trim() || 'ease-out';
-    const duration = parseFloat(style.getPropertyValue('--studio-motion-route')) || 220;
-    const active = new Set<Animation>();
-    const waiting = new Set<HTMLImageElement>();
-    const visible = new Set<Element>();
-    const reveal = (node: Element) => {
-      if (reduced.matches || !node.isConnected) return;
-      const image = node instanceof HTMLImageElement;
-      if (image && !node.complete) {
-        if (!waiting.has(node)) node.addEventListener('load', loaded, { once: true });
-        waiting.add(node);
-        return;
-      }
-      observer.unobserve(node);
-      visible.delete(node);
-      const animation = node.animate([{ opacity: image ? .76 : .87 }, { opacity: 1 }], { duration, easing });
-      active.add(animation);
-      animation.onfinish = animation.oncancel = () => active.delete(animation);
-    };
-    function loaded(this: HTMLImageElement) {
-      waiting.delete(this);
-      if (visible.has(this)) reveal(this);
+  useLayoutEffect(() => {
+    if (!project) return;
+    const stage=document.querySelector<HTMLElement>('.reference-stage[data-case-theme]');
+    if(!stage)return;
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let last=scrollY,then=performance.now(),fastUntil=then+140,frame=0;
+    const seen=new WeakSet<Element>();
+    const effects=new Set<Animation>();
+    function clear(){
+      effects.forEach(a=>a.cancel());effects.clear();
     }
-    const first = new WeakSet<Element>();
-    const observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
-        const initial = !first.has(target);
-        first.add(target);
-        if (!isIntersecting) { visible.delete(target); continue; }
-        if (initial && (!translated || target instanceof HTMLImageElement)) {
-          observer.unobserve(target);
-          continue;
-        }
-        visible.add(target);
-        reveal(target);
+    function scroll(){
+      frame=0;
+      const now=performance.now(), delta=Math.abs(scrollY-last);
+      if(delta>Math.min(180,innerHeight*.25)||delta/Math.max(12,now-then)>2.2){
+        fastUntil=now+140;clear();
+      }
+      last=scrollY;then=now;
+      const length=innerWidth<=760?104:112;
+      stage!.style.setProperty('--edge-opacity',motion.matches?'0':String(Math.max(0,1-Math.max(0,last)/length)));
+    }
+    function schedule(){if(!frame)frame=requestAnimationFrame(scroll)}
+    function changed(){clear();scroll()}
+    scroll();
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    motion.addEventListener('change',changed);
+    const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+      for(const e of entries){
+        if(!e.isIntersecting)continue;
+        const n=e.target;
+        observer?.unobserve(n);
+        seen.add(n);
+        if(motion.matches || performance.now()<fastUntil || e.boundingClientRect.top<innerHeight*.35 || !n.animate)continue;
+        const a=n.animate([{opacity:.55,translate:innerWidth<=760?'0 8px':'0 12px'},{opacity:1,translate:'0 0'}],
+          {duration:450,easing:'cubic-bezier(.22,.61,.36,1)'});
+        effects.add(a); a.onfinish=a.oncancel=()=>effects.delete(a);
       }
     });
-    root.querySelectorAll(copy + ', img[loading="lazy"]').forEach(element => observer.observe(element));
-    const stop = () => {
-      observer.disconnect();
-      for (const node of waiting) node.removeEventListener('load', loaded);
-      for (const animation of active) animation.cancel();
-      active.clear();
-      waiting.clear();
-      visible.clear();
-    };
-    reduced.addEventListener('change', stop);
-    return () => { reduced.removeEventListener('change', stop); stop(); };
-  }, [project, language]);
+    function watch(){
+      const root=stage!.querySelector('main');
+      if(!root)return;
+      root.querySelectorAll('img').forEach(n=>{
+        if(seen.has(n)||n.closest('.case-opening,button,.project-case-video,.editorial-video-frame') || n.getBoundingClientRect().top<innerHeight)return;
+        observer?.observe(n);
+      });
+    }
+    watch();
+    const resize=matchMedia('(max-width: 760px)');
+    resize.addEventListener('change',watch);
+    return ()=>{
+      clear();observer?.disconnect();cancelAnimationFrame(frame);
+      window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
+      motion.removeEventListener('change',changed);resize.removeEventListener('change',watch);
+      stage.style.removeProperty('--edge-opacity');
+    }
+  },[project,language]);
 }

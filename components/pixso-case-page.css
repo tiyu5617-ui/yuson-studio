@@ -1,6 +1,4 @@
 .reference-stage[data-case-theme] > main.visoo-page.pixso-case-page {
-  background: #fff !important;
-  color: #000;
   overflow: clip;
   font-family: var(--font-primary);
 }
@@ -10,7 +8,7 @@
   height: calc(var(--board-height) * 1px);
   zoom: calc(100vw / 1440px);
   overflow: hidden;
-  background: #fff;
+  background: transparent;
 }
 .pixso-case-layer { position: absolute; display: block; margin: 0; }
 .pixso-case-image { max-width: none; object-fit: fill; }

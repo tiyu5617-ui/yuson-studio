@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
+import { useCaseMenu } from './case-menu';
 import { QrCode, X } from 'lucide-react';
 import { withBasePath } from '@/lib/base-path';
 import { socialProfiles } from '@/lib/site-profile';
@@ -22,9 +23,9 @@ const glyph = {
   gatheredPitch: 6.66,
   radius: 2.74,
   stagedCorner: 7.2,
-  finalCorner: 4.275,
-  lineWidth: 13.081,
-  lineWeight: 1.3,
+  finalCorner: 5.1,
+  lineWidth: 10.6,
+  lineWeight: 3.28,
   duration: 400,
 } as const;
 
@@ -59,7 +60,7 @@ type GlyphShape = {
   width?: number; height?: number; rx?: number; rotation?: number;
 };
 
-/** u = 0: nine dots · u = .25: gathered dots · u = 1: two crossing lines. */
+/** u = 0: nine dots · u = .25: gathered dots · u = 1: four separated strokes. */
 function glyphGeometry(u: number): GlyphShape[] {
   const clamp = (value: number) => Math.min(1, Math.max(0, value));
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -178,8 +179,8 @@ export function useHomeTheme() {
 
 const links = [
   ['/', '首页', 'Home'],
-  ['/cases', '作品', 'Work', 'Works'],
-  ['/archive', '记录', 'Archive', 'Journal'],
+  ['/cases', '作品', 'Work', 'Work'],
+  ['/archive', '记录', 'Archive', 'Archive'],
   ['/about', '关于', 'About'],
 ] as const;
 
@@ -246,8 +247,7 @@ function MobileSocials({ language }: { language: Language }) {
     <path d="M2 5h10c4 0 7 2 7 5.4 0 2-1 3.6-3.1 4.5 2.8.8 4.2 2.6 4.2 5 0 4-3.1 6.1-7.7 6.1H2zm4.7 4v4.4h4.9c2 0 3-.8 3-2.3 0-1.4-1-2.1-3-2.1zm0 8.3V22h5.7c2.2 0 3.2-.8 3.2-2.4s-1-2.3-3.2-2.3zM23 7h10v2.2H23zM28 11c5.2 0 8 3.8 7.5 9H24.6c.3 2.2 1.6 3.5 3.7 3.5 1.7 0 2.8-.8 3.4-2.1h3.6c-1 3.3-3.5 5-7 5-4.9 0-7.9-3.1-7.9-7.7 0-4.3 3.1-7.7 7.6-7.7zm-3.3 6h7c-.4-1.9-1.6-3-3.5-3s-3.2 1.1-3.5 3z"/>
   </svg>;
   return <div className="home-mobile-socials">
-    {socialProfiles.xiaohongshu ? <a href={socialProfiles.xiaohongshu} target="_blank" rel="noreferrer" aria-label="小红书">{xiaohongshu}</a> :
-      <button type="button" disabled aria-label={zh ? '小红书链接待配置' : 'Xiaohongshu link not configured'}>{xiaohongshu}</button>}
+    {socialProfiles.xiaohongshu && <a href={socialProfiles.xiaohongshu} target="_blank" rel="noreferrer" aria-label="小红书">{xiaohongshu}</a>}
     <button type="button" aria-label={zh ? '微信二维码' : 'WeChat QR code'} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><QrCode aria-hidden="true"/></button>
     {socialProfiles.behance ? <a href={socialProfiles.behance} target="_blank" rel="noreferrer" aria-label="Behance">{behance}</a> :
       <button type="button" disabled aria-label={zh ? 'Behance 链接待配置' : 'Behance link not configured'}>{behance}</button>}
@@ -261,8 +261,8 @@ function MobileSocials({ language }: { language: Language }) {
   </div>;
 }
 
-export function HomeV5Navigation({ route, language, theme, open, onOpen, onLanguage, go, work }: {
-  route: string;
+export function HomeV5Navigation({ route, casePage=false, language, theme, open, onOpen, onLanguage, go, work }: {
+  route: string; casePage?:boolean;
   language: Language; theme: HomeTheme; open: boolean; onOpen: (value: boolean) => void;
   onLanguage: (language: Language) => void; go: Navigate;
   work?: WorkViews;
@@ -270,6 +270,7 @@ export function HomeV5Navigation({ route, language, theme, open, onOpen, onLangu
   const panelId = useId();
   const navigation = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  useCaseMenu(navigation,open,onOpen,casePage);
   const zh = language === 'zh';
 
   useEffect(() => {

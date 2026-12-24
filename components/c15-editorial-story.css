@@ -391,7 +391,7 @@
     line-height: 1.55;
     letter-spacing: inherit;
   }
-  .c15-book .c15-colophon { display: none; }
+  .c15-book .c15-colophon { display:block; margin-top:22px; text-align:center; }
 
   .c15-book .c15-film-product {
     width: calc(291 * var(--c15-u));

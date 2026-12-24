@@ -43,12 +43,10 @@
 .work-editorial [data-work-photo="hyperpet"] img { object-position: center 56%; }
 .work-editorial [data-work-photo="visoo"] .home-image-frame img {
   position: absolute;
-  inset: 0 auto 0 50%;
-  inline-size: auto;
+  inset: 0;
+  inline-size: 100%;
   block-size: 100%;
-  max-inline-size: 100%;
-  transform: translateX(-50%);
-  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 97%, transparent);
+  object-fit: cover;
 }
 .work-cover-link:focus-visible {
   outline: 2px solid currentColor;
@@ -188,6 +186,7 @@
     inline-size: 100%;
     block-size: auto;
     height: auto;
+    object-fit: contain;
     transform: translateY(-50%);
     mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
   }

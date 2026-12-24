@@ -1,6 +1,4 @@
 .reference-stage[data-case-theme] > .origo-page.visoo-page {
-  background: #fff !important;
-  color: #000;
   font-family: var(--font-primary);
 }
 .origo-page :is(figure, h1, h2, p, dl, dd) { margin: 0; }
@@ -23,18 +21,18 @@
 .origo-cover { position: relative; aspect-ratio: 1440 / 676; overflow: hidden; background: #e4e4e3; }
 .origo-cover img { width: 100%; height: auto; display: block; transform: translateY(-9.746%); }
 .origo-intro h1 { font-size: calc(25 * 100cqw / 1440); line-height: 1.12; font-weight: 900; letter-spacing: 0; }
-.origo-summary { color: #646866; font-size: calc(10 * 100cqw / 1440); line-height: 2; }
-.origo-summary h2 { color: #191b1a; font-size: calc(16 * 100cqw / 1440); font-weight: 500; line-height: 1.25; }
+.origo-summary { color: var(--case-muted); font-size: calc(10 * 100cqw / 1440); line-height: 2; }
+.origo-summary h2 { color: var(--case-ink); font-size: calc(16 * 100cqw / 1440); font-weight: 500; line-height: 1.25; }
 .origo-summary p { margin-top: calc(18 * 100cqw / 1440); }
-.origo-facts { color: #646866; font-size: calc(10 * 100cqw / 1440); line-height: 1.5; }
-.origo-facts dt { color: #000; font-size: calc(12 * 100cqw / 1440); line-height: 2.5; font-weight: 500; }
-.origo-credit { color: #646866; text-align: center; font-size: calc(10 * 100cqw / 1440); }
-.origo-note { color: #6b6b6b; font-size: calc(14 * 100cqw / 1440); line-height: 1.643; }
+.origo-facts { color: var(--case-muted); font-size: calc(10 * 100cqw / 1440); line-height: 1.5; }
+.origo-facts dt { color: var(--case-ink); font-size: calc(12 * 100cqw / 1440); line-height: 2.5; font-weight: 500; }
+.origo-credit { color: var(--case-muted); text-align: center; font-size: calc(10 * 100cqw / 1440); }
+.origo-note { color: var(--case-muted); font-size: calc(14 * 100cqw / 1440); line-height: 1.643; }
 .origo-feature .project-case-video { border-radius: 0; }
 .origo-film-caption {
   margin-block-start: 8px !important;
   font: 400 11px/1.5 var(--font-primary);
-  color: #646866;
+  color: var(--case-muted);
 }
 .origo-feature .project-case-video video { object-fit: contain; }
 .origo-campaign .project-case-video { aspect-ratio: 900 / 420; }
@@ -42,11 +40,11 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1440 / 708;
-  background: #f4f5f5;
+  background: var(--case-card);
 }
 .origo-closing img { width: 60.97%; height: auto; }
 
-@media (max-width: 820px) {
+@media (max-width: 1140px) {
   .origo-board { aspect-ratio: auto; }
   .origo-slot { position: static; width: 100%; }
   .origo-cover { aspect-ratio: 1.2; }

@@ -27,7 +27,7 @@ const projectCutouts: Record<string, string> = {
 };
 
 const greetingCopy = {
-  zh: ['你好，我是 Yuson。', '始终保持好奇。'],
+  zh: ['你好，我是永聪。', '始终保持好奇。'],
   en: ['Hi, I’m Yuson.', 'Always curious.'],
 } as const;
 function HomeGreeting({ locale }: { locale: Locale }) {

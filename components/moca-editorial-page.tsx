@@ -1,5 +1,7 @@
 'use client';
+import { Opening } from './case-opening';
 
+import { Passage } from './passage';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import { mocaDesignSource, mocaNewsSource, mocaProductSource } from '@/lib/case-editorial';
@@ -75,54 +77,28 @@ export function MocaEditorialPage({ project, language, go }: {
 
   return <main id="main" ref={root} className="visoo-page moca-page" aria-labelledby="moca-title" tabIndex={-1}>
     <div className="visoo-artboard">
-      <header className="moca-cover">{plate('workstation')}</header>
-      <section className="moca-intro">
-        <h1 id="moca-title"><a href={mocaDesignSource} target="_blank" rel="noreferrer">{title}</a></h1>
-        <div>
-          <h2 className="visoo-artboard-copy">{t('面向具身智能的可穿戴交互硬件', 'Wearable interfaces for embodied AI')}</h2>
-          <p className="visoo-artboard-copy">{t(
-            '戴世作为长期服务于汽车与工业领域的传感器企业，希望将惯性传感技术拓展到具身智能场景，用于机器人遥操作与人体动作数据采集。基于这一目标，我们与团队合作设计了一套包含传感器、穿戴服装与固定结构在内的可穿戴动捕系统。',
-            'DAISCH has long developed sensors for automotive and industrial applications. To extend its inertial sensing technology to robot teleoperation and human motion data collection, we worked with the team to design a wearable capture system comprising sensors, a suit and mounting hardware.'
-          )}</p>
-          <p className="visoo-artboard-copy">{t(
-            "传感器穿在身上时，既要保持定位，也要尽量少干扰动作。服装的分区从传感器位置出发。",
-            "The sensors had to stay in place during movement and let the wearer move freely. Their positions became the starting point for the suit panels."
-          )}</p>
-        </div>
-        <dl className="visoo-mobile-details moca-facts">
-          {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-        <p className="visoo-artboard-copy moca-credit">{t('于所思完成的设计。', 'Designed at SUOSI.')}</p>
-      </section>
-
+      <Opening language={language} section="5.1" title={<a href={mocaDesignSource} target="_blank" rel="noreferrer">{title}</a>}
+        facts={facts.map(([label,value])=>[label,...value.split('\n')])} hero={<div className="moca-cover">{plate('workstation')}</div>}/>
       <div className="moca-spread">
         <a className="moca-demos" href={mocaNewsSource} target="_blank" rel="noreferrer">
           {demo('wearable-demo', t('真人穿戴演示 · 上观新闻', 'Motion capture demonstration · Shangguan News'))}
           {demo('digital-motion', t('数字模型同步动作', 'The corresponding movement of the digital model'))}
         </a>
+        <Passage id="5.2" language={language}/>
         <figure className="moca-studies">
           <div className="moca-drawings">{plate('studies')}</div>
           <div className="moca-inspiration" aria-hidden="true">{plate('studies')}</div>
-          <figcaption className="visoo-artboard-copy">{t(
-            "我从机械外骨骼借鉴了装甲的分块方式，用来组织服装上的传感器区域。",
-            "I drew on the panel divisions of mechanical exoskeletons to organize the sensor areas on the suit."
-          )}</figcaption>
+          <figcaption><Passage id="5.3" language={language}/></figcaption>
         </figure>
 
         <section className="moca-wear">
           <figure>
             {plate('suit')}
-            <figcaption className="visoo-artboard-copy">{t(
-              "沿着传感器的分布调整分色边界和轮廓，让硬件和服装在视觉上连在一起。",
-              "Colour breaks and contours follow the sensor positions, bringing the hardware and fabric together visually."
-            )}</figcaption>
+            <figcaption><Passage id="5.4" language={language}/></figcaption>
           </figure>
           <figure className="moca-samples">
             {plate('strap')}{plate('pattern')}{plate('back')}
-            <figcaption className="visoo-artboard-copy">{t(
-              '为确保传感器在运动中的定位稳定，我们和服装厂多次沟通打样，尝试多种固定方式后，最终采用魔术贴与卡扣结合的结构，兼顾传感器的固定稳定性与拆装便捷性。',
-              'We tested several fastening methods over successive rounds of sampling with the garment factory. Combining hook-and-loop fasteners with a clip kept the sensors in place during movement and made them easy to remove.'
-            )}</figcaption>
+
           </figure>
         </section>
 
@@ -130,10 +106,7 @@ export function MocaEditorialPage({ project, language, go }: {
           <figure className="moca-fitting">
             <img className="visoo-image" src={asset('field-sensor-attachment.webp')} width={1080} height={600} loading="lazy"
               alt={t('将传感器安装在肩部底座上', 'Attaching a sensor to the shoulder mount')}/>
-            <figcaption className="visoo-artboard-copy">{t(
-              '通过魔术贴与绑带将硅胶底座固定在指定区域，再通过卡扣把传感器快速装上或取下，让硬件跟衣服变成一套完整的穿戴系统。',
-              'Straps and hook-and-loop fasteners hold the silicone base at each marked position. The sensor clips on and off the base, connecting the hardware directly to the suit.'
-            )}</figcaption>
+            <figcaption><Passage id="5.5" language={language}/></figcaption>
           </figure>
           {plate('mount', 'moca-mount')}
           <div className="moca-install visoo-film editorial-video-frame">
@@ -141,24 +114,19 @@ export function MocaEditorialPage({ project, language, go }: {
               width={1112} height={834} zh={zh} label={t('传感器与底座的安装演示', 'Attaching the sensor to its base')}
               source={{ href: mocaProductSource, label: t('查看官方传感器资料', 'View official sensor information') }}/>
           </div>
-          <p className="visoo-artboard-copy moca-description">{t(
-            "IMU 系统包含 17 个运动传感器和 2 个数据采集天线。外壳的斜纹便于抓握，顶部指示灯用来查看传感器状态。",
-            "The IMU system includes 17 motion sensors and two data collection antennas. Diagonal ribs help with grip, and the light on top shows the sensor status."
-          )}</p>
+          <div className="moca-description"><Passage id="5.6" language={language}/></div>
           {plate('release', 'moca-release')}
         </section>
 
         <figure className="moca-kit">
           {plate('kit')}
-          <figcaption className="visoo-artboard-copy">{mocaCopy[language].charging.body}</figcaption>
+          <figcaption><Passage id="5.7" language={language}/></figcaption>
         </figure>
         <div className="moca-pair">{plate('closed')}{plate('open')}</div>
       </div>
+      <Passage id="5.8" language={language}/>
       {plate('sensors')}
     </div>
-    <a className="visoo-next-link" href={withBasePath('/project/qinliy')}
-      onClick={event => follow(event, '/project/qinliy', go)}>
-      {t('下一个项目 · Qinliy', 'Next project · Qinliy')}
-    </a>
+
   </main>;
 }

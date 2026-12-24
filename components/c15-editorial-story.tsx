@@ -1,5 +1,7 @@
 'use client';
+import { Opening } from './case-opening';
 
+import { Passage } from './passage';
 import { useEffect, useSyncExternalStore } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import { c15BehanceSource, c15EditorialCopy } from '@/lib/c15-original-copy';
@@ -52,15 +54,17 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
   function plate(name: string, width: number, height: number, alt: string, className: string, priority = false, source = root + name + '.webp') {
     const src = withBasePath(source);
     return <figure className={`c15-figure ${className}`}>
-      <img src={src} width={width} height={height} alt={alt}
-        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async"/>
-    </figure>;
+      <a href={src} target="_blank" rel="noreferrer"><img src={src} width={width} height={height} alt={alt}
+        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async"/></a></figure>;
   }
 
   return <main id="main" className="visoo-page c15-page" aria-label={title} tabIndex={-1}>
     <div className="visoo-artboard c15-artboard">
       <div className={`c15-book c15-book--${language}`} lang={zh ? 'zh-CN' : 'en'}>
-        <header className="c15-hero">
+        <Opening language={language} section="3.1"
+          title={<a href={c15BehanceSource} target="_blank" rel="noreferrer"><span lang="en">{title}</span></a>}
+          facts={[[copy.labels.client,copy.client],[copy.labels.year,project.year],[copy.labels.designers,...copy.designers],[copy.labels.contribution,...copy.contribution]]}
+          hero={<div className="c15-hero">
           {plate('hero-side', 1282, 1112,
             t('eufy C15 智能割草机器人侧面产品图：浅灰背景上的银黑机身、红色按键与驱动轮',
               'Side view of the eufy C15 robotic lawn mower against light grey, showing its silver body, red button and drive wheel'),
@@ -69,30 +73,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
             t('eufy C15 正面视觉模组特写，黑色传感器区域与 eufy 标志位于深蓝渐变背景前',
               'Close-up of the eufy C15 front vision module and eufy mark against a deep blue gradient'),
             'c15-hero-mobile', true)}
-        </header>
-
-        <section className="c15-overview" aria-labelledby="c15-project-title">
-          <div className="c15-overview-grid">
-            <h1 id="c15-project-title" className="c15-project-title">
-              <a href={c15BehanceSource} target="_blank" rel="noreferrer" title={title + ' · Behance'}><span lang="en">{title}</span></a>
-            </h1>
-            <div className="c15-overview-copy">
-              <p className="c15-overview-lead">{copy.lead}</p>
-              <p className="c15-overview-body">{copy.overview}</p>
-            </div>
-          </div>
-          <dl className="c15-facts">
-            <div className="c15-fact c15-fact-client"><dt>{copy.labels.client}</dt><dd>{copy.client}</dd></div>
-            <div className="c15-fact c15-fact-year"><dt>{copy.labels.year}</dt><dd>{project.year}</dd></div>
-            <div className="c15-fact c15-fact-designers"><dt>{copy.labels.designers}</dt>
-              <dd>{copy.designers.map(name => <span key={name}>{name}</span>)}</dd>
-            </div>
-            <div className="c15-fact c15-fact-contribution"><dt>{copy.labels.contribution}</dt>
-              <dd>{copy.contribution.map(item => <span key={item}>{item}</span>)}</dd>
-            </div>
-          </dl>
-          <p className="c15-colophon">{copy.colophon}</p>
-        </section>
+        </div>}/>
 
         <figure className="c15-figure c15-film-product editorial-video-frame">
           <EditorialVideo className="c15-product-video" src={withBasePath(root + 'film-product.mp4')} poster={withBasePath(root + 'film-product.webp')}
@@ -112,6 +93,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
             'C15 category and style positioning map across quiet, technology, liveliness and ruggedness'),
           'c15-research-positioning')}
 
+        <Passage id="3.2" language={language}/>
         <section className="c15-dark-stage" aria-label={t('研究与形态探索', 'Research and form exploration')}>
           {plate('reference-language', 2098, 1180,
             t('深色背景上的 C15 视觉模组与多张参考产品图，说明亲和防护、智能视场与家族化语言',
@@ -122,8 +104,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
               'Three pairs of vehicle references on a black background for protective form language, intelligent FOV and family styling'),
             'c15-dark-picture')}
           <div className="c15-exploration">
-            <h2 className="c15-exploration-title">{copy.explorationTitle}</h2>
-            <p className="c15-exploration-caption c15-exploration-lead">{copy.explorationCaption}</p>
+            <Passage id="3.3" language={language}/>
             {plate('sketches-desktop', 1468, 984,
               t('浅灰底上的 C15 造型草图总览，多种比例与曲面方向的缩略研究',
                 'Overview sheet of C15 form sketches on pale grey, exploring proportions and surface directions'),
@@ -132,11 +113,12 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
               t('黑底上的 C15 造型草图总览，中央三张较大的比例探索与周围的小稿',
                 'Overview of C15 sketches on black, with three larger form studies surrounded by smaller exploratory sketches'),
               'c15-sketches c15-sketches-mobile')}
+            <Passage id="3.4" language={language}/>
             {plate('structure-studies', 2074, 610,
               t('黑色背景上的三组 C15 结构研究渲染，展示视觉模组、内部堆叠与防水结构的不同视图',
                 'Three structural study renders on black, showing views of the vision module, internal package and waterproof enclosure'),
               'c15-structure-studies')}
-            <p className="c15-exploration-caption c15-exploration-end">{structureCopy}</p>
+            <Passage id="3.5" language={language}/>
           </div>
         </section>
 
@@ -154,9 +136,10 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
             t('深蓝背景中的 C15 视觉模组近景，强调摄像头窗口与车身曲面的过渡',
               'Close-up of C15 vision module against deep blue, emphasising the camera housing and surface transitions'),
             'c15-detail-vision')}
-          <p className="c15-detail-note">{detailCopy}</p>
+
         </div>
 
+        <Passage id="3.6" language={language}/>
         <div className="c15-station">
           {plate('station-cover', 892, 1200,
             t('eufy C15 充电基站顶盖的正面俯视产品图，浅灰蓝背景',
@@ -172,6 +155,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
             'c15-station-docked')}
         </div>
 
+        <Passage id="3.7" language={language}/>
         <figure className="c15-figure c15-film-docking editorial-video-frame">
           <EditorialVideo className="c15-docking-video" src={withBasePath(root + 'film-docking.mp4')} poster={withBasePath(root + 'film-docking.webp')}
             width={2742} height={1430} zh={zh}
@@ -179,12 +163,12 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
             {t('您的浏览器不支持视频播放。', 'Your browser does not support video playback.')}
           </EditorialVideo>
         </figure>
-        <p className="c15-charging-caption">{copy.automaticCharging}</p>
+
 
         <section className="c15-field-story" aria-labelledby="c15-field-title">
           <div className="c15-field-caption">
             <h2 id="c15-field-title">{copy.fieldTitle}</h2>
-            <p>{fieldCopy}</p>
+            <Passage id="3.8" language={language}/>
           </div>
           {plate('field-main', 1300, 1582,
             t('户外草地上从斜上方拍摄的 eufy C15，周围有小花与斑驳阳光',
@@ -203,7 +187,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
         </section>
 
         <section className="c15-reflection" aria-label={t('设计回顾', 'Design reflection')}>
-          {copy.reflection.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <Passage id="3.9" language={language}/>
         </section>
 
         {plate('closing-portrait', 2200, 1238,
@@ -212,9 +196,6 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
           'c15-closing-portrait', false, '/projects/c15-display/eufy-11-13-hd.webp')}
       </div>
     </div>
-    <a className="visoo-next-link" href={withBasePath('/project/navos-fx20')}
-      onClick={event => follow(event, '/project/navos-fx20', go)}>
-      {zh ? '下一个项目 · NAVOS FX20' : 'Next project · NAVOS FX20'}
-    </a>
+
   </main>;
 }

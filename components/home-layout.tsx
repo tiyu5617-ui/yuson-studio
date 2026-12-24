@@ -119,7 +119,7 @@ function HomeElement({ item, device, locale, typography, controls, section, pare
         <span className="work-cover-title">{workProject.title}</span>
         {(workProject.credit || workProject.year) && <span className="work-cover-detail">
           {workProject.credit && <span className="work-cover-credit">{workProject.credit}</span>}
-          {workProject.year && <span>{workProject.year}</span>}
+          {workProject.year && <span>{workProject.id==='navos-fx20'?'2026':workProject.year}</span>}
         </span>}
       </span>
     </a>;

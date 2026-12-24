@@ -185,7 +185,7 @@ export function AboutPage({ language, navigate }: { language: Language; navigate
         })}
       </ResumeGroup>
       <ResumeGroup id="about-recognition-title" title={t.recognition}>
-        <ResumeRow detail={t.diaAward} title={
+        <ResumeRow year="2026" detail={t.diaAward} title={
           <a href={withBasePath('/project/moca')} onClick={event => follow(event, '/project/moca', navigate, event.currentTarget)}>
             {t.diaProject}
           </a>
@@ -197,8 +197,8 @@ export function AboutPage({ language, navigate }: { language: Language; navigate
           return <ResumeRow key={project.source} year={year}
             title={<a href={project.source} target="_blank" rel="noreferrer">{project.name}</a>}
             detail={recognition.id === 'behance' ? `Behance · ${detail}` : detail}/>;
-        }) : <ResumeRow key={recognition.id} detail={t.unverified}
-          title={<a href="https://ifdesign.com/en/winner-ranking" target="_blank" rel="noreferrer">{recognition.name[language]}</a>}/>)}
+        }) : <ResumeRow key={recognition.id} year="2026" detail={recognition.name[language]}
+          title={<a href={withBasePath("/project/mova-fresh-20")}>{language==="zh"?"MOVA 牙刷":"MOVA toothbrush"}</a>}/>)}
       </ResumeGroup>
 
     </div>

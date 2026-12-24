@@ -95,7 +95,7 @@ export function PortfolioHeader({ route, language, go, menu, onMenu, onLanguage,
       onClick={event => follow(event, '/', go)} aria-label={zh ? '首页' : 'Home'} aria-current={route === '/' ? 'page' : undefined}>
       <img src={withBasePath('/media/yuson-brand-mark.png')} width="531" height="402" alt=""/>
     </a>
-    {home ? <HomeV5Navigation route={route} language={language} theme={home.theme} open={menu}
+    {home ? <HomeV5Navigation casePage={home.casePage} route={route} language={language} theme={home.theme} open={menu}
       onOpen={home.onOpen} onLanguage={onLanguage} go={go} work={home.work}/> :
       <PortfolioActions language={language} menu={menu} onMenu={onMenu}/>}
     <div className="reference-header-tools">

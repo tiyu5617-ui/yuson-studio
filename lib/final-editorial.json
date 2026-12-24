@@ -1,0 +1,328 @@
+{
+  "3.1": {
+    "zh": [
+      "eufy C15 是一款面向小型庭院的纯视觉割草机器人。全新的底盘结构为产品带来了重新构建形态比例的机会。",
+      "我们希望在满足视觉感知与内部结构需求的同时，让产品拥有更低、更紧凑的姿态，并在力量感与亲和感之间找到平衡。"
+    ],
+    "en": [
+      "The eufy C15 is a vision-based robotic mower for smaller gardens. Its new chassis gave us an opportunity to rethink the product's proportions.",
+      "We wanted to give the mower a lower, more compact stance and balance a sense of strength with an approachable character, while accommodating the sensing system and internal components."
+    ]
+  },
+  "3.2": {
+    "zh": [
+      "在设计初期，我们对市场上不同类型的割草机器人进行了梳理，并结合其他智能硬件产品的形态特征，探索 C15 的设计方向。",
+      "作为一款进入家庭庭院的户外设备，它既需要具备一定的机械感，也需要避免过于笨重或具有攻击性的视觉表达。"
+    ],
+    "en": [
+      "Early in the project, we studied different types of robotic mowers alongside forms developed for other smart hardware, exploring possible directions for the C15.",
+      "As an outdoor device for domestic gardens, it needed a degree of mechanical character without appearing excessively bulky or aggressive."
+    ]
+  },
+  "3.3": {
+    "zh": [
+      "我们从汽车及其他智能设备中寻找关于感知部件、曲面过渡与车身比例的设计参考。",
+      "我比较感兴趣的是，如何让原本独立的功能部件参与到整体形态的构建中。通过调整视觉模组与机身之间的关系，使摄像头不再只是附着在外壳上的功能组件，而成为产品自身具有识别度的一部分。"
+    ],
+    "en": [
+      "We looked to automotive design and other smart devices for references in the treatment of sensing components, surface transitions and body proportions.",
+      "I was interested in how a separate functional component could become part of the overall form. By rethinking the relationship between the vision module and the body, the camera could become a recognizable feature of the design rather than an element simply attached to the housing."
+    ]
+  },
+  "3.4": {
+    "zh": [
+      "草图阶段，我们围绕视觉模组与机身的关系展开了多种形态探索，尝试将其融入连续的斜面，或通过前部区域的分割形成相对独立的体量，并进一步推敲不同方案下的机身比例与曲面关系。"
+    ],
+    "en": [
+      "In the sketch phase, we explored the relationship between the vision module and the body, integrating it into a continuous sloping surface or defining it as a distinct volume at the front. We then studied the proportions and surface relationships of these approaches."
+    ]
+  },
+  "3.5": {
+    "zh": [
+      "纯视觉模组的视野范围、内部零部件的堆叠以及防水结构，共同限定了产品的造型空间。",
+      "新底盘与下移的视觉模组为 C15 更低趴的机身姿态创造了条件。但如何在保留摄像头视野的同时处理前部体量，仍然是设计中需要解决的问题。机身斜面的角度、模组的凸出程度以及两者之间的曲面衔接，都需要结合内部结构进行调整。"
+    ],
+    "en": [
+      "The vision module's field of view, internal packaging and waterproofing constraints together defined the available space for the form.",
+      "The new chassis and lower-mounted vision module made a lower stance possible. The challenge was shaping the front volume without compromising the camera's field of view. The slope of the body, the projection of the module and the transition between their surfaces all had to work with the internal arrangement."
+    ]
+  },
+  "3.6": {
+    "zh": [
+      "通过前部面板的分割与机身曲面的变化，我让视觉模组微微凸出，形成类似机器人头部的特征。",
+      "饱满的前部体量与宽大的行走轮赋予 C15 更强的力量感，而柔和的曲面过渡则保留了 eufy 原有的亲和感。",
+      "顶部的功能区域相对集中，与机身大面积完整的曲面形成对比，使操作部件在视觉上更加明确。"
+    ],
+    "en": [
+      "By dividing the front panel and reshaping the body surfaces, I gave the vision module a slight projection that recalls a robot's head.",
+      "The fuller front volume and broad drive wheels give the C15 a stronger presence, while softer surface transitions retain eufy's approachable character.",
+      "The controls on top are grouped together, visually distinct from the large uninterrupted surfaces of the surrounding body."
+    ]
+  },
+  "3.7": {
+    "zh": [
+      "充电站延续了主机简洁的曲面语言，以相对完整的上部外壳和开放的底部结构，与主机形成呼应。",
+      "当两者组合时，充电站相对克制的形态不会削弱主机本身的识别性，同时也让整套产品在庭院环境中保持视觉上的统一。"
+    ],
+    "en": [
+      "The charging station continues the mower's simple surface language, pairing an uninterrupted upper housing with an open base.",
+      "When the two are brought together, the restrained form of the station lets the mower retain its identity and gives the system a coherent appearance in the garden."
+    ]
+  },
+  "3.8": {
+    "zh": [
+      "在真实的庭院环境中，产品的比例、材质与色彩呈现出与室内渲染不同的状态。银灰色的机身与深色的底部结构，在草地和自然光线下依然保持着清晰的形态关系。",
+      "相比渲染图，我更希望通过这些真实环境中的照片，看到设计最终以怎样的状态进入日常生活。"
+    ],
+    "en": [
+      "In a real garden, the proportions, materials and colours of the product appear differently from studio renders. The relationship between the silver-grey body and dark lower structure remains clear against grass and in natural light.",
+      "These photographs show the design entering everyday life beyond the controlled setting of a render."
+    ]
+  },
+  "3.9": {
+    "zh": [
+      "从草图、方案确定到工厂交付，整个设计过程大约只有一个半月。",
+      "在这样紧凑的周期里，我们需要不断在造型、工程可行性与交付进度之间做出取舍。虽然部分细节没有得到足够的推敲，但最终产品仍然保留了早期方案中最重要的形态特征。"
+    ],
+    "en": [
+      "We had roughly six weeks to move from sketches and concept decisions to factory handoff.",
+      "Within this compressed schedule, we had to balance the form, engineering feasibility and delivery. Some details had fewer rounds of refinement than I would have liked, but the final product retained the key characteristics of the early design."
+    ]
+  },
+  "4.1": {
+    "zh": [
+      "NAVOS FX20 是一套由飞行摇杆与油门控制器组成的桌面飞行模拟设备。两者分别由左右手操作，共同完成飞行过程中的各项控制。",
+      "在保留飞行模拟操控体验的基础上，我们希望它能够更自然地融入日常桌面环境，同时兼顾初次接触飞行模拟的玩家。"
+    ],
+    "en": [
+      "NAVOS FX20 is a desktop flight simulation system consisting of a flight stick and a throttle, operated with both hands to control the simulated aircraft.",
+      "We wanted it to fit naturally into a desktop setup while retaining the flight simulation experience and remaining approachable for newcomers."
+    ]
+  },
+  "4.2": {
+    "zh": [
+      "传统的飞行模拟设备在形态上往往保留了较强的航空与军工特征，而 NAVOS FX20 所面对的是更加日常化的桌面使用场景。",
+      "在造型探索中，我希望从电竞外设中寻找更适合这一产品的设计语言，同时保留飞行控制设备特有的机械感与操控氛围。"
+    ],
+    "en": [
+      "Conventional flight simulation devices often retain a strong aviation and military character, while NAVOS FX20 was designed for a more everyday desktop setting.",
+      "I looked to gaming peripherals for a design language that suited this context, while retaining the mechanical character and sense of control distinctive to flight simulation hardware."
+    ]
+  },
+  "4.3": {
+    "zh": [
+      "虽然整体设计方向更加偏向消费级电竞外设，但我仍希望在电竞与传统飞控设备的军工感之间找到平衡。",
+      "在草图探索中，我尝试将不同程度的造型张力分配到握把与底座上，而不是让整机都采用同样强烈的设计语言。"
+    ],
+    "en": [
+      "Although the overall direction leaned towards consumer gaming peripherals, I still wanted to find a balance between gaming aesthetics and the military character of conventional flight controls.",
+      "During sketch exploration, I varied the intensity of the design between the grip and the base, rather than applying the same expressive treatment to the entire device."
+    ]
+  },
+  "4.4": {
+    "zh": [
+      "飞行摇杆集成了多种操控功能，这些控件需要在单手握持的状态下完成操作。有限的握把空间内，既要容纳不同类型的按键，又需要兼顾手指的触达范围、手掌的支撑以及操作时的舒适性。",
+      "因此，按键布局与握把形态并不是两个独立的设计问题，而是需要在设计过程中反复协调的整体。"
+    ],
+    "en": [
+      "The flight stick integrates a range of controls that must be accessible while holding it with one hand. Within the limited space of the grip, different types of buttons need to coexist with finger reach, palm support and comfort during operation.",
+      "Button layout and grip geometry were therefore not separate design problems, but interdependent aspects that had to be refined together."
+    ]
+  },
+  "4.5": {
+    "zh": [
+      "在设计过程中，我通过反复制作手板进行实际握持，推敲握把的体量、曲面形态以及手指与按键之间的位置关系。",
+      "相比单纯在三维模型中判断形态，实体手板能够更直接地反映手部与产品接触时的问题，也为后续调整提供了依据。"
+    ],
+    "en": [
+      "I repeatedly made and held physical mock-ups to refine the volume and surfaces of the grip, as well as the relationship between fingers and buttons.",
+      "Compared with judging the form on a 3D model alone, physical mock-ups made issues at the points of contact with the hand easier to identify and informed subsequent adjustments."
+    ]
+  },
+  "4.6": {
+    "zh": [
+      "我在摇杆上采用了相对夸张的体块转折与细节处理，保留飞行控制设备特有的机械感。底座的设计则更加克制，通过低矮的体量和简洁的整体轮廓，平衡上部握把的视觉张力。"
+    ],
+    "en": [
+      "I used more expressive transitions between volumes and details on the stick to retain the mechanical character of flight controls. The base is more restrained, with a low profile and simple overall outline that balance the visual intensity of the grip above."
+    ]
+  },
+  "4.7": {
+    "zh": [
+      "与摇杆纵向延伸的形态不同，油门控制器采用更加饱满的横向体量，为手部提供连续的握持表面。",
+      "功能控件集中在侧面及端部，完整的外部曲面与相对复杂的操作区域形成对比，在视觉上建立起清晰的主次关系。"
+    ],
+    "en": [
+      "In contrast with the vertical form of the flight stick, the throttle has a fuller horizontal volume, providing a continuous surface for the hand to hold.",
+      "Controls are concentrated on the side and end, creating a visual hierarchy between the uninterrupted outer surface and the more detailed areas of operation."
+    ]
+  },
+  "4.8": {
+    "zh": [
+      "尽管摇杆与油门控制器具有不同的操作形式，但两者通过相近的底座比例、曲面转折和细节语言建立起整体感。",
+      "深灰色的主体搭配局部亮色元素，将视觉重点集中在功能区域，同时保留一定的机械感和电竞属性。"
+    ],
+    "en": [
+      "Although the stick and throttle are operated differently, their base proportions, surface transitions and details establish a shared visual character.",
+      "A dark grey body with selective bright accents draws attention to the functional areas while retaining a mechanical and gaming-oriented character."
+    ]
+  },
+  "4.10": {
+    "zh": [
+      "完成这个项目后，我逐渐对游戏外设产生了兴趣，也陆续购入了游戏手柄和赛车模拟器。",
+      "当我从设计者转变为使用者，开始真正体验这些产品时，我发现自己关注的已经不只是它们的外观。握持时的手感、操控过程中的反馈，以及能否在不刻意寻找的情况下自然地触达按键，都会影响整个游戏体验。",
+      "这些体验也让我对游戏外设的设计有了更深的认识。很多设计细节并不一定会被使用者留意到，却会在每一次操作中被感受到。"
+    ],
+    "en": [
+      "After completing this project, I became increasingly interested in gaming peripherals and went on to buy a game controller and a racing simulator setup.",
+      "Experiencing these products as a user rather than as a designer, I found myself paying attention to more than their appearance. The feel of a grip, feedback during operation, and the ability to reach buttons naturally without deliberately looking for them all shape the gaming experience.",
+      "These experiences gave me a deeper appreciation of gaming peripheral design. Many details may go unnoticed, yet can be felt in every interaction."
+    ]
+  },
+  "5.1": {
+    "zh": [
+      "这是一套面向具身智能场景的可穿戴动作捕捉系统，通过分布于人体不同位置的惯性传感器采集动作数据，应用于机器人遥操作及人体动作数据采集。",
+      "不同于独立的硬件产品，这个项目涉及传感器、穿戴服装、固定结构及充电收纳等多个部分的设计，需要从完整的使用过程出发，考虑各个部分之间的关系。"
+    ],
+    "en": [
+      "This wearable motion capture system uses inertial sensors positioned across the body to collect movement data, for applications in embodied AI including robot teleoperation and human motion data collection.",
+      "Rather than designing standalone hardware, we had to consider the entire use process and the relationship between sensors, the suit, mounting hardware, charging and storage."
+    ]
+  },
+  "5.2": {
+    "zh": [
+      "在动作捕捉过程中，传感器需要与人体的不同部位保持相对稳定的位置关系，同时尽可能减少对穿戴者自然活动的影响。",
+      "因此，服装不仅是传感器的载体，也是整个动作捕捉系统中重要的组成部分。"
+    ],
+    "en": [
+      "During motion capture, the sensors need to remain in consistent positions relative to the body while interfering as little as possible with the wearer's natural movement.",
+      "The suit is therefore not simply a carrier for the sensors, but an integral part of the motion capture system."
+    ]
+  },
+  "5.3": {
+    "zh": [
+      "在服装的设计探索中，我从机械外骨骼的装甲分块方式中获得灵感，尝试以传感器的分布作为服装分区的起点。",
+      "与单纯追求科技感的服装设计不同，我希望不同区域的轮廓与分色能够回应人体结构及硬件所在的位置，让传感器成为服装设计语言的一部分。"
+    ],
+    "en": [
+      "In exploring the suit, I drew on the panel divisions of mechanical exoskeletons, using the placement of the sensors as a starting point for organizing the garment.",
+      "Rather than aiming solely for a futuristic appearance, I wanted the outlines and colour divisions to respond to the body and the hardware positions, making the sensors part of the suit's design language."
+    ]
+  },
+  "5.4": {
+    "zh": [
+      "最初，我习惯从工业产品设计的角度出发，在平面上推敲服装的分区、轮廓与比例。但在实际打版过程中，我发现二维画面中看似合理的设计，穿在真人身上后并不一定能够达到预期的效果。",
+      "服装的裁线会影响人体姿态的视觉呈现，图案与分色也会随着身体的曲面和动作发生变化。这些差异让我不得不重新审视最初的设计，并在实际穿戴效果与原有设计意图之间反复调整。"
+    ],
+    "en": [
+      "At first, I approached the garment as an industrial designer, working out the panels, outlines and proportions in two dimensions. During pattern-making and sampling, however, I found that a design that looked convincing on a flat drawing did not necessarily have the intended effect when worn.",
+      "Seam lines affect the way the body's posture is perceived, while patterns and colour divisions change across the curves and movements of the body. These differences led me to revisit the original design and refine it against the actual fit and appearance on the wearer."
+    ]
+  },
+  "5.5": {
+    "zh": [
+      "为了让传感器在运动过程中保持稳定，同时兼顾穿戴与拆卸的便利性，我们与服装厂进行了多轮沟通与打样，探索不同的固定方式。",
+      "最终采用魔术贴与卡扣相结合的结构。通过魔术贴与绑带将硅胶底座固定在服装的指定位置，传感器则通过卡扣与底座连接。",
+      "这样的设计将服装与电子硬件的连接分为两个层次，使传感器可以独立拆装，而不需要反复调整服装上的固定结构。"
+    ],
+    "en": [
+      "To keep sensors in position during movement while making them easy to wear and remove, we worked with the garment factory through several rounds of sampling and explored different mounting methods.",
+      "The final arrangement uses hook-and-loop fasteners in combination with a clip. The silicone base is secured to designated areas of the garment with straps and hook-and-loop fasteners, and the sensor clips onto the base.",
+      "The two-stage connection allows the sensors to be removed separately without repeatedly adjusting the mounting hardware on the garment."
+    ]
+  },
+  "5.6": {
+    "zh": [
+      "整套 IMU 系统包含 17 个运动传感器。由于传感器需要分布于身体的多个位置，并在使用过程中反复拆装，因此其外观设计需要保持紧凑，同时兼顾抓握与状态识别。",
+      "外壳采用圆润的整体轮廓，配合具有方向性的斜纹肌理，便于抓握。顶部指示灯则用于查看传感器的工作状态。"
+    ],
+    "en": [
+      "The IMU system includes 17 motion sensors. As the sensors are worn at multiple points on the body and repeatedly attached and removed, their design needed to be compact while supporting grip and clear status recognition.",
+      "The housing combines a rounded outline with a directional diagonal texture that aids grip. A light on top indicates the sensor's status."
+    ]
+  },
+  "5.7": {
+    "zh": [
+      "当一套系统包含多个需要独立拆装的传感器时，使用前的准备与使用后的整理，同样是产品体验的一部分。",
+      "我们将充电与收纳整合在同一盒体中，为各个传感器及相关设备设置独立的存放位置。通过有序的排列，使多件分散使用的硬件在收纳状态下重新成为一个完整的系统。"
+    ],
+    "en": [
+      "When a system involves multiple sensors that are individually attached and removed, preparation before use and putting things away afterwards are also part of the experience.",
+      "Charging and storage are integrated into a single case, with dedicated positions for the sensors and related hardware. This orderly arrangement brings the separate components back together as one system when stored."
+    ]
+  },
+  "5.8": {
+    "zh": [
+      "这是我第一次接触服装设计。与服装厂合作的过程中，我发现它与以往工业产品的开发方式有着很大的不同，也遇到了许多最初没有预料到的限制。",
+      "为了兼顾穿戴的舒适性与传感器的固定稳定性，我们在面料选择上的空间其实很有限。如何与制版师沟通设计意图、调整服装版型，以及面料的选色与定制成本，都是我需要重新学习的事情。",
+      "尽管这个过程比想象中复杂，但也让我对服装设计产生了新的兴趣，甚至有了想为自己定制一件衣服的冲动。"
+    ],
+    "en": [
+      "This was my first experience with garment design. Working with the garment factory, I found that the development process was very different from the industrial products I had worked on before, with constraints I had not anticipated.",
+      "Balancing wearing comfort with sensor stability left us relatively little freedom in choosing fabrics. Communicating design intent with pattern makers, adjusting the fit, selecting fabric colours and understanding the cost of custom colours were all things I had to learn anew.",
+      "Although the process was more complex than I had imagined, it sparked a new interest in garment design—even making me want to have a piece of clothing made for myself."
+    ]
+  },
+  "6.1": {
+    "zh": [
+      "Carebene 是一款面向日常出行的折叠助行车。我们在客户已有的折叠结构基础上，进一步探索产品的形态与使用体验。",
+      "除了折叠后的收纳尺寸，我也希望思考，一件辅助行走的产品如何更自然地融入使用者的日常生活。"
+    ],
+    "en": [
+      "Carebene is a folding rollator for everyday mobility. We built on the client's existing folding mechanism to explore the form of the product and the way it is used.",
+      "Beyond the dimensions when folded, I also wanted to consider how a mobility aid could fit more naturally into someone's daily life."
+    ]
+  },
+  "6.2": {
+    "zh": [
+      "在项目开始时，客户已经完成了初步的折叠结构开发，并通过功能样机收集了一轮用户反馈。",
+      "我们的工作是在已有结构的基础上，重新思考产品的外观与使用方式。通过对助行车、婴儿车等产品的研究，探索折叠、携带与日常使用中的不同需求，将一个验证基本功能的样机逐步转化为更加完整的产品。"
+    ],
+    "en": [
+      "At the start of the project, the client had developed an initial folding mechanism and gathered feedback on a functional prototype.",
+      "Our role was to rethink its appearance and everyday use within the existing structure. We studied rollators, strollers and other products to explore folding, carrying and daily use, developing the functional prototype into a more resolved design."
+    ]
+  },
+  "6.3": {
+    "zh": [
+      "在前期的用户反馈中，我们发现，传统助行车往往具有较强的医疗器械属性，而使用者并不希望因为使用一件辅助行走的产品，就被定义为年迈或行动不便的人。",
+      "因此，在外观探索阶段，我更多地从自行车等日常出行工具中寻找设计语言，希望通过车架形态、色彩与细节处理，弱化产品原有的医疗器械感。"
+    ],
+    "en": [
+      "Early user feedback suggested that conventional rollators often had a strongly medical appearance. Users did not want a mobility aid to define them as elderly or limited in mobility.",
+      "I therefore looked to bicycles and other everyday mobility products for design cues, using the frame, colour and detail treatment to soften the medical character of the rollator."
+    ]
+  },
+  "6.4": {
+    "zh": [
+      "设计中保留了车架本身清晰的结构关系，没有通过大量外壳去包裹原有的机械结构。外露的管件与鲜明的车架色彩，构成了产品主要的视觉特征。",
+      "在展开与折叠两种状态下，我希望产品都能够保持相对完整的形态，使折叠不仅是一项功能，也成为产品外观的重要组成部分。"
+    ],
+    "en": [
+      "The design retains the visible structure of the frame rather than enclosing the existing mechanism in large housings. Exposed tubing and the distinctive frame colour become the main visual features.",
+      "I wanted the form to remain coherent in both its open and folded states, making folding part of the product's visual character as well as a function."
+    ]
+  },
+  "6.5": {
+    "zh": [
+      "在功能样机阶段，产品进入了不同的真实使用场景。除了辅助行走，使用者还需要在出行过程中完成折叠、收纳，并在需要时坐下休息。",
+      "这些真实的使用场景，让我们能够从更加完整的日常出行过程去理解助行车，而不只是关注它在行走状态下的表现。"
+    ],
+    "en": [
+      "During the functional prototype phase, the product was tried in different real-world settings. Alongside walking, users need to fold and store the rollator during outings and sit down to rest when needed.",
+      "These settings allowed us to consider the rollator as part of an entire everyday journey, rather than focusing only on its use while walking."
+    ]
+  },
+  "6.6": {
+    "zh": [
+      "项目于 2024 年推进至功能样机与用户试用阶段，直到 2026 年才重新启动后续开发。相隔两年再回看这个项目，我发现还有不少值得继续推敲的地方。",
+      "当时，我更多地关注如何借鉴自行车的设计语言，弱化助行车的医疗器械属性。但从现在的角度来看，金属车架的材料选择与整体重量是否足够适合老年使用者，以及折叠、搬运和收纳过程中的体验，都还有进一步优化的空间。",
+      "有些遗憾的是，这些想法还没有机会在后续设计中得到充分验证。我依然希望它不仅是一件使用者愿意带出门的产品，也是一件真正能够减轻他们日常出行负担的工具。"
+    ],
+    "en": [
+      "The project reached functional prototypes and user trials in 2024, and further development only resumed in 2026. Looking back two years later, I can see a number of aspects that deserve more attention.",
+      "At the time, I focused more on drawing from bicycle design to soften the medical appearance of the rollator. Looking at it now, I would like to reconsider whether the choice of metal frame material and the overall weight are suitable for older users, as well as how folding, carrying and storage could be improved.",
+      "I regret that these ideas have not yet had the opportunity to be fully explored and validated. I still hope the rollator will not only be something people want to take outside, but a tool that genuinely makes everyday journeys easier."
+    ]
+  }
+}

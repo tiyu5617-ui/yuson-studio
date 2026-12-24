@@ -1,3 +1,4 @@
+import { Opening } from './case-opening';
 import type { CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
@@ -64,21 +65,12 @@ export function QinliyArtboardPage({ language }: { language: Language }) {
   ] as const;
 
   return <main className="qinliy-page" id="main" lang={zh ? 'zh-CN' : 'en'}>
+    <Opening title="Qinliy" language={language} lead={copy['70:5'][language][0]} paragraphs={copy['70:5'][language].slice(1)}
+      facts={facts.map(([,,label,values])=>[label,...values])}
+      hero={picture('70:42','hero-pixso',160,0,1100,676,t('饮水机俯视图','Fountain viewed from above'),'qinliy-hero')}/>
     <div className="qinliy-board">
       <div className="qinliy-canvas">
         <header className="qinliy-group qinliy-intro">
-          <div className="qinliy-place qinliy-hero-background" style={place(0, 0, 1440)}/>
-          {picture('70:42', 'hero-pixso', 160, 0, 1100, 676, t('饮水机俯视图', 'Fountain viewed from above'), 'qinliy-hero')}
-          <h1 className="qinliy-place qinliy-title" style={place(330, 734, 300)} data-pixso="70:4">Qinliy</h1>
-          {text('70:5', 710, 734, 420, true, 'qinliy-lead')}
-          <dl className="qinliy-facts">
-            {facts.map(([id, x, label, lines]) => <div key={id} className="qinliy-place qinliy-fact" style={place(x, 930, 201)} data-pixso={id}>
-              <dt>{label}</dt><dd>{lines.map(line => <span key={line}>{line}</span>)}</dd>
-            </div>)}
-          </dl>
-          <p className="qinliy-place qinliy-studio" style={place(600, 1078, 240)} data-pixso="70:12">
-            {t('于所思完成的设计。', 'Designed at SUOSI.')}
-          </p>
           <figure className="qinliy-place qinliy-feature-film" style={place(34, 1118, 1374)} data-pixso="70:24">
             <CaseVideo src={withBasePath(projectMedia + 'qinliy-video.mp4')}
               poster={withBasePath(projectMedia + 'film-poster.webp')} label={t('Qinliy 饮水机产品影片', 'Qinliy fountain product film')}

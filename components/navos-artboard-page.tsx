@@ -1,48 +1,19 @@
 'use client';
+import { Opening } from './case-opening';
 
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import type { Project } from '@/lib/projects';
-import { follow, type Navigate } from './reference-chrome';
+import { Passage } from './passage';
+import type { Navigate } from './reference-chrome';
 import { EditorialVideo } from './editorial-video';
 import './navos-artboard-page.css';
 
 const A = '/projects/navos-fx20/pixso-editorial/assets/';
 const filmSrc = '/projects/navos-fx20/navos-fx20-launch.mp4';
 
-function atlas(W: number, H: number, x: number, y: number, w: number, h?: number): CSSProperties {
-  if (W === 390) {
-    const top = `calc(${y / W * 100}cqw${y >= 2007 ? ' + var(--navos-research-spacing)' : ''}${y >= 3154 ? ' + var(--navos-render-spacing)' : ''})`;
-    return { position: 'absolute', left: `${x / W * 100}%`, top, width: `${w / W * 100}%`,
-      ...(h === undefined ? {} : { height: `${h / W * 100}cqw` }) };
-  }
-  return { position: 'absolute', left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, ...(h === undefined ? {} : { height: `${(h / H) * 100}%` }) };
-}
-
 type TR = { cn: string; en: string };
-const T = {
-  title: { cn: 'NAVOS FX20', en: 'NAVOS FX20' },
-  tagline: { cn: '为桌面飞行模拟，重新设计双手的操控体验。', en: 'A new feel for desktop flight simulation.' },
-  intro: { cn: "这套莱仕达桌面飞行模拟控制系统由飞行摇杆和油门控制器组成，分别由左右手操作。", en: "This desktop flight simulation system for PXN pairs a flight stick and a separate throttle for two-handed operation." },
-  research: { cn: "竞品调研和客户沟通把方向收敛到初次接触飞行模拟的玩家。造型探索时，我弱化了传统飞控设备的军工感，让它更接近日常桌面上的电竞外设。", en: "Competitor research and conversations with PXN helped us focus the design on people new to flight simulation. I softened the military look of conventional controls and drew on the forms of desktop gaming peripherals." },
-  ergonomics: {
-    cn: '由于飞行模拟涉及大量功能的双手协同操作，按键的可触达性与握持舒适度成为设计重点。在过程中我通过反复打板和实际握持测试，不断调整手柄形态及按键位置。',
-    en: 'Flight simulation requires two-handed coordination across many controls, so button reach and grip comfort were central. Hands-on mock-ups and grip tests repeatedly refined the grip shape and button layout.',
-  },
-  stick: { cn: "我通过底座的轮廓和细节处理减轻摇杆的军工感，握把仍保留明确的操控方向。", en: "I softened the military character through the contours and details of the base while keeping the grip's directionality clear." },
-  throttle: { cn: "油门控制器采用饱满的体块、连续曲面和少量亮色点缀。", en: "The throttle uses fuller volumes, continuous surfaces and a few bright accents." },
-  renders: { cn: '渲染展示', en: 'RENDERED STUDIES' },
-  reality: { cn: '从设计到现实', en: 'FROM DESIGN TO REALITY' },
-  realityBody: { cn: "我们用实体样机一起测试摇杆与油门，检查双手握持时能否顺手触达各个控件。", en: "We tested the stick and throttle together on physical prototypes to check which controls people could reach with both hands in position." },
-  client: { cn: '客户', en: 'CLIENT' }, clientV: { cn: '莱仕达', en: 'PXN' },
-  year: { cn: '年份', en: 'YEAR' }, yearV: { cn: '2024', en: '2024' },
-  designers: { cn: '设计师', en: 'DESIGNERS' },
-  contribution: { cn: '贡献', en: 'CONTRIBUTION' },
-  credit: { cn: '于所思完成的设计。', en: 'Designed at SUOSI.' },
-} satisfies Record<string, TR>;
-type Key = keyof typeof T;
-
 const designers = [
   { cn: '潘柏元', en: 'Pan Boyuan' },
   { cn: '兀雨桐', en: 'Wu Yutong' },
@@ -55,23 +26,6 @@ const contributions = [
   { cn: '工业设计', en: 'Industrial design' },
   { cn: '用户体验', en: 'User experience' },
 ];
-
-function Facts({ W, H, zh, mobile = false }: { W: number; H: number; zh: boolean; mobile?: boolean }) {
-  const entries = [
-    { label: T.client, values: [T.clientV], x: 330 },
-    { label: T.year, values: [T.yearV], x: 555 },
-    { label: T.designers, values: designers, x: 780 },
-    { label: T.contribution, values: contributions, x: 1005 },
-  ];
-  const loc = (text: TR) => zh ? text.cn : text.en;
-
-  return <dl className={`nvxa-facts nvxa-facts-${mobile ? 'm' : 'd'}`}>
-    {entries.map(({ label, values, x }) => <div key={label.en} style={mobile ? undefined : atlas(W, H, x, 930, 200)}>
-      <dt>{loc(label)}</dt>
-      <dd>{values.map(value => <span key={value.en}>{loc(value)}</span>)}</dd>
-    </div>)}
-  </dl>;
-}
 
 const images: { id: string; x: number; y: number; w: number; h?: number; src: string; alt: TR; eager?: boolean }[] = [
   { id: 'hero', x: -1, y: 0, w: 1458, h: 676, src: A + 'desktop-hero-hd.webp', alt: { cn: '暗色影棚中并排放置的 NAVOS 飞行摇杆与油门控制器', en: 'NAVOS flight stick and throttle side by side in a dark studio' }, eager: true },
@@ -96,44 +50,6 @@ const images: { id: string; x: number; y: number; w: number; h?: number; src: st
   { id: 'closing', x: -18, y: 12677, w: 1458, h: 816, src: A + 'closing-render-hd.webp', alt: { cn: '暗色背景下 NAVOS 飞行摇杆与油门的收尾渲染', en: 'Closing render of the NAVOS flight stick and throttle on black' } },
 ];
 
-function Image({ id, x, y, w, h, src, alt, eager, W, H, zh }: { id: string; x: number; y: number; w: number; h?: number; src: string; alt: TR; eager?: boolean; W: number; H: number; zh: boolean }) {
-  return <img className="nvxa-img" data-view={id}
-    style={atlas(W, H, x, y, w, h)} src={withBasePath(src)} alt={zh ? alt.cn : alt.en} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : undefined}/>;
-}
-function Txt({ x, y, w, W, H, weight = 400, children, className = '' }: { x: number; y: number; w: number; W: number; H: number; weight?: number; children: React.ReactNode; className?: string }) {
-  const role = weight === 900 ? 'title' : weight === 700 ? 'section' : weight === 500 ? 'background'
-    : className?.includes('nvxa-credit') ? 'caption' : 'body';
-  return <div className={'nvxa-txt ' + className} data-case-type={role} style={atlas(W, H, x, y, w)}>{children}</div>;
-}
-function Film({ x, y, w, h, W, H, zh }: { x: number; y: number; w: number; h: number; W: number; H: number; zh: boolean }) {
-  return <div className="nvxa-film editorial-video-frame" style={atlas(W, H, x, y, w, h)}>
-    <EditorialVideo src={withBasePath(filmSrc)} poster={withBasePath('/projects/navos-fx20/launch-poster.webp')}
-      width={1280} height={720} zh={zh}
-      label={zh ? 'PXN NAVOS FX20 飞行模拟系列上市影片' : 'PXN NAVOS FX20 flight simulation series launch film'}/>
-  </div>;
-}
-
-function Desktop({ zh }: { zh: boolean }) {
-  const W = 1440, H = 13483; const t = (k: Key) => zh ? T[k].cn : T[k].en;
-  return <div className={`nvxa-canvas nvxa-desk${zh ? '' : ' nvxa-en'}`} lang={zh ? 'zh-CN' : 'en'}>
-    <div className="nvxa-bg" style={atlas(W, H, -181, 0, 1796, 676)}/>
-    <div className="nvxa-black" style={atlas(W, H, 36, 5241, 848, 318)}/>
-    {images.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
-    <Txt W={W} H={H} x={330} y={734} w={280} weight={900}>{t('title')}</Txt>
-    <Txt W={W} H={H} x={710} y={734} w={420} weight={500}>{t('tagline')}</Txt>
-    <Txt W={W} H={H} x={710} y={772} w={420} className="nvxa-body">{t('intro')}</Txt>
-    <Facts W={W} H={H} zh={zh}/>
-    <Txt W={W} H={H} x={570} y={1078} w={280} className="nvxa-body nvxa-credit">{t('credit')}</Txt>
-    <Film W={W} H={H} x={36} y={1117} w={1375} h={774} zh={zh}/>
-    <Txt W={W} H={H} x={387} y={3680} w={629} className="nvxa-body">{t('research')}</Txt>
-    <Txt W={W} H={H} x={206} y={5580} w={988} className="nvxa-body">{t('ergonomics')}</Txt>
-    <Txt W={W} H={H} x={1091} y={6417} w={296} className="nvxa-body">{t('stick')}</Txt>
-    <Txt W={W} H={H} x={35} y={7943} w={460} className="nvxa-body">{t('throttle')}</Txt>
-    <Txt W={W} H={H} x={36} y={10726} w={237} weight={700}>{t('reality')}</Txt>
-    <Txt W={W} H={H} x={36} y={10762} w={237} className="nvxa-body">{t('realityBody')}</Txt>
-  </div>;
-}
-
 const mobileImages: { id: string; x: number; y: number; w: number; h: number; src: string; alt: TR; eager?: boolean }[] = [
   { id: 'hero', x: 0, y: 0, w: 390, h: 462, src: A + 'mobile-hero.webp', alt: { cn: '暗色影棚中并排放置的 NAVOS 飞行摇杆与油门控制器', en: 'NAVOS flight stick and throttle side by side in a dark studio' }, eager: true },
   { id: '1551', x: 19, y: 1248, w: 174, h: 233, src: A + 'render-1551.webp', alt: { cn: '浅蓝背景前的油门控制器正面细节', en: 'Throttle controller detail against a pale blue background' } },
@@ -157,28 +73,7 @@ const mobileImages: { id: string; x: number; y: number; w: number; h: number; sr
   { id: '1645', x: -12, y: 7127, w: 424, h: 490, src: A + 'render-1645.webp', alt: { cn: '暗色背景下油门握把局部特写渲染', en: 'Close-up throttle grip render on a dark background' } },
 ];
 
-function Mobile({ zh }: { zh: boolean }) {
-  const W = 390, H = 7387; const t = (k: Key) => zh ? T[k].cn : T[k].en;
-  return <div className={`nvxa-canvas nvxa-mob${zh ? '' : ' nvxa-en'}`} lang={zh ? 'zh-CN' : 'en'}>
-    {mobileImages.map(im => <Image key={im.id} {...im} W={W} H={H} zh={zh}/>)}
-    <Txt W={W} H={H} x={18} y={531} w={320} weight={900}>{t('title')}</Txt>
-    <Txt W={W} H={H} x={21} y={580} w={351} weight={500}>{t('tagline')}</Txt>
-    <Txt W={W} H={H} x={21} y={638} w={351} className="nvxa-body">{t('intro')}</Txt>
-    <Facts W={W} H={H} zh={zh} mobile/>
-    <Film W={W} H={H} x={19} y={1036} w={351} h={198} zh={zh}/>
-    <Txt W={W} H={H} x={51} y={1811} w={287} className="nvxa-body">{t('research')}</Txt>
-    <Txt W={W} H={H} x={21} y={3025} w={348} className="nvxa-body nvxa-ergonomics">{t('ergonomics')}</Txt>
-    <Txt W={W} H={H} x={21} y={3154} w={237} weight={700}>{t('renders')}</Txt>
-    <Txt W={W} H={H} x={45} y={3960} w={296} className="nvxa-body">{t('stick')}</Txt>
-    <Txt W={W} H={H} x={21} y={4896} w={322} className="nvxa-body">{t('throttle')}</Txt>
-    <Txt W={W} H={H} x={21} y={5979} w={237} weight={700}>{t('reality')}</Txt>
-    <Txt W={W} H={H} x={49} y={6822} w={294} className="nvxa-body">{t('realityBody')}</Txt>
-  </div>;
-}
-
-/** Rebuilt from live Pixso layers: desktop 29:11 (1440×13483) and mobile 29:97 (390×7387).
- *  Raster compositions come from the user's original renders; text stays live and bilingual. */
-export function NavosArtboardPage({ project, language, go }: { project: Project; language: Language; go: Navigate }) {
+export function NavosArtboardPage({ language }: { project: Project; language: Language; go: Navigate }) {
   const zh = language === 'zh';
   const page = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -198,10 +93,53 @@ export function NavosArtboardPage({ project, language, go }: { project: Project;
       stage.removeAttribute('data-navos-dark-header');
     };
   }, []);
-  return <main ref={page} id="main" className="visoo-page nvxa-page" aria-label={project.title} tabIndex={-1}>
-    <h1 className="nvxa-sr-only">{project.title}</h1>
-    <div className="nvxa-desktop"><Desktop zh={zh}/></div>
-    <div className="nvxa-mobile"><Mobile zh={zh}/></div>
-    <a className="visoo-next-link" href={withBasePath('/project/moca')} onClick={event => follow(event, '/project/moca', go)}>{zh ? '下一个项目 · DAISCH MOCA' : 'Next project · DAISCH MOCA'}</a>
-  </main>;
+  const mobile = useSyncExternalStore(subscribe,()=>matchMedia(query).matches,()=>false);
+  const W=mobile?390:1440;
+  function group(...ids:string[]){
+    const list=(mobile?mobileImages:images).filter(im=>ids.includes(im.id));
+    const top=Math.min(...list.map(im=>im.y));
+    const height=Math.max(...list.map(im=>im.y+im.h!))-top;
+    return <div className="plate-group" style={{aspectRatio: W+'/'+height}}>
+      {list.map(im=>{
+        const src=withBasePath(im.src);
+        const style={left:im.x/W*100+'%',top:(im.y-top)/height*100+'%',width:im.w/W*100+'%',height:im.h!/height*100+'%'};
+        const picture=<img className="nvxa-img" data-view={im.id} src={src} alt={zh?im.alt.cn:im.alt.en}
+          loading={im.eager?'eager':'lazy'} decoding="async"/>;
+        return ['research','sketch','concept'].includes(im.id)?
+          <a key={im.id} href={src} style={style} target="_blank" rel="noreferrer">{picture}</a>:
+          <div key={im.id} style={style}>{picture}</div>
+      })}
+    </div>
+  }
+  const local=(v:TR)=>zh?v.cn:v.en;
+  return <main ref={page} id="main" className="visoo-page nvxa-page flow-story" lang={zh?'zh-CN':'en'} tabIndex={-1}>
+    <Opening hero={group('hero')} title="NAVOS FX20" lead={zh?'为桌面飞行模拟，重新设计双手的操控体验。':'A new feel for desktop flight simulation.'} language={language} section="4.1" status={zh?'2026 年量产':'Production began in 2026'}
+      facts={[[zh?'客户':'Client',zh?'莱仕达':'PXN'],[zh?'年份':'Year','2023–2024'],[zh?'设计师':'Designers',...designers.map(local)],[zh?'贡献':'Contribution',...contributions.map(local)]]}/>
+    <div className="editorial-video-frame flight-film">
+      <EditorialVideo src={withBasePath(filmSrc)} poster={withBasePath('/projects/navos-fx20/launch-poster.webp')}
+        width={1280} height={720} zh={zh} label="PXN NAVOS FX20"/>
+    </div>
+    {group('1551','1644')}
+    {group('research')}
+    <Passage id="4.2" language={language}/>
+    {group('sketch','concept')}
+    <Passage id="4.3" language={language}/>
+    <Passage id="4.4" language={language}/>
+    {group('clay','clipboard','generated')}
+    <Passage id="4.5" language={language}/>
+    <section className="flow-side stick">{group('1562','1576')}<Passage id="4.6" language={language}/></section>
+    {group('1553','1585')}
+    <Passage id="4.7" language={language}/>
+    <section className="flow-side profile">{group('1612','1561')}<Passage id="4.8" language={language}/></section>
+    <section className="flow-side real">{group('8867','8852','8851')}<p>{zh?'摇杆与油门控制器的联合握持测试。':'Joint grip tests with the flight stick and throttle.'}</p></section>
+    {group('8904')}
+    <Passage id="4.10" language={language}/>
+    {group(mobile?'1645':'closing')}
+  </main>
+}
+const query='(max-width: 760px)';
+function subscribe(update:()=>void){
+  const m=matchMedia(query);
+  m.addEventListener('change',update);
+  return ()=>m.removeEventListener('change',update);
 }

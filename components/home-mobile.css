@@ -354,8 +354,6 @@
   }
   .home-mobile-introduction > p { margin: 0; }
   .home-mobile-introduction > p > span { display: block; }
-  .reference-home:has(.home-stack-stage[data-entrance-pending]) .home-mobile-introduction,
-  .home-mobile-introduction[data-copy-starting] .home-mobile-introduction-secondary { visibility: hidden; }
   .home-mobile-introduction-secondary { color: var(--mobile-editorial-fade-start); }
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     .home-mobile-introduction-secondary {
@@ -389,21 +387,6 @@
     white-space: nowrap;
   }
   .home-mobile-feature-title > span:first-child { display: block; }
-  .home-mobile-feature-title[data-typing] > span:first-child {
-    clip-path: inset(0 calc(100% - var(--typed-width, 0px)) 0 0);
-  }
-  .home-mobile-feature-caret { display: none; }
-  .home-mobile-feature-title[data-typing="active"] > .home-mobile-feature-caret {
-    position: absolute;
-    inset-block-start: .17em;
-    inset-inline-start: var(--typed-width, 0px);
-    display: block;
-    inline-size: 2px;
-    block-size: .9em;
-    margin-inline-start: 2px;
-    background: currentColor;
-    animation: home-entrance-cursor 750ms step-end infinite;
-  }
   .home-mobile-works ul { display: grid; gap: 28px; list-style: none; margin: 0; padding: 0; }
   .home-mobile-works li > a { display: block; color: inherit; text-decoration: none; }
   .home-mobile-works li > a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -496,8 +479,6 @@
   @media (prefers-reduced-motion: reduce) {
     .home-v5-menu, .home-v5-mobile-glyph__point, .home-v5-menu-inner > a { transition: none; }
     .home-v5-menu-inner > a { transform: none; }
-    .home-mobile-feature-title[data-typing] > span:first-child { clip-path: none; }
-    .home-mobile-feature-title[data-typing="active"] > .home-mobile-feature-caret { display: none; }
     .home-mobile-feature-media > video { transition: none; }
     .home-mobile-marquee button { justify-content: center; mask-image: none; -webkit-mask-image: none; pointer-events: none; }
     .home-mobile-marquee-group { animation: none; inline-size: 100%; flex-wrap: wrap; justify-content: center; }

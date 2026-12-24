@@ -78,7 +78,7 @@ export function ProjectCoverMedia({ id, cover, video: source, active, autoplay =
     const media = <>
             <img src={cover} alt={alt} draggable={false} loading={near ? 'eager' : 'lazy'} decoding="async"
                 fetchPriority={!featured && (rail ? near : active) ? 'high' : 'auto'} style={rail ? undefined : crop}/>
-            {source && <video ref={video} className="slide-video" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}
+            {source && <video ref={video} poster={cover} className="slide-video" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}
                 style={featured ? crop : undefined} disablePictureInPicture/>}
     </>;
     return <span ref={container} className={rail ? 'home-image-frame' : featured ? 'home-mobile-feature-media' : 'slide-image'}

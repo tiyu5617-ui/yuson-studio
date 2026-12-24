@@ -20,6 +20,7 @@ interface Props {
 export function EditorialVideo({ src, poster, label, zh, width, height, className, source, children }: Props) {
   const player = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [failed, setFailed] = useState(false);
   const toggle = useViewportVideo(player, { src, autoPlay: true, suspended: failed });
   const action = playing ? (zh ? '暂停' : 'Pause') : (zh ? '播放' : 'Play');
@@ -27,11 +28,13 @@ export function EditorialVideo({ src, poster, label, zh, width, height, classNam
   return <>
     <video ref={player} src={src} poster={poster} width={width} height={height} className={className}
       aria-label={label} muted loop playsInline preload="none" disablePictureInPicture
-      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)}>
+      onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)}
+      onPlay={() => setPlaying(true)} onPause={() => { setWaiting(false); setPlaying(false); }} onError={() => setFailed(true)}>
       {children}
     </video>
     {source && <a className="editorial-video-source" href={source.href} aria-label={source.label}
       target="_blank" rel="noreferrer"/>}
+    {waiting && playing && !failed && <span className="editorial-video-status is-buffering" role="status">{zh ? "加载中…" : "Loading…"}</span>}
     {failed ? <span className="editorial-video-status" role="status">
       {zh ? '视频暂不可用' : 'Video unavailable'}
     </span> : <button type="button" className="editorial-video-toggle" onClick={toggle}

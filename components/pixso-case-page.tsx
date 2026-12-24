@@ -1,11 +1,12 @@
 'use client';
 
+import { CarebeneFlow } from "./carebene-flow";
 import { useSyncExternalStore, type CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import { desktopArtboards, type PixsoCaseId } from '@/lib/pixso-case-artboards';
 import { CaseVideo } from './case-video';
-import { PixsoCaseMobile, pixsoCaseFilms as films, pixsoCaseStories } from './pixso-case-mobile';
+import { BoardOpening, PixsoCaseMobile, pixsoCaseFilms as films, pixsoCaseStories } from './pixso-case-mobile';
 import './pixso-case-page.css';
 
 const desktopQuery = '(min-width: 1000px)';
@@ -24,14 +25,18 @@ export function PixsoCasePage({ id, language }: { id: PixsoCaseId; language: Lan
   if (!desktop) {
     return <PixsoCaseMobile id={id} language={language}/>;
   }
+  if (id==="carebene") return <CarebeneFlow language={language}/>;
   const zh = language === 'zh';
-  const factGroups = [[intro[2]], [intro[3]], [intro[4], intro[5]], [intro[6], intro[7]]];
-  const factIds = new Set(factGroups.flat());
+  const hero=board.layers.find(l=>l.kind==='image'&&l.hero);
+  if(hero?.kind!=='image')return null;
+  const offset=id==='hyperpet'?1105:1158;
   return <main id="main" tabIndex={-1} className="visoo-page pixso-case-page" lang={zh ? 'zh-CN' : 'en'} data-board={board.id}>
-    <div className="pixso-case-board" style={{ '--board-height': board.height } as CSSProperties}>
+    <BoardOpening language={language} id={id} hero={<img data-route-hero src={withBasePath(hero.src)} alt={hero.label[zh?0:1]} width={hero.rect[2]} height={hero.rect[3]}/>}/>
+    <div className="pixso-case-board" style={{ '--board-height': board.height-offset } as CSSProperties}>
       {board.layers.map(layer => {
-        if (factIds.has(layer.id)) return null;
-        const [left, top, width, height] = layer.rect;
+        if (intro.includes(layer.id)||hero===layer) return null;
+        const [left, y, width, height] = layer.rect;
+        const top=y-offset;
         const style = { left, top, width, height };
         if (layer.kind === 'gradient') return <div className="pixso-case-layer pixso-case-gradient" key={layer.id} style={style}/>;
         const film = films[layer.id];
@@ -59,20 +64,6 @@ export function PixsoCasePage({ id, language }: { id: PixsoCaseId; language: Lan
           })}
         </Tag>;
       })}
-      <dl className="pixso-case-facts">
-        {factGroups.map(([labelId, detailId]) => {
-          const label = board.layers.find(layer => layer.id === labelId && layer.kind === 'text');
-          const detail = board.layers.find(layer => layer.id === detailId && layer.kind === 'text');
-          if (!label || label.kind !== 'text') return null;
-          const [term, ...values] = zh ? label.zh : label.en;
-          const details = detail?.kind === 'text' ? zh ? detail.zh : detail.en : [];
-          return <div key={labelId}>
-            <dt data-case-type="label">{term}</dt>
-            <dd data-case-type="value">{[...values, ...details].filter(line => line.trim()).map((line, i) =>
-              <span className="pixso-case-line" key={i}>{line}</span>)}</dd>
-          </div>;
-        })}
-      </dl>
     </div>
   </main>;
 }

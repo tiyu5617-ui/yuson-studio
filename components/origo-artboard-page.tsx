@@ -1,4 +1,5 @@
 'use client';
+import { Opening } from './case-opening';
 
 import type { CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
@@ -32,30 +33,18 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
   ] as const;
 
   return <main id="main" className="origo-page visoo-page" lang={zh ? 'zh-CN' : 'en'} tabIndex={-1}>
-    <div className="origo-board">
-      <figure className="origo-cover" data-pixso="63:1">
+    <Opening language={language} title="iGame M15 Origo" lead={t("为游戏和日常工作共用的笔记本", "A laptop for work and play")}
+      paragraphs={[t("七彩虹与所思一起探索 Origo 系列，希望同一台性能笔记本放在游戏桌和工作桌上都合适。", "Colorful and SUOSI explored how the Origo series could work on both a gaming desk and a work desk."),
+        t("我们把上盖的辨识度留给星环弧线和光线变化，把转轴、散热和接口集中到后缘，让打开后的操作区保持简洁。", "We kept the lid recognizable through the orbital arc and its changing reflections. The hinge, vents and ports gather along the rear edge to leave the working surface clear.")]}
+      facts={facts.map(([,label,values])=>[label,...values])}
+      hero={<figure className="origo-cover" data-pixso="63:1">
         <picture>
           <source media="(max-width: 820px)" srcSet={asset('63-1-mobile')}/>
           <img data-route-hero src={asset('63-1')} width="1440" height="749" decoding="async" fetchPriority="high"
             alt={t('两款配色的 iGame Origo 笔记本', 'iGame Origo laptops in two finishes')}/>
         </picture>
-      </figure>
-      <header className="origo-intro">
-        <h1 className="origo-slot" data-pixso="52:7" style={rectangle(330, 734, 345)}>iGame M16 Origo</h1>
-        <div className="origo-slot origo-summary" data-pixso="52:8" style={rectangle(710, 734, 420)}>
-          <h2>{t("为游戏和日常工作共用的笔记本", "A laptop for work and play")}</h2>
-          <p>{t("七彩虹与所思一起探索 Origo 系列，希望同一台性能笔记本放在游戏桌和工作桌上都合适。", "Colorful and SUOSI explored how the Origo series could work on both a gaming desk and a work desk.")}</p>
-          <p>{t("我们把上盖的辨识度留给星环弧线和光线变化，把转轴、散热和接口集中到后缘，让打开后的操作区保持简洁。", "We kept the lid recognizable through the orbital arc and its changing reflections. The hinge, vents and ports gather along the rear edge to leave the working surface clear.")}</p>
-        </div>
-        <dl className="origo-facts">
-          {facts.map(([x, term, values]) => <div className="origo-slot" style={rectangle(x, 930, 201)} key={term}>
-            <dt>{term}</dt>{values.map(v => <dd key={v}>{v}</dd>)}
-          </div>)}
-        </dl>
-        <p className="origo-slot origo-credit" data-pixso="52:15" style={rectangle(555, 1078, 330)}>
-          {t('于所思完成的设计。', 'Designed at SUOSI.')}
-        </p>
-      </header>
+      </figure>}/>
+    <div className="origo-board">
       <section className="origo-slot origo-feature" data-pixso="63:4" style={rectangle(34, 1118, 1374, 773)}
         aria-label={t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')}>
         <CaseVideo src={withBasePath('/projects/origo/colorful-laptop-video-h264.mp4')} poster={asset('63-4')}

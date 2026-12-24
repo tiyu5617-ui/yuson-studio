@@ -96,7 +96,7 @@
 }
 
 /* ── VISOO / C15 / NAVOS: full-page editorial family ───────────────────────── */
-.reference-stage[data-case-theme] > .visoo-page {
+.reference-stage[data-case-theme] > :is(.visoo-page, .qinliy-page) {
   background: var(--case-paper) !important;
   color: var(--case-ink);
   transition: background-color var(--case-duration) ease, color var(--case-duration) ease;
@@ -117,7 +117,8 @@
 .reference-stage[data-case-theme] .visoo-page :is(.visoo-copy-run.is-muted, .visoo-mobile-paragraph.is-muted, .visoo-mobile-lead.is-muted) { color: var(--case-muted) !important; }
 .reference-stage[data-case-theme] .visoo-page .visoo-mobile-details dt { color: var(--case-ink); }
 .reference-stage[data-case-theme] .visoo-page .visoo-mobile-details dd { color: var(--case-muted); }
-.reference-stage[data-case-theme] .visoo-page .visoo-fill { background-color: var(--case-card) !important; }
+/* Match the closing image edges and keep overlaid text legible in all themes. */
+.visoo-artboard-band:has(> .visoo-fill) { --case-ink: #191b1a; --case-muted: #585d59; }
 .reference-stage[data-case-theme] .visoo-page .visoo-next-link { background: var(--case-paper); color: var(--case-ink); }
 
 .reference-stage[data-case-theme] .nvxa-page { background: var(--case-paper) !important; color: var(--case-ink); transition: background-color var(--case-duration) ease, color var(--case-duration) ease; }
@@ -208,7 +209,7 @@
 /* Keep every transition quiet for motion-sensitive visitors. */
 @media (prefers-reduced-motion:reduce) {
   .reference-stage[data-case-theme],
-  .reference-stage[data-case-theme] > .visoo-page,
+  .reference-stage[data-case-theme] > :is(.visoo-page, .qinliy-page),
   .reference-stage[data-case-theme] .c15-book,
   .reference-stage[data-case-theme] .case-viewer-window,
   .reference-stage[data-case-theme] .case-viewer-window .case-viewer,

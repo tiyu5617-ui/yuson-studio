@@ -35,7 +35,9 @@ import '../app/typography.css';
 import './home-v5.css';
 import './home-mobile.css';
 import './case-theme.css';
+import './final-editorial.css';
 import './case-typography.css';
+import './portfolio-v11.css';
 const labels = {
     en: { index: 'Index', about: 'About', resume: 'Resume', selected: 'Selected projects', discipline: 'Industrial design', back: '← Index', overview: 'Overview', development: 'Design approach', gallery: 'Gallery', year: 'Year', category: 'Category', role: 'Contribution', process: 'Development', decisions: 'Design decisions', sources: 'Project information', film: 'Product film', prev: 'Previous project', next: 'Next project', zoom: 'View full image', close: 'Close', skip: 'Skip to content', local: 'Local project archive', intro: 'An industrial designer shaping intelligent hardware, robotics and physical experiences for everyday life.', end: 'Thoughtful objects. Useful technology. Everyday life.', sourceLink: 'Original project', footer: 'Industrial design & physical experiences' },
     zh: { index: '首页', about: '关于', resume: '简历', selected: '精选项目', discipline: '工业设计', back: '← 首页', overview: '概览', development: '设计思路', gallery: '图像', year: '年份', category: '类别', role: '设计职责', process: '设计过程', decisions: '设计判断', sources: '项目信息', film: '产品影片', prev: '上一个项目', next: '下一个项目', zoom: '放大查看', close: '关闭', skip: '跳至内容', local: '本地项目档案', intro: '一名关注智能硬件、机器人，以及日常物理体验的工业设计师。', end: '有思考的物件，有用的技术，日常的生活。', sourceLink: '原始项目', footer: '工业设计与物理体验' }
@@ -303,7 +305,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         const savedY = history === 'pop' ? window.history.state?.yusonScrollY : undefined;
         const restoreY = typeof savedY === 'number' ? savedY
             : opensWindow && (from === '/cases' || from === '/about') ? window.scrollY
-            : history === 'pop' || path === '/' ? positions.current.get(path) ?? 0 : 0;
+            : history === 'pop' || path === '/' || (path === '/cases' && from.startsWith('/project/')) ? positions.current.get(path) ?? 0 : 0;
         positions.current.set(from, window.scrollY);
         const commit = () => {
             if (currentEpoch !== epoch.current) return;
@@ -390,6 +392,9 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         onLanguage={changeLanguage}
         home={sharedChrome ? { theme: homeTheme, onOpen: setMenu, casePage: editorialPage,
           work: showWork ? { mode: workMode, onMode: changeWorkMode } : undefined } : undefined}/>
+      {sharedChrome && showWork && <div className="gallery-switch" inert={menu}>
+        <WorkViewButtons language={language} work={{ mode: workMode, onMode: changeWorkMode }}/>
+      </div>}
       {showWork && <WorkPage language={language} go={go} mode={workMode}
         preview={homePreview?.page === 'work' ? homePreview.doc : undefined}/>}
       {windowedCase && !showWork && !showAbout && <LegacyWorkPage language={language} go={go}/>}
@@ -415,10 +420,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
         showArchive ? <ArchivePage language={language}/> : null}
 
       {dialogMenu && <div className="reference-menu-glass" aria-hidden="true"/>}
-      {sharedChrome && showWork && <div className="home-mobile-work-preferences" inert={menu}>
-        <WorkViewButtons language={language} work={{ mode: workMode, onMode: changeWorkMode }}/>
-      </div>}
-      {sharedChrome && <CaseSiteFooter projectId={project?.id} language={language} go={go}/>}
+      {sharedChrome && !showHome && <CaseSiteFooter projectId={project?.id} language={language} go={go}/>}
     </div>
     {dialogMenu && <MenuCards route={route} language={language} go={go} onClose={() => setMenu(false)}
       mobileFooter={<PortfolioClock language={language}/>}/>}

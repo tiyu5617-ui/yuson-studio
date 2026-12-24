@@ -15,7 +15,7 @@ const covers = [
   ['visoo', 'VISOO', 'visoo/visoo-hero.webp', '8 / 5', 50, 50, 1],
   ['eufy-c15', 'eufy C15', 'c15/c15-landscape-hero.webp', '8 / 5', 51, 50, 1.01],
   ['navos-fx20', 'NAVOS FX20', 'navos-fx20/studio-stick-red.webp', '8 / 5', 54, 50, 1],
-  ['origo', 'iGame Origo', 'origo/hero-silver-angle.webp', '8 / 5', 48, 50, 1],
+  ['origo', 'iGame M15 Origo', 'origo/hero-silver-angle.webp', '8 / 5', 48, 50, 1],
   ['qinliy', 'Qinliy', 'qinliy/qinliy-01.webp', '7 / 5', 51, 50, 1],
   ['mova-fresh-20', 'MOVA Fresh 20 Series', 'mova-display/mova-07-usage.webp', '7 / 5', 49, 52, 1],
   ['moca', 'DAISCH MOCA', 'moca/moca-suit-three-view.webp', '3 / 4', 50, 56, 1],

@@ -27,3 +27,6 @@
 .editorial-video-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .editorial-video-toggle svg { inline-size: 17px; block-size: 17px; }
 .editorial-video-status { padding: 6px 10px; border-radius: 6px; font-size: 12px; line-height: 1.4; }
+
+.editorial-video-status.is-buffering { inset-inline-end:60px; bottom:15px; animation:buffer-message .45s step-end; }
+@keyframes buffer-message { from { opacity:0; } to { opacity:1; } }
