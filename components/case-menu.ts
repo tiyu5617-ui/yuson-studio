@@ -38,7 +38,7 @@ export function useCaseMenu(nav:RefObject<HTMLElement|null>,open:boolean,close:(
       cancelAnimationFrame(frame);
       prefs.inert=!open&&desk.matches;
       if(!desk.matches){
-        n.style.removeProperty('width');
+        n.style.removeProperty('--case-width');
         for(const el of [bar,menu,toggle])el.style.clipPath='';
         return;
       }
@@ -46,11 +46,11 @@ export function useCaseMenu(nav:RefObject<HTMLElement|null>,open:boolean,close:(
       const duration=matchMedia('(prefers-reduced-motion: reduce)').matches||from===target?0:open?480:300;
       const h=menu.offsetHeight;
       const tick=(time:number)=>{
-        const t=duration?Math.min(1,(time-start)/duration):1;
+        const t=duration?Math.max(0,Math.min(1,(time-start)/duration)):1;
         const u=open?Math.max(0,(t-.09)/.91):t;
         const progress=open?1+(u-1)**3*2.65+(u-1)**2*1.65:1-(1-u)**3;
         const w=width.current=from+(target-from)*progress-(open&&t<.09?2*Math.sin(t*Math.PI/.09):0);
-        n.style.width=w+'px';
+        n.style.setProperty('--case-width',w+'px');
         bar.style.clipPath=outline(caps[0],w,40);
         menu.style.clipPath=outline(caps[1],w+12,h);
         toggle.style.clipPath=outline(caps[2],76,28);
@@ -60,9 +60,10 @@ export function useCaseMenu(nav:RefObject<HTMLElement|null>,open:boolean,close:(
     };
     const hide=()=>{if(desk.matches&&open)close(false)};
     update();desk.addEventListener('change',update);
+    window.addEventListener('resize',update);
     window.addEventListener('scroll',hide,{passive:true});
-    return ()=>{cancelAnimationFrame(frame);desk.removeEventListener('change',update);window.removeEventListener('scroll',hide);prefs.inert=false;
-      n.style.removeProperty("width");
+    return ()=>{window.removeEventListener("resize",update);cancelAnimationFrame(frame);desk.removeEventListener('change',update);window.removeEventListener('scroll',hide);prefs.inert=false;
+      n.style.removeProperty('--case-width');
       for(const el of [bar,menu,toggle])el.style.clipPath="";
     };
   },[nav,open,close,casePage]);

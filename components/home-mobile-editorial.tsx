@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { playProduct } from './product-playback';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import { mobileNavigationQuery } from './home-v5-navigation';
@@ -81,6 +82,8 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
     const section=root.current!;
     const slots=Array.from(section.querySelectorAll<HTMLElement>('.home-mobile-work-image'));
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const captions=Array.from(section.querySelectorAll<HTMLElement>('.home-mobile-work-caption'));
+    const menu=section.closest('.reference-stage')?.querySelector<HTMLElement>('.home-v5-menu-toggle');
     let frame=0;
     function update(){
       frame=0;
@@ -92,6 +95,10 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
         const delta=atEnd&&i===slots.length-1?-1:Math.abs((bottom+top-innerHeight)/2);
         if(visible>=Math.min(height,innerHeight)*.58 && delta<distance){ best=i;distance=delta; }
       });
+      // Reserve the touch target while the sticky menu returns over a right-aligned caption.
+      const edge=Math.max(54,menu?.getBoundingClientRect().bottom ?? 0);
+      const fades=captions.map(n=>Math.min(1,Math.max(0,(n.getBoundingClientRect().top-edge)/22)));
+      captions.forEach((n,i)=>{n.style.opacity=String(fades[i]);});
       section.style.setProperty('--peek', String(motion.matches?1:Math.min(1,.45+scrollY/175)));
       setActive(motion.matches||document.hidden?-1:best);
     }
@@ -104,12 +111,10 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
     return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.removeEventListener('visibilitychange',update);motion.removeEventListener('change',update)};
   },[]);
   useEffect(()=>{
-    root.current?.querySelectorAll('video').forEach(video=>{
-      if(Number(video.dataset.index)!==active) {video.pause(); return}
-      if(!video.src)video.src=video.dataset.src!;
-      video.muted=true;
-      void video.play().catch(()=>{if(video.paused)delete video.dataset.live});
-    })
+    const video=root.current?.querySelector<HTMLVideoElement>('video[data-index="'+active+'"]');
+    if (!video) return;
+    // FX20 fades up from black and ends on a dark logo. Only the homepage uses this excerpt.
+    return playProduct(video,video.dataset.src!,films[active][0]==='navos-fx20' ? [1.32,52.55] : undefined);
   },[active]);
   const asset=(s:string)=>withBasePath('/projects/'+s);
   return <section ref={root} className="home-mobile-works" aria-labelledby="home-selected-works">
@@ -120,8 +125,7 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
         <div className="home-mobile-work-image" style={{aspectRatio:ratio}}>
           <img src={asset(index===active&&id==='moca'?file:poster)} loading="lazy" alt=""/>
           {id!=='moca'&&<video data-index={index} data-src={asset(file)} muted playsInline loop preload="none"
-            onPlaying={e=>{const v=e.currentTarget;v.hidden=false;v.dataset.live='true'}}
-            onPause={e=>delete e.currentTarget.dataset.live} aria-hidden="true"/>}
+            disablePictureInPicture disableRemotePlayback aria-hidden="true"/>}
         </div>
         <div className="home-mobile-work-caption">{id==='moca'&&language==='zh'?'戴世':name}</div>
       </a></li>})}</ul>

@@ -77,7 +77,7 @@ export function MocaEditorialPage({ project, language, go }: {
 
   return <main id="main" ref={root} className="visoo-page moca-page" aria-labelledby="moca-title" tabIndex={-1}>
     <div className="visoo-artboard">
-      <Opening language={language} section="5.1" title={<a href={mocaDesignSource} target="_blank" rel="noreferrer">{title}</a>}
+      <Opening trial="moca" language={language} section="5.1" title={<a href={mocaDesignSource} target="_blank" rel="noreferrer">{title}</a>}
         facts={facts.map(([label,value])=>[label,...value.split('\n')])} hero={<div className="moca-cover">{plate('workstation')}</div>}/>
       <div className="moca-spread">
         <a className="moca-demos" href={mocaNewsSource} target="_blank" rel="noreferrer">

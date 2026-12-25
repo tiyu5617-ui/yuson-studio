@@ -1,8 +1,7 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
-import { Pause, Play } from 'lucide-react';
-import { useViewportVideo } from './use-viewport-video';
+import { useRef, useEffect, type ReactNode } from 'react';
+import { playProduct } from './product-playback';
 import './editorial-video.css';
 
 interface Props {
@@ -17,29 +16,49 @@ interface Props {
   children?: ReactNode;
 }
 
-export function EditorialVideo({ src, poster, label, zh, width, height, className, source, children }: Props) {
+export function EditorialVideo({src, poster, label, width, height, className, source, children}: Props) {
   const player = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [waiting, setWaiting] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const toggle = useViewportVideo(player, { src, autoPlay: true, suspended: failed });
-  const action = playing ? (zh ? '暂停' : 'Pause') : (zh ? '播放' : 'Play');
+  useEffect(() => {
+    const video = player.current!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false, stop: (() => void) | undefined;
+    function sync() {
+      if (visible && !document.hidden && !motion.matches) {
+        stop ??= playProduct(video, src);
+      } else {
+        stop?.();
+        stop = undefined;
+      }
+    }
+    const observer = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      sync();
+    });
+    observer.observe(video);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pageshow', sync);
+    motion.addEventListener('change', sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pageshow', sync);
+      motion.removeEventListener('change', sync);
+      stop?.();
+    };
+  }, [src]);
 
   return <>
-    <video ref={player} src={src} poster={poster} width={width} height={height} className={className}
-      aria-label={label} muted loop playsInline preload="none" disablePictureInPicture
-      onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)}
-      onPlay={() => setPlaying(true)} onPause={() => { setWaiting(false); setPlaying(false); }} onError={() => setFailed(true)}>
+    <img className={className} data-film-cover src={poster} width={width} height={height} alt={label} loading="lazy"/>
+    <video data-product-loop ref={player} className={className} width={width} height={height}
+      muted loop playsInline preload="none" aria-hidden="true" disablePictureInPicture disableRemotePlayback>
       {children}
     </video>
     {source && <a className="editorial-video-source" href={source.href} aria-label={source.label}
       target="_blank" rel="noreferrer"/>}
-    {waiting && playing && !failed && <span className="editorial-video-status is-buffering" role="status">{zh ? "加载中…" : "Loading…"}</span>}
-    {failed ? <span className="editorial-video-status" role="status">
-      {zh ? '视频暂不可用' : 'Video unavailable'}
-    </span> : <button type="button" className="editorial-video-toggle" onClick={toggle}
-      aria-label={`${action} · ${label}`} title={action}>
-      {playing ? <Pause aria-hidden="true"/> : <Play aria-hidden="true"/>}
-    </button>}
   </>;
+}
+
+// Keep the original case player available to user-operated media outside these stories.
+export function CaseFilm(props: Props) {
+  return <div className="project-case-video"><EditorialVideo {...props}/></div>;
 }

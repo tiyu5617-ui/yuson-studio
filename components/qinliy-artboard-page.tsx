@@ -2,7 +2,7 @@ import { Opening } from './case-opening';
 import type { CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
-import { CaseVideo } from './case-video';
+import { CaseFilm } from './editorial-video';
 import './qinliy-artboard-page.css';
 
 // Editorial text and placement from Pixso “饮水机”, node 70:1.
@@ -72,9 +72,9 @@ export function QinliyArtboardPage({ language }: { language: Language }) {
       <div className="qinliy-canvas">
         <header className="qinliy-group qinliy-intro">
           <figure className="qinliy-place qinliy-feature-film" style={place(34, 1118, 1374)} data-pixso="70:24">
-            <CaseVideo src={withBasePath(projectMedia + 'qinliy-video.mp4')}
+            <CaseFilm src={withBasePath(projectMedia + 'qinliy-video.mp4')}
               poster={withBasePath(projectMedia + 'film-poster.webp')} label={t('Qinliy 饮水机产品影片', 'Qinliy fountain product film')}
-              zh={zh} suspended={false} preload="metadata"/>
+              zh={zh}/>
           </figure>
         </header>
 

@@ -4,7 +4,7 @@ import { Opening } from './case-opening';
 import type { CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
-import { CaseVideo } from './case-video';
+import { CaseFilm } from './editorial-video';
 import './origo-artboard-page.css';
 
 const highResolutionImages = new Set(['63-3','63-6','63-9','74-914','79-2','79-3','79-4','63-1','63-1-mobile']);
@@ -47,8 +47,8 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
     <div className="origo-board">
       <section className="origo-slot origo-feature" data-pixso="63:4" style={rectangle(34, 1118, 1374, 773)}
         aria-label={t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')}>
-        <CaseVideo src={withBasePath('/projects/origo/colorful-laptop-video-h264.mp4')} poster={asset('63-4')}
-          label={t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')} zh={zh} suspended={false} autoPlay loop/>
+        <CaseFilm src={withBasePath('/projects/origo/colorful-laptop-video-h264.mp4')} poster={asset('63-4')}
+          label={t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')} zh={zh}/>
         <p className="origo-film-caption">{t('iGame M15 Origo · 系列外观短片', 'iGame M15 Origo · Series design film')}</p>
       </section>
       <div className="origo-band">
@@ -81,8 +81,8 @@ export function OrigoArtboardPage({ language }: { language: Language }) {
         {plate('79:15', 183, 10494, 1051, 748, '灯光下的笔记本实拍', 'Live-action photograph of the laptop under light')}
         <section className="origo-slot origo-feature origo-campaign" data-pixso="79:21"
           style={rectangle(183, 11419, 1051)} aria-label={t('Origo 系列产品宣传片', 'Origo series campaign film')}>
-          <CaseVideo src={withBasePath('/projects/origo/pixso/campaign.mp4')} poster={asset('campaign-poster')}
-            label={t('Origo 系列产品宣传片', 'Origo series campaign film')} zh={zh} suspended={false} autoPlay loop/>
+          <CaseFilm src={withBasePath('/projects/origo/pixso/campaign.mp4')} poster={asset('campaign-poster')}
+            label={t('Origo 系列产品宣传片', 'Origo series campaign film')} zh={zh}/>
         </section>
       </div>
       <div className="origo-slot origo-closing" data-pixso="79:23" style={rectangle(0, 12272, 1440, 708)}>

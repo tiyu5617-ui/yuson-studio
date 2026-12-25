@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import { desktopArtboards, type PixsoCaseId } from '@/lib/pixso-case-artboards';
-import { CaseVideo } from './case-video';
+import { CaseFilm } from './editorial-video';
 import './pixso-case-mobile.css';
 
 export type MobileCaseId = PixsoCaseId;
@@ -62,8 +62,8 @@ export function PixsoCaseMobile({ id, language }: { id: MobileCaseId; language: 
       const film = pixsoCaseFilms[id];
       return <figure className={'pixso-mobile-media' + (role === 'hero' ? ' pixso-mobile-hero' : '')}
         data-mobile-layer={id} key={id} style={ratio}>
-        {film ? <CaseVideo src={withBasePath('/projects/pixso-editorial/' + film.file)} poster={withBasePath(layer.src)}
-          zh={zh} label={film.label[zh ? 0 : 1]} suspended={false} autoPlay loop/> :
+        {film ? <CaseFilm src={withBasePath('/projects/pixso-editorial/' + film.file)} poster={withBasePath(layer.src)}
+          zh={zh} label={film.label[zh ? 0 : 1]}/> :
           <img src={withBasePath(layer.src)} width={Math.round(w)} height={Math.round(h)}
             alt={layer.label[zh ? 0 : 1]} loading={role === 'hero' ? 'eager' : 'lazy'}
             fetchPriority={role === 'hero' ? 'high' : undefined} data-route-hero={role === 'hero' ? '' : undefined} decoding="async"/>}
@@ -98,7 +98,7 @@ export function BoardOpening({id,language,hero}:{id:MobileCaseId;language:Langua
     return n?.kind==='text'?n[language].filter(line=>line.trim()):[];
   });
   const care=id==='carebene';
-  return <Opening language={language} title={title[0]} hero={hero}
+  return <Opening trial={care?"carebene":id==="hyperpet"?"hyperpet":undefined} language={language} title={title[0]} hero={hero}
     lead={care?undefined:desc[0]} paragraphs={care?undefined:desc.slice(1)} section={care?'6.1':undefined}
     status={care?(language==='zh'?'尚未量产':'Not in production yet'):undefined}
     facts={id==='mova-fresh-20'?[client,year]:[client,year,[...team,...names],[...scope,...roles]]}/>;

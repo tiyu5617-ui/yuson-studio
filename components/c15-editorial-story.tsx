@@ -61,7 +61,7 @@ export function C15EditorialPage({ project, language, go }: { project: Project; 
   return <main id="main" className="visoo-page c15-page" aria-label={title} tabIndex={-1}>
     <div className="visoo-artboard c15-artboard">
       <div className={`c15-book c15-book--${language}`} lang={zh ? 'zh-CN' : 'en'}>
-        <Opening language={language} section="3.1"
+        <Opening trial="c15" language={language} section="3.1"
           title={<a href={c15BehanceSource} target="_blank" rel="noreferrer"><span lang="en">{title}</span></a>}
           facts={[[copy.labels.client,copy.client],[copy.labels.year,project.year],[copy.labels.designers,...copy.designers],[copy.labels.contribution,...copy.contribution]]}
           hero={<div className="c15-hero">

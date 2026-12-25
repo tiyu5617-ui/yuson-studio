@@ -5,7 +5,7 @@ import { useSyncExternalStore, type CSSProperties } from 'react';
 import { withBasePath } from '@/lib/base-path';
 import type { Language } from '@/lib/project-translations';
 import { desktopArtboards, type PixsoCaseId } from '@/lib/pixso-case-artboards';
-import { CaseVideo } from './case-video';
+import { CaseFilm } from './editorial-video';
 import { BoardOpening, PixsoCaseMobile, pixsoCaseFilms as films, pixsoCaseStories } from './pixso-case-mobile';
 import './pixso-case-page.css';
 
@@ -41,8 +41,8 @@ export function PixsoCasePage({ id, language }: { id: PixsoCaseId; language: Lan
         if (layer.kind === 'gradient') return <div className="pixso-case-layer pixso-case-gradient" key={layer.id} style={style}/>;
         const film = films[layer.id];
         if (layer.kind === 'image' && film) return <section className="pixso-case-layer pixso-case-film" key={layer.id} data-pixso={layer.id} style={style}>
-          <CaseVideo src={withBasePath('/projects/pixso-editorial/' + film.file)} poster={withBasePath(layer.src)}
-            zh={zh} label={film.label[zh ? 0 : 1]} suspended={false} autoPlay loop/>
+          <CaseFilm src={withBasePath('/projects/pixso-editorial/' + film.file)} poster={withBasePath(layer.src)}
+            zh={zh} label={film.label[zh ? 0 : 1]}/>
         </section>;
         if (layer.kind === 'image') return <img className="pixso-case-layer pixso-case-image" key={layer.id} data-pixso={layer.id}
           style={style} src={withBasePath(layer.src)} width={Math.round(width)} height={Math.round(height)}

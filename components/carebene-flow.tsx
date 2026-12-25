@@ -2,7 +2,7 @@ import { Opening } from './case-opening';
 import { desktopArtboards } from '@/lib/pixso-case-artboards';
 import type { Language } from '@/lib/project-translations';
 import { withBasePath } from '@/lib/base-path';
-import { CaseVideo } from './case-video';
+import { CaseFilm } from './editorial-video';
 import { Passage } from './passage';
 
 export function CarebeneFlow({language}:{language:Language}){
@@ -24,14 +24,14 @@ export function CarebeneFlow({language}:{language:Language}){
         if(l.kind!=='image')return <div key={l.id} className="pixso-case-gradient" style={style}/>;
         const src=withBasePath(l.src);
         return <div key={l.id} data-pixso={l.id} style={style}>{l.id==='88:489'?
-          <CaseVideo src={withBasePath('/projects/pixso-editorial/rollator-film.mp4')} poster={src} zh={zh}
-            label={zh?'折叠演示':'Folding demonstration'} suspended={false} autoPlay loop/>:
+          <CaseFilm src={withBasePath('/projects/pixso-editorial/rollator-film.mp4')} poster={src} zh={zh}
+            label={zh?'折叠演示':'Folding demonstration'}/>:
           <img data-route-hero={hero?'':undefined} src={src} loading={hero?'eager':'lazy'} alt={l.label[zh?0:1]}/>}</div>
       })}
     </div>
   }
   return <main id="main" tabIndex={-1} className="visoo-page flow-story rollator" lang={zh?'zh-CN':'en'}>
-    <Opening hero={group('88:493')} title="Carebene" section="6.1" language={language} status={zh?'尚未量产':'Not in production yet'}
+    <Opening trial="carebene" hero={group('88:493')} title="Carebene" section="6.1" language={language} status={zh?'尚未量产':'Not in production yet'}
       facts={[text('85:122'),text('85:123'),[...text('85:124'),...text('85:126')],[...text('85:125'),...text('85:127')]]}/>
     {group('85:177','85:178')}
     <section className="flow-side prototype">{group('85:169','85:170')}<Passage id="6.2" language={language}/></section>
