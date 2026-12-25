@@ -56,13 +56,13 @@ function BrandMarquee({ language }: { language: Language }) {
 function FeaturedWorkTitle({ language }: { language: Language }) {
   const title = language === 'zh' ? '我做过的一些东西' : "Some Things I’ve Made";
 
-  return <h2 id="home-selected-works"><span className="home-mobile-feature-heading">
+  return <h2 id="home-selected-works" aria-label={title}><span className="home-mobile-feature-heading">
     <svg className="home-mobile-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M11.1 4.8a7.4 7.4 0 1 0 8.2 8m-2.2 5.2 4 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="m18.2 1.6 1.36 3.29 3.35 1.42-3.35 1.36L18.2 11l-1.43-3.33-3.28-1.36 3.28-1.42L18.2 1.6Z" fill="currentColor"/>
     </svg>
     <span className="home-mobile-feature-title">
-      <span>{title}</span>
+      <span key={language} data-work-copy="" aria-hidden="true">{title}</span>
     </span>
   </span></h2>;
 }
@@ -100,6 +100,7 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
       const fades=captions.map(n=>Math.min(1,Math.max(0,(n.getBoundingClientRect().top-edge)/22)));
       captions.forEach((n,i)=>{n.style.opacity=String(fades[i]);});
       section.style.setProperty('--peek', String(motion.matches?1:Math.min(1,.45+scrollY/175)));
+      section.style.setProperty('--y-work-opacity', String(motion.matches ? 1 : Math.min(1, .61 + scrollY / 175)));
       setActive(motion.matches||document.hidden?-1:best);
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(update)}
@@ -133,8 +134,12 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
   </section>
 }
 
+export function useMobileHome() {
+  return useSyncExternalStore(subscribeMobile, mobileSnapshot, serverSnapshot);
+}
+
 export function HomeMobileEditorial({ language, go }: { language: Language; go: Navigate }) {
-  const mobile = useSyncExternalStore(subscribeMobile, mobileSnapshot, serverSnapshot);
+  const mobile = useMobileHome();
   if (!mobile) return null;
   return <div className="home-mobile-editorial">
     <FeaturedWork language={language} go={go}/>

@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { stripBasePath, withBasePath } from '@/lib/base-path';
+import { useMobileHome } from './home-mobile-editorial';
 import { playHomeEntrance } from '@/lib/home-entrance';
 import type { Item, Locale } from '@/lib/home-layout';
 import { localizedProject } from '@/lib/project-translations';
@@ -32,9 +33,15 @@ const greetingCopy = {
 } as const;
 function HomeGreeting({ locale }: { locale: Locale }) {
   const [greeting, statement] = greetingCopy[locale];
+  const mobile = useMobileHome();
+  function groups(line: string, cuts: number[]) {
+    if (!mobile) return line;
+    return [...cuts, line.length].map((end, i) =>
+      <span key={i}>{line.slice(cuts[i - 1] ?? 0, end)}</span>);
+  }
   return <p className="home-stack-intro">
-    <span className="home-stack-intro-line">{greeting}</span>
-    <span className="home-stack-intro-line">{statement}</span>
+    <span className="home-stack-intro-line">{groups(greeting, locale === 'zh' ? [3, 5] : [4, 8])}</span>
+    <span className="home-stack-intro-line">{groups(statement, locale === 'zh' ? [2, 4] : [7])}</span>
     <span className="home-stack-entrance-caret" hidden aria-hidden="true"/>
   </p>;
 }

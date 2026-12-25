@@ -9,24 +9,6 @@ function releaseWhenFinished(animation: Animation) {
   return animation;
 }
 
-function afterPoster(image: HTMLImageElement, action: () => void, maxWait = 1500) {
-  let pending = true;
-  const timer = window.setTimeout(finish, maxWait);
-  function finish() {
-    if (!pending) return;
-    pending = false;
-    window.clearTimeout(timer);
-    image.removeEventListener('load', finish);
-    image.removeEventListener('error', finish);
-    action();
-  }
-  image.addEventListener('load', finish, { once: true });
-  image.addEventListener('error', finish, { once: true });
-  if (image.complete) queueMicrotask(finish);
-  else void image.decode().then(finish, () => {});
-  return finish;
-}
-
 function loadAtlas(path: string, signal: AbortSignal) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
@@ -48,6 +30,117 @@ function loadAtlas(path: string, signal: AbortSignal) {
   });
 }
 
+// The visible square in the original phone atlas starts at frame 22.
+// Crop empty pixels around the animation, leaving the source images untouched.
+function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLImageElement, motion: MediaQueryList) {
+  const copy = stage.closest('main')?.querySelector<HTMLElement>('[data-work-copy]');
+  const words = stage.querySelectorAll<HTMLElement>('.home-stack-intro-line > span');
+  if (!copy || !words.length) return;
+  const label = copy;
+  const title = label.textContent ?? '';
+  const letters = Array.from(title);
+  const gap = stage.matches(':lang(en)') ? 84 : 71;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const size = 632;
+  canvas.width = canvas.height = size;
+  canvas.className = 'home-visoo-frames';
+  canvas.setAttribute('aria-hidden', 'true');
+
+  const animations = Array.from(words).flatMap((word, i) => {
+    const timing = { delay: i * gap, duration: 218, fill: 'backwards' as const };
+    return [
+      word.animate({ transform: ['translateY(14px)', 'translateY(0)'] },
+        { ...timing, easing: 'cubic-bezier(.333333,1,.666667,1)' }),
+      word.animate({ opacity: [0, 1] }, { ...timing, easing: 'cubic-bezier(.333333,0,.666667,1)' }),
+    ];
+  });
+  // Do not spend the stagger while the first layout and fonts are still being painted.
+  animations.forEach(a => a.pause());
+  let start = 0;
+  let frame = 0, shown = -1, typed = 0;
+  let atlases: HTMLImageElement[] | undefined;
+  let failed = !ctx;
+  product.style.visibility = 'hidden';
+  label.textContent = '';
+
+  function finish() {
+    if (signal.aborted) return;
+    controller.abort();
+    cancelAnimationFrame(frame);
+    animations.forEach(a => a.cancel());
+    canvas.remove();
+    atlases = undefined;
+    poster.style.removeProperty('opacity');
+    product.style.removeProperty('visibility');
+    label.textContent = title;
+    label.removeAttribute('data-typing');
+  }
+
+  function draw(ms: number) {
+    if (ms < 1440) return;
+    const p = Math.min(1, (ms - 1440) / 2778);
+    if (failed || p === 1) {
+      product.style.removeProperty('visibility');
+      poster.style.removeProperty('opacity');
+      canvas.remove();
+      return;
+    }
+    if (!ctx || !atlases) return;
+    const index = 22 + Math.round(p * (phoneAssembly.frames.length - 1 - 22));
+    if (shown !== index) {
+      const [atlas, x, y, width, height, left, top] = phoneAssembly.frames[index];
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(atlases[atlas], x, y, width, height, left - 123, top - 681, width, height);
+      shown = index;
+    }
+    if (!canvas.isConnected) {
+      product.appendChild(canvas);
+      product.style.removeProperty('visibility');
+    }
+    // Blend to the high-resolution cutout as the lenses settle.
+    const t = Math.max(0, (p - .72) / .28);
+    const blend = t * t * (3 - 2 * t);
+    poster.style.opacity = String(blend);
+    canvas.style.opacity = String(1 - blend);
+  }
+
+  function tick(now: number) {
+    const ms = now - start;
+    if (ms >= 4410) return finish();
+    if (ms < 4218 || canvas.isConnected || product.style.visibility) draw(ms);
+    if (ms >= 3420) {
+      const count = Math.floor(Math.min(1, (ms - 3420) / 830) * letters.length);
+      if (count !== typed) {
+        label.textContent = letters.slice(0, count).join('');
+        typed = count;
+      }
+      label.toggleAttribute('data-typing', true);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('scroll', () => { if (scrollY > 0) finish(); }, { passive: true, signal });
+  window.addEventListener('pagehide', finish, { signal });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); }, { signal });
+  motion.addEventListener('change', finish, { signal });
+  if (ctx) {
+    void Promise.all(phoneAssembly.atlases.map(path => loadAtlas(path, signal))).then(images => {
+      if (!signal.aborted) atlases = images;
+    }, () => { failed = true; });
+  }
+  frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(now => {
+      start = now;
+      animations.forEach(a => { a.startTime = now; });
+      tick(now);
+    });
+  });
+  return finish;
+}
+
 export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
   if (seenInDocument) return;
   const product = stage.querySelector<HTMLElement>('.home-stack-card[data-depth="0"][data-cutout="visoo"] > .home-stack-entrance-product');
@@ -57,7 +150,14 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     seenInDocument = true;
     return;
   }
-  if (!image) return;
+  if (!image || !product) return;
+  if (mobile) {
+    const stop = !document.hidden && window.scrollY <= 0
+      ? playMobileIntro(stage, product, image, motion) : undefined;
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) seenInDocument = true; });
+    return () => { cancelled = true; stop?.(); };
+  }
 
   const name = stage.querySelector<HTMLElement>('.home-v5-name-rail');
   const controller = new AbortController();
@@ -90,8 +190,7 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     if (signal.aborted) return;
     controller.abort();
     image?.style.removeProperty('opacity');
-    if (mobile && image && !started && !stopped) afterPoster(image, ready);
-    else ready();
+    ready();
   }
   async function startAssembly() {
     if (!product || !image) return ready();
@@ -119,87 +218,6 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     useRecording();
   }
 
-  async function playPhoneAssembly() {
-    if (!product || !image) return ready();
-    const poster = image;
-    const canvas = document.createElement('canvas');
-    const drawing = canvas.getContext('2d', { alpha: true });
-    if (!drawing) return useAnimatedPoster();
-    const context = drawing;
-    const atlases = await Promise.all(phoneAssembly.atlases.map(path => loadAtlas(path, realtime.signal)));
-    if (signal.aborted || usingPoster) return;
-    window.clearTimeout(timeout);
-    whenVisible(() => {
-      if (signal.aborted || usingPoster) return;
-      canvas.width = phoneAssembly.width;
-      canvas.height = phoneAssembly.height;
-      canvas.className = 'home-visoo-frames';
-      canvas.setAttribute('aria-hidden', 'true');
-      product.appendChild(canvas);
-      let request = 0;
-      let last: number | undefined;
-      let elapsed = 0;
-      let shown = -1;
-      function tick(now: number) {
-        if (last !== undefined) elapsed += Math.min(now - last, 90);
-        last = now;
-        if (elapsed >= assemblyDuration) { finishProduct(); return; }
-        const index = Math.min(phoneAssembly.frames.length - 1, Math.floor(elapsed / phoneAssembly.frameMs));
-        if (index !== shown) {
-          shown = index;
-          context.clearRect(0, 0, canvas.width, canvas.height);
-          const tile = phoneAssembly.frames[index];
-          if (tile) {
-            const [atlas, x, y, width, height, left, top] = tile;
-            try {
-              context.drawImage(atlases[atlas], x, y, width, height, left, top, width, height);
-            } catch {
-              canvas.remove();
-              if (started) finishProduct();
-              else useAnimatedPoster();
-              return;
-            }
-            if (!started) ready();
-          }
-        }
-        const progress = Math.max(0, Math.min(1, (elapsed - assemblyDuration * .87) / (assemblyDuration * .13)));
-        const blend = progress * progress * (3 - 2 * progress);
-        poster.style.opacity = String(blend);
-        canvas.style.opacity = String(1 - blend);
-        request = requestAnimationFrame(tick);
-      }
-      document.addEventListener('visibilitychange', () => {
-        cancelAnimationFrame(request);
-        last = undefined;
-        if (!document.hidden) request = requestAnimationFrame(tick);
-      }, { signal });
-      signal.addEventListener('abort', () => {
-        cancelAnimationFrame(request);
-        canvas.remove();
-      }, { once: true });
-      request = requestAnimationFrame(tick);
-    });
-  }
-  function useAnimatedPoster() {
-    if (signal.aborted || realtimeReady || started || usingPoster || !image) return;
-    usingPoster = true;
-    realtime.abort();
-    afterPoster(image, () => whenVisible(() => {
-      if (signal.aborted || stopped) return;
-      if (!image.naturalWidth) return finishProduct();
-      const distance = Math.max(image.getBoundingClientRect().bottom + 20, 40);
-      const motion = image.animate([
-        { transform: `translateY(${-distance}px) rotate(-7deg)`, offset: 0, easing: 'cubic-bezier(.42, 0, .82, 1)' },
-        { transform: 'translateY(10px) rotate(1deg)', offset: .64, easing: 'ease-out' },
-        { transform: 'translateY(-3px) rotate(-.35deg)', offset: .82, easing: 'ease-in-out' },
-        { transform: 'translateY(0) rotate(0)', offset: 1 },
-      ], { duration: 1250, fill: 'both' });
-      image.style.removeProperty('opacity');
-      signal.addEventListener('abort', () => motion.cancel(), { once: true });
-      ready();
-      void motion.finished.then(finishProduct, () => {});
-    }), 4000);
-  }
   function useRecording() {
     if (!product || !image || signal.aborted || fallbackStarted || realtimeReady || usingPoster) return;
     fallbackStarted = true;
@@ -261,13 +279,8 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     if (seenInDocument) return stop();
     seenInDocument = true;
     whenVisible(() => {
-      if (mobile) {
-        timeout = window.setTimeout(useAnimatedPoster, 3000);
-        void playPhoneAssembly().catch(useAnimatedPoster);
-      } else {
-        timeout = window.setTimeout(useRecording, 2200);
-        void startAssembly().catch(withoutRealtime);
-      }
+      timeout = window.setTimeout(useRecording, 2200);
+      void startAssembly().catch(withoutRealtime);
     });
   });
 
@@ -292,9 +305,6 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
   }
 
   function onMotionChange() { stop(); }
-  if (mobile) window.addEventListener('scroll', () => {
-    if (stage.getBoundingClientRect().bottom <= 0) stop();
-  }, { passive: true, signal });
   motion.addEventListener('change', onMotionChange);
   return stop;
 }
