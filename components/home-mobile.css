@@ -1,6 +1,6 @@
 .home-v5-preferences { display: contents; }
 .home-mobile-preferences, .home-mobile-socials, .home-mobile-menu-label,
-.home-mobile-work-preferences, .home-mobile-route-label { display: none; }
+.home-mobile-route-label { display: none; }
 
 .home-theme-breath {
   position: fixed;
@@ -176,7 +176,6 @@
     transform: none;
     transition-delay: calc(30ms + var(--home-mobile-link-index, 0) * 24ms);
   }
-  .home-v5-menu-inner > .home-v5-work-views { display: none; }
   html:has(.home-v5-navigation[data-open]) { overflow: hidden; }
 
   .home-mobile-socials {
@@ -303,14 +302,6 @@
     border-inline-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
     content: '';
   }
-  .home-mobile-work-preferences {
-    display: grid;
-    justify-items: center;
-    padding-block-end: max(18px, calc(env(safe-area-inset-bottom) + 6px));
-    color: var(--home-v5-ink);
-  }
-  .home-mobile-work-preferences .home-v5-work-views { color: inherit; padding: 0; border: 0; }
-  .home-mobile-work-preferences .home-v5-work-views button { min-block-size: 44px; }
 
   .reference-stage[data-home-v5-theme]:has(> .reference-home) .home-v5-recognition,
   .reference-stage[data-home-v5-theme] .home-stack-stage[data-editorial] :is(.home-v5-name-rail, .home-stack-info) { display: none; }
@@ -390,7 +381,7 @@
   .home-mobile-works ul { display: grid; gap: 28px; list-style: none; margin: 0; padding: 0; }
   .home-mobile-works li > a { display: block; color: inherit; text-decoration: none; }
   .home-mobile-works li > a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .home-mobile-work-image { aspect-ratio: 8 / 5; overflow: hidden; }
+  .home-mobile-work-image { aspect-ratio: 16 / 9; overflow: hidden; }
   .home-mobile-feature-media {
     position: relative;
     display: block;

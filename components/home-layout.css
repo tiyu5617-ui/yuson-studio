@@ -294,6 +294,17 @@ a.home-project-card:is(:hover, :focus-visible) .home-project-caption { text-deco
   min-height: 0;
   object-fit: contain;
 }
+/* Match the silhouettes to the original image bounds, including the transparent padding. */
+.home-stack-cutout img[src$="/qinliy-flow.webp"] {
+  --cutout-outline: url("./qinliy-outline.svg");
+}
+.home-stack-cutout img[src$="/origo-silver-black.webp"] {
+  --cutout-outline: url("./origo-outline.svg");
+}
+.home-stack-cutout img:is([src$="/qinliy-flow.webp"], [src$="/origo-silver-black.webp"]) {
+  -webkit-mask: var(--cutout-outline) center / contain no-repeat;
+  mask: var(--cutout-outline) center / contain no-repeat;
+}
 .home-stack-card[data-cutout="mova-fresh-20"] .home-stack-cutout {
   inset: 6% 0;
   grid-template-columns: minmax(0, 11.1%) minmax(0, 14.5%);

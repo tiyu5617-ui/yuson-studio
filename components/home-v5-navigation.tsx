@@ -8,7 +8,6 @@ import { socialProfiles } from '@/lib/site-profile';
 import { playThemeBreath, stopThemeBreath } from '@/lib/home-theme-breath';
 import type { Language } from '@/lib/project-translations';
 import type { Navigate } from './reference-chrome';
-import type { WorkMode } from './work-editorial';
 
 const themes = ['gradient', 'white', 'black'] as const;
 export type HomeTheme = (typeof themes)[number];
@@ -189,7 +188,6 @@ const themeLabels = {
   en: ['Gradient background', 'White background', 'Black background'],
 } as const;
 
-type WorkViews = { mode: WorkMode; onMode: (mode: WorkMode) => void };
 
 function HomePreferences({ language, theme, onLanguage, mobile, showTheme = true }: {
   language: Language; theme: HomeTheme; onLanguage: (value: Language) => void;
@@ -226,18 +224,6 @@ export function ThemeSwatches({ language, className = '' }: { language: Language
   </div>;
 }
 
-export function WorkViewButtons({ language, work, afterSelect }: {
-  language: Language; work: WorkViews; afterSelect?: () => void;
-}) {
-  const zh = language === 'zh';
-  return <div className="home-v5-work-views" role="group" aria-label={zh ? '作品浏览方式' : 'Work view'}>
-    {(['gallery', 'list'] as const).map((mode, index) => <button key={mode} type="button" data-work-view={mode}
-      aria-pressed={work.mode === mode} onClick={() => { work.onMode(mode); afterSelect?.(); }}>
-      {zh ? ['图集', '列表'][index] : ['Gallery', 'List'][index]}
-    </button>)}
-  </div>;
-}
-
 function MobileSocials({ language }: { language: Language }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const zh = language === 'zh';
@@ -261,11 +247,10 @@ function MobileSocials({ language }: { language: Language }) {
   </div>;
 }
 
-export function HomeV5Navigation({ route, casePage=false, language, theme, open, onOpen, onLanguage, go, work }: {
+export function HomeV5Navigation({ route, casePage=false, language, theme, open, onOpen, onLanguage, go }: {
   route: string; casePage?:boolean;
   language: Language; theme: HomeTheme; open: boolean; onOpen: (value: boolean) => void;
   onLanguage: (language: Language) => void; go: Navigate;
-  work?: WorkViews;
 }) {
   const panelId = useId();
   const navigation = useRef<HTMLElement>(null);
@@ -337,10 +322,6 @@ export function HomeV5Navigation({ route, casePage=false, language, theme, open,
           style={{ '--home-mobile-link-index': index } as CSSProperties} onClick={event => navigate(event, path)}>{zh ? chinese : mobileEnglish ? <>
             <span className="home-desktop-route-label">{english}</span><span className="home-mobile-route-label">{mobileEnglish}</span>
           </> : english}</a>)}
-        {work && <WorkViewButtons language={language} work={work} afterSelect={() => {
-          onOpen(false);
-          toggle.current?.focus({ preventScroll: true });
-        }}/>}
       </div>
       <HomePreferences language={language} theme={theme} onLanguage={onLanguage} mobile/>
       <MobileSocials language={language}/>

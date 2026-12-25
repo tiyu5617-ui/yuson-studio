@@ -9,6 +9,7 @@ import { C15EditorialPage } from '@/components/c15-editorial-story';
 import { NavosArtboardPage } from '@/components/navos-artboard-page';
 import { MocaEditorialPage } from '@/components/moca-editorial-page';
 import { QinliyArtboardPage } from '@/components/qinliy-artboard-page';
+import { useMobilePull } from './mobile-pull';
 import { useCaseReveal } from './visoo-scroll-reveal';
 import { CaseEdition } from '@/components/case-edition';
 import { PixsoCasePage } from '@/components/pixso-case-page';
@@ -20,10 +21,10 @@ import { projectRoute } from '@/lib/reference-interactions';
 import { stripBasePath, withBasePath } from '@/lib/base-path';
 import { desktopBoard, mobileBoard } from './visoo-artboards';
 import { PortfolioClock, PortfolioHeader, type ClickOrigin } from './reference-chrome';
-import { WorkViewButtons, useHomeTheme } from './home-v5-navigation';
+import { useHomeTheme } from './home-v5-navigation';
 import { ArchivePage, MenuCards } from './reference-gallery';
 import { HomePage } from './reference-index';
-import { WorkPage, type WorkMode } from './work-editorial';
+import { WorkPage } from './work-editorial';
 import { WorkPage as LegacyWorkPage } from './work-canvas';
 
 import type { HomeDocument } from '@/lib/home-layout';
@@ -60,7 +61,6 @@ const locationRoute = () => {
 let committedRoute: string | undefined;
 const routeSnapshot = () => committedRoute ?? (committedRoute = locationRoute());
 const languageSnapshot = (): Language => localStorage.getItem('yuson-language') === 'zh' ? 'zh' : 'en';
-const workModeKey = 'yuson-work-mode';
 
 function clearEditorialState(root: HTMLElement) {
     delete root.dataset.routeMotion;
@@ -110,7 +110,6 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const [previewLanguage, setPreviewLanguage] = useState<Language | null>(null);
     const language = homePreview ? previewLanguage ?? homePreview.locale : siteLanguage;
     const [menu, setMenu] = useState(false);
-    const [workMode, setWorkMode] = useState<WorkMode>('gallery');
     useEffect(() => {
         const root = document.documentElement;
         const pointer = () => { root.dataset.portfolioInput = 'pointer'; };
@@ -126,16 +125,6 @@ export default function PortfolioSystem({ initialHome, homePreview }:
             delete root.dataset.portfolioInput;
         };
     }, []);
-    useLayoutEffect(() => {
-        try {
-            if (localStorage.getItem(workModeKey) === 'list') setWorkMode('list');
-        } catch { /* Keep the default when storage is unavailable. */ }
-    }, []);
-    function changeWorkMode(mode: WorkMode) {
-        setWorkMode(mode);
-        try { localStorage.setItem(workModeKey, mode); }
-        catch { /* The selection still applies in the current page. */ }
-    }
     useEffect(() => {
         if (!homePreview) return;
         setPreviewLanguage(null);
@@ -165,6 +154,7 @@ export default function PortfolioSystem({ initialHome, homePreview }:
     const showArchive = route === '/archive';
     const sharedChrome = showHome || showWork || showArchive || showAbout || editorialPage;
     const homeTheme = useHomeTheme();
+    useMobilePull(homeTheme, route, menu || !!homePreview);
     const dialogMenu = menu && !sharedChrome;
     useEffect(() => () => window.clearTimeout(heroIntent.current), [route]);
 
@@ -390,12 +380,8 @@ export default function PortfolioSystem({ initialHome, homePreview }:
       <a className="skip-link" href="#main">{t.skip}</a>
       <PortfolioHeader route={showAbout ? '/about' : windowedCase || editorialPage ? '/cases' : route} language={language} go={go} menu={menu} onMenu={() => setMenu(true)}
         onLanguage={changeLanguage}
-        home={sharedChrome ? { theme: homeTheme, onOpen: setMenu, casePage: editorialPage,
-          work: showWork ? { mode: workMode, onMode: changeWorkMode } : undefined } : undefined}/>
-      {sharedChrome && showWork && <div className="gallery-switch" inert={menu}>
-        <WorkViewButtons language={language} work={{ mode: workMode, onMode: changeWorkMode }}/>
-      </div>}
-      {showWork && <WorkPage language={language} go={go} mode={workMode}
+        home={sharedChrome ? { theme: homeTheme, onOpen: setMenu, casePage: editorialPage } : undefined}/>
+      {showWork && <WorkPage language={language} go={go}
         preview={homePreview?.page === 'work' ? homePreview.doc : undefined}/>}
       {windowedCase && !showWork && !showAbout && <LegacyWorkPage language={language} go={go}/>}
       {showHome && <HomePage language={language} go={go} initialDocument={initialHome} previewDocument={homePreview?.doc}

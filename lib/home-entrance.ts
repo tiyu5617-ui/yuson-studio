@@ -30,8 +30,7 @@ function loadAtlas(path: string, signal: AbortSignal) {
   });
 }
 
-// The visible square in the original phone atlas starts at frame 22.
-// Crop empty pixels around the animation, leaving the source images untouched.
+// Preserve the atlas scale and optical centre (439, 997) throughout the phone entrance.
 function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLImageElement, motion: MediaQueryList) {
   const copy = stage.closest('main')?.querySelector<HTMLElement>('[data-work-copy]');
   const words = stage.querySelectorAll<HTMLElement>('.home-stack-intro-line > span');
@@ -44,8 +43,8 @@ function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLI
   const { signal } = controller;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { alpha: true });
-  const size = 632;
-  canvas.width = canvas.height = size;
+  canvas.width = 704;
+  canvas.height = 928;
   canvas.className = 'home-visoo-frames';
   canvas.setAttribute('aria-hidden', 'true');
 
@@ -92,8 +91,23 @@ function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLI
     const index = 22 + Math.round(p * (phoneAssembly.frames.length - 1 - 22));
     if (shown !== index) {
       const [atlas, x, y, width, height, left, top] = phoneAssembly.frames[index];
-      ctx.clearRect(0, 0, size, size);
-      ctx.drawImage(atlases[atlas], x, y, width, height, left - 123, top - 681, width, height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const dx = left - 439 + canvas.width / 2;
+      const dy = top - 997 + canvas.height / 2;
+      // In the first eight frames the two pods are far below the lenses.
+      // Split only through transparent rows, easing each flight into the original
+      // coordinates before the pieces touch. No resampling or speed change.
+      const flight = index - 22;
+      if (flight < 8) {
+        const rows = 1090 - top;
+        const lensOffset = Math.round(168 * Math.max(0, 1 - flight / 6) ** 1.6);
+        const podOffset = Math.round(332 * (1 - flight / 8) ** 1.65);
+        ctx.drawImage(atlases[atlas], x, y, width, rows, dx, dy + lensOffset, width, rows);
+        ctx.drawImage(atlases[atlas], x, y + rows, width, height - rows,
+          dx, dy + rows - podOffset, width, height - rows);
+      } else {
+        ctx.drawImage(atlases[atlas], x, y, width, height, dx, dy, width, height);
+      }
       shown = index;
     }
     if (!canvas.isConnected) {
@@ -104,7 +118,7 @@ function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLI
     const t = Math.max(0, (p - .72) / .28);
     const blend = t * t * (3 - 2 * t);
     poster.style.opacity = String(blend);
-    canvas.style.opacity = String(1 - blend);
+    canvas.style.opacity = String(Math.min(1, p * 22) * (1 - blend));
   }
 
   function tick(now: number) {

@@ -5,7 +5,6 @@ import { identityCopy, siteText } from '@/lib/site-content';
 import type { Language } from '@/lib/project-translations';
 import { RecognitionCarousel } from './about-recognition';
 import { HomeV5Navigation, type HomeTheme } from './home-v5-navigation';
-import type { WorkMode } from './work-editorial';
 
 export type ClickOrigin = { x: number; y: number };
 export type Navigate = (path: string, source?: HTMLElement | null, origin?: ClickOrigin) => void;
@@ -80,8 +79,7 @@ export function DesktopOverlayActions(props: ActionProps) {
 export function PortfolioHeader({ route, language, go, menu, onMenu, onLanguage, home }: {
   route: string; language: Language; go: Navigate; menu: boolean; onMenu: () => void;
   onLanguage: (language: Language) => void;
-  home?: { theme: HomeTheme; onOpen: (open: boolean) => void; casePage?: boolean;
-    work?: { mode: WorkMode; onMode: (mode: WorkMode) => void } };
+  home?: { theme: HomeTheme; onOpen: (open: boolean) => void; casePage?: boolean };
 }) {
   const zh = language === 'zh';
   const identity = identityCopy[language];
@@ -96,12 +94,12 @@ export function PortfolioHeader({ route, language, go, menu, onMenu, onLanguage,
       <img src={withBasePath('/media/yuson-brand-mark.png')} width="531" height="402" alt=""/>
     </a>
     {home ? <HomeV5Navigation key={home.casePage?"case":"site"} casePage={home.casePage} route={route} language={language} theme={home.theme} open={menu}
-      onOpen={home.onOpen} onLanguage={onLanguage} go={go} work={home.work}/> :
+      onOpen={home.onOpen} onLanguage={onLanguage} go={go}/> :
       <PortfolioActions language={language} menu={menu} onMenu={onMenu}/>}
     <div className="reference-header-tools">
       <PortfolioClock language={language}/>
       <PortfolioLanguage language={language} onLanguage={onLanguage}/>
     </div>
-    {home && !home.work && !home.casePage && route !== '/archive' && route !== '/about' && <RecognitionCarousel language={language} placement="home"/>}
+    {home && route !== '/cases' && !home.casePage && route !== '/archive' && route !== '/about' && <RecognitionCarousel language={language} placement="home"/>}
   </header>;
 }

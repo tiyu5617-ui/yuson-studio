@@ -69,10 +69,10 @@ function FeaturedWorkTitle({ language }: { language: Language }) {
 
 
 const films = [
-  ['visoo','VISOO','visoo/visoo-hero-video.mp4','visoo/pixso-layout/layer-3-192.webp','1'],
-  ['eufy-c15','eufy C15','c15/pixso/film-product.mp4','c15/pixso/film-product.webp','16 / 9'],
-  ['navos-fx20','NAVOS FX20','navos-fx20/navos-fx20-launch.mp4','navos-fx20/launch-poster.webp','16 / 9'],
-  ['moca','DAISCH','moca/wearable-demo.gif','moca/wearable-demo-poster.webp','426 / 240']
+  ['visoo','VISOO','visoo/visoo-hero-video.mp4','visoo/pixso-layout/layer-3-192.webp'],
+  ['eufy-c15','eufy C15','c15/pixso/film-product.mp4','c15/pixso/film-product.webp'],
+  ['navos-fx20','NAVOS FX20','navos-fx20/navos-fx20-launch.mp4','navos-fx20/launch-poster.webp'],
+  ['moca','DAISCH','moca/wearable-demo.gif','moca/wearable-demo-poster.webp']
 ] as const;
 
 function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
@@ -120,10 +120,10 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
   const asset=(s:string)=>withBasePath('/projects/'+s);
   return <section ref={root} className="home-mobile-works" aria-labelledby="home-selected-works">
     <FeaturedWorkTitle language={language}/>
-    <ul>{films.map(([id,name,file,poster,ratio],index)=>{
+    <ul>{films.map(([id,name,file,poster],index)=>{
       const path='/project/'+id;
       return <li key={id}><a href={withBasePath(path)} onClick={e=>follow(e,path,go,e.currentTarget)}>
-        <div className="home-mobile-work-image" style={{aspectRatio:ratio}}>
+        <div className="home-mobile-work-image" data-film={id}>
           <img src={asset(index===active&&id==='moca'?file:poster)} loading="lazy" alt=""/>
           {id!=='moca'&&<video data-index={index} data-src={asset(file)} muted playsInline loop preload="none"
             disablePictureInPicture disableRemotePlayback aria-hidden="true"/>}

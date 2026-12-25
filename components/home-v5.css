@@ -110,14 +110,6 @@ html[data-home-theme=black]:is([data-home-stack], [data-home-boot]:not(:has(.ref
   z-index: 14;
 }
 .home-v5-header .reference-header-tools { display: none; }
-.home-v5-work-views {
-  display: flex;
-  gap: var(--space-4);
-  padding-block: var(--space-2);
-  border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-}
-.home-v5-work-views button { font: inherit; opacity: .64; }
-.home-v5-work-views button[aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: .25em; }
 .home-v5-mark {
   position: absolute;
   inset: var(--home-capsule-top) auto auto var(--home-v5-edge);

@@ -55,7 +55,3 @@
 @media (min-width:1000px) and (max-width:1240px) {
   #main [data-pixso="83:4"] { left:12% !important; }
 }
-.gallery-switch { position:absolute; right:5%; top:80px; z-index:4; color:var(--home-v5-ink); }
-.gallery-switch .home-v5-work-views { display:flex; gap:16px; border:0; padding:0; color:inherit; font:400 14px/1.4 var(--font-primary); }
-.gallery-switch button { min-height:44px; }
-@media(max-width:760px) { .gallery-switch { top:54px; right:6%; } .gallery-switch button { min-width:44px; } }
