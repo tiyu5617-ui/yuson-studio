@@ -77,31 +77,25 @@ const films = [
 
 function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
   const root=useRef<HTMLElement>(null);
-  const [active,setActive]=useState(-1);
+  const [playing,setPlaying]=useState(false);
   useEffect(()=>{
     const section=root.current!;
-    const slots=Array.from(section.querySelectorAll<HTMLElement>('.home-mobile-work-image'));
+    const gallery=section.querySelector('ul')!;
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const captions=Array.from(section.querySelectorAll<HTMLElement>('.home-mobile-work-caption'));
     const menu=section.closest('.reference-stage')?.querySelector<HTMLElement>('.home-v5-menu-toggle');
     let frame=0;
     function update(){
       frame=0;
-      let best=-1, distance=Infinity;
-      const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
-      slots.forEach((slot,i)=>{
-        const {top,bottom,height}=slot.getBoundingClientRect();
-        const visible=Math.min(innerHeight,bottom)-Math.max(0,top);
-        const delta=atEnd&&i===slots.length-1?-1:Math.abs((bottom+top-innerHeight)/2);
-        if(visible>=Math.min(height,innerHeight)*.58 && delta<distance){ best=i;distance=delta; }
-      });
+      // Play the entire set while any part of the gallery is on screen.
+      const {top,bottom}=gallery.getBoundingClientRect();
       // Reserve the touch target while the sticky menu returns over a right-aligned caption.
       const edge=Math.max(54,menu?.getBoundingClientRect().bottom ?? 0);
       const fades=captions.map(n=>Math.min(1,Math.max(0,(n.getBoundingClientRect().top-edge)/22)));
       captions.forEach((n,i)=>{n.style.opacity=String(fades[i]);});
       section.style.setProperty('--peek', String(motion.matches?1:Math.min(1,.45+scrollY/175)));
       section.style.setProperty('--y-work-opacity', String(motion.matches ? 1 : Math.min(1, .61 + scrollY / 175)));
-      setActive(motion.matches||document.hidden?-1:best);
+      setPlaying(!motion.matches && !document.hidden && top<innerHeight && bottom>0);
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(update)}
     update();
@@ -112,20 +106,23 @@ function FeaturedWork({language,go}:{language:Language;go:Navigate}) {
     return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.removeEventListener('visibilitychange',update);motion.removeEventListener('change',update)};
   },[]);
   useEffect(()=>{
-    const video=root.current?.querySelector<HTMLVideoElement>('video[data-index="'+active+'"]');
-    if (!video) return;
-    // FX20 fades up from black and ends on a dark logo. Only the homepage uses this excerpt.
-    return playProduct(video,video.dataset.src!,films[active][0]==='navos-fx20' ? [1.32,52.55] : undefined);
-  },[active]);
+    if (!playing || !root.current) return;
+    const stop=Array.from(root.current.querySelectorAll<HTMLVideoElement>('video[data-src]'), video=>{
+      // Skip FX20's black intro and logo outro as before.
+      const fx20=video.closest('[data-film="navos-fx20"]');
+      return playProduct(video,video.dataset.src!,fx20 ? [1.32,52.55] : undefined);
+    });
+    return ()=>stop.forEach(dispose=>dispose());
+  },[playing]);
   const asset=(s:string)=>withBasePath('/projects/'+s);
   return <section ref={root} className="home-mobile-works" aria-labelledby="home-selected-works">
     <FeaturedWorkTitle language={language}/>
-    <ul>{films.map(([id,name,file,poster],index)=>{
+    <ul>{films.map(([id,name,file,poster])=>{
       const path='/project/'+id;
       return <li key={id}><a href={withBasePath(path)} onClick={e=>follow(e,path,go,e.currentTarget)}>
         <div className="home-mobile-work-image" data-film={id}>
-          <img src={asset(index===active&&id==='moca'?file:poster)} loading="lazy" alt=""/>
-          {id!=='moca'&&<video data-index={index} data-src={asset(file)} muted playsInline loop preload="none"
+          <img src={asset(playing&&id==='moca'?file:poster)} loading={playing?'eager':'lazy'} alt=""/>
+          {id!=='moca'&&<video data-src={asset(file)} muted playsInline loop preload="none"
             disablePictureInPicture disableRemotePlayback aria-hidden="true"/>}
         </div>
         <div className="home-mobile-work-caption">{id==='moca'&&language==='zh'?'戴世':name}</div>
