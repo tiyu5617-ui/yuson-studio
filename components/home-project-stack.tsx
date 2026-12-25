@@ -31,7 +31,7 @@ const greetingCopy = {
   zh: ['你好，我是永聪。', '始终保持好奇。'],
   en: ['Hi, I’m Yuson.', 'Always curious.'],
 } as const;
-export function HomeGreeting({ locale }: { locale: Locale }) {
+function HomeGreeting({ locale }: { locale: Locale }) {
   const [greeting, statement] = greetingCopy[locale];
   const mobile = useMobileHome();
   function groups(line: string, cuts: number[]) {
