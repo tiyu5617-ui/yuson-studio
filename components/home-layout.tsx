@@ -6,7 +6,7 @@ import { resolveTypeStyle, typographyVariables, type Typography } from '@/lib/ty
 import { projects } from '@/lib/projects';
 import { withBasePath } from '@/lib/base-path';
 import { HomeProjectRail } from './home-project-rail';
-import { HomeProjectStack } from './home-project-stack';
+import { HomeProjectStack, stackCards } from './home-project-stack';
 import { ProjectCoverMedia } from './project-cover-media';
 import type { workProjectListing } from '@/lib/work-project-listing';
 import './home-layout.css';
@@ -198,7 +198,7 @@ export function HomeLayout({ doc, device, locale, controls, deviceHeight, workCl
       {sections.map(section => {
         const layout = layerLayout(section, device);
         if (section.presentation === 'stack') {
-          const cards = inDeviceOrder(section.items, device).filter(item => item.type === 'image' && (controls || !item.hidden && item.src));
+          const cards = stackCards(section.items, device, Boolean(controls));
           return <section key={section.id} className="home-canvas-section home-stack-section"
             data-home-id={controls ? section.id : undefined} {...layerActions(section, controls)}
             onDragOver={controls && !section.locked ? event => { if (!event.dataTransfer.types.includes('Files')) event.preventDefault(); } : undefined}

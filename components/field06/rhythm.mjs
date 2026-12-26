@@ -2,7 +2,6 @@ export function startMobileRhythm(root, {skip=false}={}) {
   const words = [...root.querySelectorAll('.home-stack-intro-line > span')];
   const item = root.querySelector('[data-y-product]');
   const label = root.querySelector('[data-work-copy]');
-  const video = item.querySelector('video');
   const original = label.textContent;
   const letters = Array.from(original);
   const gap = item.matches(':lang(en)') ? 84 : 71;
@@ -37,11 +36,10 @@ export function startMobileRhythm(root, {skip=false}={}) {
   function tick(now) {
     if(done)return;
     start ??= now;
-    // The greeting starts immediately. Match the reveal and typing to decoded
-    // playback even when the CDN takes longer than the first 1.44 seconds.
+    // Keep the title and work heading in sync with the assembly clock.
     const elapsed = now-start;
     const held = item.getAttribute('aria-pressed') === 'true';
-    const film = held ? elapsed : Math.min(elapsed,video.currentTime*1000);
+    const film = held ? elapsed : Math.min(elapsed,Number(item.dataset.elapsed || 0));
     if(film>=4410 || elapsed>10000) return finish();
     render(elapsed,film);
     frame=requestAnimationFrame(tick);

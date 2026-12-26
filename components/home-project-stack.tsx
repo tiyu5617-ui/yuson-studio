@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type Rea
 import { stripBasePath, withBasePath } from '@/lib/base-path';
 import { useMobileHome } from './home-mobile-editorial';
 import { playHomeEntrance } from '@/lib/home-entrance';
-import type { Item, Locale } from '@/lib/home-layout';
+import { inDeviceOrder, type Device, type Item, type Locale } from '@/lib/home-layout';
 import { localizedProject } from '@/lib/project-translations';
 import { projects } from '@/lib/projects';
 import { HomeStackName, stackNumber, stackTitle } from './home-stack-editorial';
@@ -26,6 +26,19 @@ const projectCutouts: Record<string, string> = {
   '/projects/hyperpet.webp': '/media/home-cutouts/hyperpet.webp',
   '/projects/carebene/hero.webp': '/media/home-cutouts/carebene.webp',
 };
+
+// Both the original stack and Field 06 use the published device order and cutouts.
+export function stackCards(items: Item[], device: Device, editing = false) {
+  return inDeviceOrder(items, device).filter(item => item.type === 'image' && (editing || !item.hidden && item.src));
+}
+
+export function stackArt(item: Item) {
+  const src = item.src && projectCutouts[stripBasePath(item.src)];
+  if (!src) return [];
+  const parts = [src];
+  if (item.projectId === 'mova-fresh-20') parts.push('/media/home-cutouts/mova-neo.webp');
+  return parts.map(path => withBasePath(path));
+}
 
 const greetingCopy = {
   zh: ['你好，我是永聪。', '始终保持好奇。'],
@@ -220,13 +233,12 @@ export function HomeProjectStack({ cards, locale, editing, selected, select, lin
     <div className="home-stack-deck">
       {layers.map(({ item, depth }) => {
         const path = depth === 0 && !editing ? link(item) : undefined;
-        const cutout = !editing && item.src ? projectCutouts[stripBasePath(item.src)] : undefined;
-        const mova = item.projectId === 'mova-fresh-20';
+        const [cutout, companion] = editing ? [] : stackArt(item);
         const content = <>
           {cutout ? <div className="home-stack-cutout">
-            <img src={withBasePath(cutout)} alt={stackTitle(item, locale)} draggable={false}
+            <img src={cutout} alt={stackTitle(item, locale)} draggable={false}
               fetchPriority={depth === 0 && item.projectId === 'visoo' ? 'high' : undefined}/>
-            {mova && <img src={withBasePath('/media/home-cutouts/mova-neo.webp')} alt={zh ? '浅蓝色 MOVA 牙刷' : 'Pale blue MOVA toothbrush'} draggable={false}/>}
+            {companion && <img src={companion} alt={zh ? '浅蓝色 MOVA 牙刷' : 'Pale blue MOVA toothbrush'} draggable={false}/>}
           </div> :
             render(item, depth === 0, depth === 'exit' ? 4 : depth)}
           {path && <a className="home-stack-target" data-home-case-opener="cover" href={withBasePath(path)} onClick={event => {

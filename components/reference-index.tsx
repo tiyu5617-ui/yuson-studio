@@ -7,7 +7,7 @@ import { HomeLayout } from './home-layout';
 import { HomeMobileEditorial, useMobileHome } from './home-mobile-editorial';
 import { Field06Hero } from './field06/Field06Hero';
 import { shouldShowField06 } from './field06/field06.mjs';
-import { homeStackStart, loadPublishedHome, usesHomeRail, usesHomeStack, type Device, type HomeDocument } from '@/lib/home-layout';
+import { inDeviceOrder, homeStackStart, loadPublishedHome, usesHomeRail, usesHomeStack, type Device, type HomeDocument } from '@/lib/home-layout';
 import './reference-index.css';
 
 const subscribeViewport = (listener: () => void) => {
@@ -44,6 +44,7 @@ export function HomePage({ language, go, initialDocument, previewDocument, initi
     home: !!entrance && stack && !previewDocument, mobile,
     search: typeof window === 'undefined' ? '' : window.location.search,
   });
+  const reel = field06 && inDeviceOrder(layout.sections, device).find(s => !s.hidden && s.presentation === 'stack');
   useLayoutEffect(() => {
     if (!stack || previewDocument) return;
     const root = window.document.documentElement;
@@ -52,7 +53,7 @@ export function HomePage({ language, go, initialDocument, previewDocument, initi
   }, [stack, previewDocument]);
   return <main id="main" className="reference-home reference-index" data-rail-home={rail || undefined} data-stack-home={stack || undefined}>
     {(stack || rail) && <h1 className="home-rail-description" tabIndex={-1}>YUSON · {language === 'zh' ? '工业设计师' : 'Industrial Designer'}</h1>}
-    {field06 ? <Field06Hero language={language} onFailure={() => setFailed(true)}/> :
+    {reel ? <Field06Hero items={reel.items} device={device} language={language} onFailure={() => setFailed(true)}/> :
     <HomeLayout doc={layout} device={device} locale={language} initialStackItem={initialStackItem} entrance={entrance}
       workClick={(event, route = '/cases') => follow(event, route, go,
         event.currentTarget.dataset.homeCaseOpener ? event.currentTarget :

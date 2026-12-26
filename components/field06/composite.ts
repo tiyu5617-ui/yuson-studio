@@ -1,93 +1,98 @@
-// The approved H.264 clip is opaque. Keep RGB on the products and key only
-// the white paper. Fine ink surrounded by paper needs light ink on dark pages.
-export function composite(video: HTMLVideoElement, canvas: HTMLCanvasElement, fail: () => void) {
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false,
-    premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
-  if (!gl) throw new Error('Video compositing unavailable');
-  const program = gl.createProgram()!;
-  function shader(type: number, source: string) {
-    const shader = gl!.createShader(type)!;
-    gl!.shaderSource(shader, source);
-    gl!.compileShader(shader);
-    gl!.attachShader(program, shader);
-    gl!.deleteShader(shader);
+import { H, W, X, Y, surface, type Art } from './artwork';
+
+const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
+export function ease(v:number) {
+  const p=Math.min(1,Math.max(0,v));
+  return p*p*(3-2*p);
+}
+type Context=CanvasRenderingContext2D;
+type Point={x:number;y:number};
+
+function connect(ctx:Context,a:Point,b:Point,opacity:number) {
+  ctx.globalAlpha=opacity;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+}
+
+// A broad travelling soft edge with a narrow, locally displaced reflection.
+// The silhouettes themselves never stretch or change aspect ratio.
+function sweep(layer:Context,ctx:Context,art:Art,p:number,incoming:boolean) {
+  const edge=-220+(W+440)*p;
+  layer.clearRect(0,0,W,H);
+  layer.drawImage(art.canvas,0,0);
+  const mask=layer.createLinearGradient(edge-160,Y-42,edge+160,Y+42);
+  mask.addColorStop(0,'black');mask.addColorStop(.38,'#000c');
+  mask.addColorStop(.68,'#0003');mask.addColorStop(1,'transparent');
+  layer.globalCompositeOperation=incoming?'destination-in':'destination-out';
+  layer.fillStyle=mask;layer.fillRect(0,0,W,H);
+  layer.globalCompositeOperation='source-atop';
+  const strength=Math.sin(p*Math.PI);
+  for (let i=0;i<5;i++) {
+    const x=edge+36*Math.sin(i*2.7+p*4);
+    const y=Y+152*Math.cos(i*2.3+p*3);
+    layer.save();
+    layer.beginPath();
+    layer.ellipse(x,y,46+9*i,26+10*i,.65*i+p,0,Math.PI*2);
+    layer.clip();
+    layer.globalAlpha=.52*strength;
+    layer.drawImage(art.canvas,22*strength*Math.cos(i*2),12*strength*Math.sin(i*2));
+    layer.restore();
   }
-  shader(gl.VERTEX_SHADER, `
-    attribute vec2 a;
-    varying vec2 uv;
-    void main() {
-      uv = vec2(a.x, -a.y) * 0.5 + 0.5;
-      gl_Position = vec4(a, 0., 1.);
-    }`);
-  shader(gl.FRAGMENT_SHADER, `
-    precision highp float;
-    varying vec2 uv;
-    uniform sampler2D frame;
-    float paper(vec2 p) {
-      return smoothstep(.941, .992, dot(texture2D(frame,p).rgb, vec3(.299,.587,.114)));
+  layer.globalCompositeOperation='source-over';
+  ctx.globalAlpha=incoming?ease(p*2):ease((1-p)*2);
+  ctx.drawImage(layer.canvas,0,0);
+}
+
+export function renderer(ctx:Context) {
+  const layer=surface();
+  return (art:Art,next:Art,ms:number,period:number,progress:number,ink:string)=>{
+    ctx.clearRect(0,0,W,H);
+    const p=ease(progress);
+    const alpha=ease((ms-4400)/450);
+    // Integer frequencies make the network continuous at the last-to-first seam.
+    const phase=(ms-4400)*2*Math.PI/period;
+    const n=Math.round(period/3000);
+    const nodes=Array.from({length:8},(_,i)=>{
+      const ax=phase*(n+(i%3)-1)+i*2.46;
+      const ay=phase*(n-2+i%4)+i*3.97;
+      return {x:X+284*Math.sin(ax)+43*Math.sin(phase*2+i),
+        y:Y+244*Math.cos(ay)+50*Math.sin(ax-1.7)};
+    });
+    ctx.fillStyle=ctx.strokeStyle=ink;
+    ctx.lineWidth=1.22;
+    ctx.font='10px monospace';
+    ctx.textAlign='left';
+    nodes.forEach((a,i)=>{
+      connect(ctx,a,nodes[(i+1)%nodes.length],alpha*(.29+.16*Math.cos(phase*n+i)));
+      if(i%2===0)connect(ctx,a,nodes[(i+3)%nodes.length],alpha*.19);
+      ctx.globalAlpha=.76*alpha;
+      ctx.fillRect(a.x-1.6,a.y-1.6,3.2,3.2);
+      ctx.globalAlpha=.57*alpha;
+      ctx.fillText((a.x/W).toFixed(6),a.x+4,a.y-4);
+    });
+    if (p>0) {
+      sweep(layer,ctx,art,p,false);
+      sweep(layer,ctx,next,p,true);
+    } else {
+      ctx.globalAlpha=1;
+      ctx.drawImage(art.canvas,0,0);
     }
-    void main() {
-      vec3 rgb = texture2D(frame, uv).rgb;
-      float grey = dot(rgb,vec3(.299,.587,.114));
-      vec2 d = vec2(3./780., 3./854.);
-      float thin = max(paper(uv+vec2(d.x,0.))*paper(uv-vec2(d.x,0.)),
-                       paper(uv+vec2(0.,d.y))*paper(uv-vec2(0.,d.y)));
-      thin = max(thin,step(.79,uv.y));
-      float product = 1.-smoothstep(.94,.978,grey);
-      float ink = clamp((.977-grey)*1.42,0.,1.);
-      gl_FragColor = vec4(mix(rgb,vec3(.98),thin), mix(product,ink,thin));
-    }`);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
-  gl.useProgram(program);
-  const verts = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, verts);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  const a = gl.getAttribLocation(program,'a');
-  gl.enableVertexAttribArray(a);
-  gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D,texture);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  let id = 0;
-  const callbacks = typeof video.requestVideoFrameCallback === 'function';
-  function cancel() {
-    if (id) {
-      if (callbacks) video.cancelVideoFrameCallback(id);
-      else cancelAnimationFrame(id);
-      id = 0;
-    }
-  }
-  function paint() {
-    if (video.readyState < 2 || document.hidden) return;
-    try {
-      gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,gl!.RGBA,gl!.UNSIGNED_BYTE,video);
-      gl!.drawArrays(gl!.TRIANGLES,0,3);
-    } catch { fail(); }
-  }
-  function schedule() {
-    if (id || video.paused || document.hidden) return;
-    id = callbacks ? video.requestVideoFrameCallback(draw) : requestAnimationFrame(draw);
-  }
-  function draw() { id = 0; paint(); schedule(); }
-  function refresh() { paint(); schedule(); }
-  canvas.addEventListener('webglcontextlost',fail);
-  video.addEventListener('playing',refresh);
-  video.addEventListener('seeked',refresh);
-  video.addEventListener('loadeddata',refresh);
-  video.addEventListener('pause',cancel);
-  refresh();
-  return () => {
-    cancel();
-    canvas.removeEventListener('webglcontextlost',fail);
-    video.removeEventListener('playing',refresh);
-    video.removeEventListener('seeked',refresh);
-    video.removeEventListener('loadeddata',refresh);
-    video.removeEventListener('pause',cancel);
-    gl.deleteTexture(texture);
-    gl.deleteBuffer(verts);
-    gl.deleteProgram(program);
+    ctx.lineWidth=1.3;
+    art.marks.forEach((a,i)=>{
+      const b=next.marks[i];
+      const wave=Math.sin(phase*n+i*1.8);
+      const x=mix(a.x,b.x,p)+6*wave,y=mix(a.y,b.y,p)+8*Math.cos(phase*n+i);
+      const w=mix(a.w,b.w,p)*(1+.15*wave),h=mix(a.h,b.h,p)*(1-.14*wave);
+      const l=x-w/2,t=y-h/2;
+      const show=alpha*(.60+.28*Math.cos(phase*n+i*1.43));
+      if(i%2===0)connect(ctx,nodes[i],{x:l,y:t},.3*show);
+      ctx.globalAlpha=show;
+      ctx.strokeRect(l,t,w,h);
+      ctx.fillRect(l-1.5,t-1.5,3,3);
+    });
+    ctx.font='17px monospace';
+    ctx.textAlign='center';
+    ctx.globalAlpha=.85*alpha*Math.abs(2*p-1);
+    ctx.fillText(p<.5?art.title:next.title,X,734);
+    ctx.globalAlpha=1;
   };
 }

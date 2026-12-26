@@ -9,7 +9,7 @@ function releaseWhenFinished(animation: Animation) {
   return animation;
 }
 
-function loadAtlas(path: string, signal: AbortSignal) {
+export function loadAtlas(path: string, signal: AbortSignal) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     function clean() {
@@ -28,6 +28,26 @@ function loadAtlas(path: string, signal: AbortSignal) {
     signal.addEventListener('abort', abort, { once: true });
     image.src = withBasePath(path);
   });
+}
+
+export function drawAssemblyFrame(ctx: CanvasRenderingContext2D, atlases: HTMLImageElement[], index: number, cx: number, cy: number) {
+  const [atlas, x, y, width, height, left, top] = phoneAssembly.frames[index];
+  const dx = left - 439 + cx;
+  const dy = top - 997 + cy;
+  // In the first eight frames the two pods are far below the lenses.
+  // Split only through transparent rows, easing each flight into the original
+  // coordinates before the pieces touch. No resampling or speed change.
+  const flight = index - 22;
+  if (flight < 8) {
+    const rows = 1090 - top;
+    const lensOffset = Math.round(168 * Math.max(0, 1 - flight / 6) ** 1.6);
+    const podOffset = Math.round(332 * (1 - flight / 8) ** 1.65);
+    ctx.drawImage(atlases[atlas], x, y, width, rows, dx, dy + lensOffset, width, rows);
+    ctx.drawImage(atlases[atlas], x, y + rows, width, height - rows,
+      dx, dy + rows - podOffset, width, height - rows);
+  } else {
+    ctx.drawImage(atlases[atlas], x, y, width, height, dx, dy, width, height);
+  }
 }
 
 // Preserve the atlas scale and optical centre (439, 997) throughout the phone entrance.
@@ -90,24 +110,8 @@ function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLI
     if (!ctx || !atlases) return;
     const index = 22 + Math.round(p * (phoneAssembly.frames.length - 1 - 22));
     if (shown !== index) {
-      const [atlas, x, y, width, height, left, top] = phoneAssembly.frames[index];
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const dx = left - 439 + canvas.width / 2;
-      const dy = top - 997 + canvas.height / 2;
-      // In the first eight frames the two pods are far below the lenses.
-      // Split only through transparent rows, easing each flight into the original
-      // coordinates before the pieces touch. No resampling or speed change.
-      const flight = index - 22;
-      if (flight < 8) {
-        const rows = 1090 - top;
-        const lensOffset = Math.round(168 * Math.max(0, 1 - flight / 6) ** 1.6);
-        const podOffset = Math.round(332 * (1 - flight / 8) ** 1.65);
-        ctx.drawImage(atlases[atlas], x, y, width, rows, dx, dy + lensOffset, width, rows);
-        ctx.drawImage(atlases[atlas], x, y + rows, width, height - rows,
-          dx, dy + rows - podOffset, width, height - rows);
-      } else {
-        ctx.drawImage(atlases[atlas], x, y, width, height, dx, dy, width, height);
-      }
+      drawAssemblyFrame(ctx, atlases, index, canvas.width / 2, canvas.height / 2);
       shown = index;
     }
     if (!canvas.isConnected) {
