@@ -125,7 +125,7 @@ const playbackRate = 5 / 6; // Stretch the full assembly and handoff from 2.62s 
 
 export async function assemble(host:HTMLElement, image:HTMLImageElement, data:ArrayBuffer,
   canvas:HTMLCanvasElement, context:WebGL2RenderingContext,
-  signal:AbortSignal, ready:()=>void, finish:()=>void) {
+  signal:AbortSignal, ready:(start:(fromFilm:boolean)=>void)=>void, finish:()=>void) {
   const {scene:rig} = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data,'');
   if (signal.aborted) return;
   const parts = ['Left','Right'].map(key => {
@@ -278,8 +278,26 @@ export async function assemble(host:HTMLElement, image:HTMLImageElement, data:Ar
     last = 0;
     if (!document.hidden) raf = requestAnimationFrame(tick);
   }
-  document.addEventListener('visibilitychange',visibility);
-  draw(0);
-  ready();
-  visibility();
+  if (document.documentElement.hasAttribute('data-iris')) {
+    // At t=0 the front frame is above the viewport. Submit its shaders
+    // and buffers now too, so the first visible frame pays no setup cost.
+    const culled: T.Mesh[] = [];
+    rig.traverse(mesh => {
+      if (mesh instanceof T.Mesh && mesh.frustumCulled) {
+        culled.push(mesh);
+        mesh.frustumCulled = false;
+      }
+    });
+    await renderer.compileAsync(scene,camera);
+    if (signal.aborted) return;
+    draw(0);
+    culled.forEach(mesh => { mesh.frustumCulled = true; });
+  } else draw(0);
+  ready(fromFilm => {
+    // The start of the flight is entirely outside the viewport. Cue it
+    // just before the first visible movement, with the original speed.
+    if (fromFilm) elapsed = .56;
+    document.addEventListener('visibilitychange',visibility);
+    visibility();
+  });
 }

@@ -1,5 +1,6 @@
 import atlas from '@/lib/visoo-phone-assembly.json';
 import { drawAssemblyFrame, loadAtlas } from '@/lib/home-entrance';
+import { afterIris } from '@/lib/iris-intro';
 import { W,H,X,Y,prepare,type Art,type Source } from './artwork';
 import { renderer,ease } from './composite';
 
@@ -15,10 +16,10 @@ export function play(item:HTMLElement, canvas:HTMLCanvasElement, sources:Source[
   const frames=new Map<number,Art>();
   const pending=new Set<number>();
   const period=sources.length*step;
-  let repeating=skip;
+  let repeating=skip, waiting=true;
   let held=motion.matches, visible=true, raf=0, last=0, paintTime=-1;
   let ms=held?4320:skip?5000:0;
-  let atlases:HTMLImageElement[]|undefined;
+  let atlases:CanvasImageSource[]|undefined;
   const assembly=sources[0].id==='visoo' && !skip && !held;
   function error() { if (!signal.aborted) fail(); }
   function load(index:number) {
@@ -93,6 +94,7 @@ export function play(item:HTMLElement, canvas:HTMLCanvasElement, sources:Source[
   function sync() {
     cancelAnimationFrame(raf);
     last=0;
+    if(waiting)return;
     item.setAttribute('aria-pressed',String(held));
     if(!held && visible && !document.hidden) raf=requestAnimationFrame(tick);
     else if(held)draw();
@@ -116,13 +118,26 @@ export function play(item:HTMLElement, canvas:HTMLCanvasElement, sources:Source[
   load(0);
   if(assembly) {
     Promise.all(atlas.atlases.map(url=>loadAtlas(url,signal))).then(images=>{
-      if(!signal.aborted)atlases=images;
+      if(signal.aborted)return;
+      atlases=images;
+      if(waiting) {
+        // Prime the canvas textures without advancing the assembly clock.
+        for(const image of images)ctx.drawImage(image,0,0,1,1,0,0,1,1);
+        ctx.clearRect(0,0,1,1);
+        document.dispatchEvent(new Event('iris:primed'));
+      }
     }).catch(error);
   }
   const timeout=window.setTimeout(()=>{
     if(!frames.has(0) || (assembly && ms<1440 && !atlases))error();
   },10000);
-  sync();
+  afterIris(fromFilm=>{
+    waiting=false;
+    // The film takes the place of the 1.44s text-only lead-in. The atlas
+    // still starts on frame 22 and retains its original timing and blend.
+    if(fromFilm && assembly && !held)ms=1439;
+    sync();
+  },signal);
   return ()=>{
     abort.abort();
     clearTimeout(timeout);

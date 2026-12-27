@@ -1,4 +1,4 @@
-export function startMobileRhythm(root, {skip=false}={}) {
+export function startMobileRhythm(root, {skip=false, fromFilm=false}={}) {
   const words = [...root.querySelectorAll('.home-stack-intro-line > span')];
   const item = root.querySelector('[data-y-product]');
   const label = root.querySelector('[data-work-copy]');
@@ -39,7 +39,8 @@ export function startMobileRhythm(root, {skip=false}={}) {
     // Keep the title and work heading in sync with the assembly clock.
     const elapsed = now-start;
     const held = item.getAttribute('aria-pressed') === 'true';
-    const film = held ? elapsed : Math.min(elapsed,Number(item.dataset.elapsed || 0));
+    const clock = elapsed + (fromFilm ? 1440 : 0);
+    const film = held ? clock : Math.min(clock,Number(item.dataset.elapsed || 0));
     if(film>=4410 || elapsed>10000) return finish();
     render(elapsed,film);
     frame=requestAnimationFrame(tick);

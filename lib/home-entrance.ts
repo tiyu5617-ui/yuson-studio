@@ -1,4 +1,5 @@
 import { withBasePath } from './base-path';
+import { afterIris } from './iris-intro';
 import phoneAssembly from './visoo-phone-assembly.json';
 
 let seenInDocument = false;
@@ -10,7 +11,7 @@ function releaseWhenFinished(animation: Animation) {
 }
 
 export function loadAtlas(path: string, signal: AbortSignal) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
+  return new Promise<CanvasImageSource>((resolve, reject) => {
     const image = new Image();
     function clean() {
       image.onload = null;
@@ -22,7 +23,14 @@ export function loadAtlas(path: string, signal: AbortSignal) {
       image.removeAttribute('src');
       reject(signal.reason);
     }
-    image.onload = () => { clean(); resolve(image); };
+    image.onload = () => {
+      clean();
+      // Keep decoded pixels resident through the film. decode() alone allows
+      // the browser to discard them and re-decode a 12MP WebP on first draw.
+      if (document.documentElement.hasAttribute('data-iris') && typeof createImageBitmap === 'function') {
+        void createImageBitmap(image).then(resolve, () => resolve(image));
+      } else resolve(image);
+    };
     image.onerror = () => { clean(); reject(new Error('VISOO frames unavailable')); };
     if (signal.aborted) { abort(); return; }
     signal.addEventListener('abort', abort, { once: true });
@@ -30,7 +38,7 @@ export function loadAtlas(path: string, signal: AbortSignal) {
   });
 }
 
-export function drawAssemblyFrame(ctx: CanvasRenderingContext2D, atlases: HTMLImageElement[], index: number, cx: number, cy: number) {
+export function drawAssemblyFrame(ctx: CanvasRenderingContext2D, atlases: CanvasImageSource[], index: number, cx: number, cy: number) {
   const [atlas, x, y, width, height, left, top] = phoneAssembly.frames[index];
   const dx = left - 439 + cx;
   const dy = top - 997 + cy;
@@ -80,7 +88,7 @@ function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLI
   animations.forEach(a => a.pause());
   let start = 0;
   let frame = 0, shown = -1, typed = 0;
-  let atlases: HTMLImageElement[] | undefined;
+  let atlases: CanvasImageSource[] | undefined;
   let failed = !ctx;
   product.style.visibility = 'hidden';
   label.textContent = '';
@@ -149,13 +157,13 @@ function playMobileIntro(stage: HTMLElement, product: HTMLElement, poster: HTMLI
       if (!signal.aborted) atlases = images;
     }, () => { failed = true; });
   }
-  frame = requestAnimationFrame(() => {
+  afterIris(fromFilm => {
     frame = requestAnimationFrame(now => {
-      start = now;
+      start = now - (fromFilm && atlases ? 1440 : 0);
       animations.forEach(a => { a.startTime = now; });
       tick(now);
     });
-  });
+  }, signal);
   return finish;
 }
 
@@ -225,9 +233,14 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
       }),
       image.decode(),
     ]);
-    if (!realtime.signal.aborted) return module.assemble(product,image,data,canvas,context,realtime.signal,() => {
+    if (!realtime.signal.aborted) return module.assemble(product,image,data,canvas,context,realtime.signal,start => {
       realtimeReady = true;
-      ready();
+      window.clearTimeout(timeout);
+      document.dispatchEvent(new Event('iris:primed'));
+      afterIris(fromFilm => {
+        ready();
+        start(fromFilm);
+      },realtime.signal);
     },finishProduct);
   }
   function withoutRealtime() {
@@ -245,8 +258,7 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     recording.alt = '';
     recording.className = 'home-visoo-recording';
     recording.setAttribute('aria-hidden', 'true');
-    const showPoster = window.setTimeout(() => image.style.removeProperty('opacity'), 700);
-    const recordingDeadline = window.setTimeout(finishProduct, 5000);
+    let showPoster: number, recordingDeadline: number;
     const clearRecordingTimers = () => {
       window.clearTimeout(showPoster);
       window.clearTimeout(recordingDeadline);
@@ -284,8 +296,21 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     };
     recording.addEventListener('load', onRecordingReady, { once: true, signal });
     recording.addEventListener('error', finishProduct, { once: true, signal });
-    recording.src = withBasePath('/media/visoo-assembly-desktop.webp');
-    void recording.decode?.().then(onRecordingReady, () => {});
+    const src = withBasePath('/media/visoo-assembly-desktop.webp');
+    if (document.documentElement.hasAttribute('data-iris')) {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.href = src;
+      document.head.appendChild(preload);
+      signal.addEventListener('abort', () => preload.remove(), { once: true });
+    }
+    afterIris(() => {
+      showPoster = window.setTimeout(() => image.style.removeProperty('opacity'), 700);
+      recordingDeadline = window.setTimeout(finishProduct, 5000);
+      recording.src = src;
+      void recording.decode?.().then(onRecordingReady, () => {});
+    }, signal);
   }
   const nameAnimation = name ? releaseWhenFinished(name.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: 550, delay: 1200, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both',

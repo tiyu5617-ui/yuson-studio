@@ -44,6 +44,41 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Fetch just one cut and its first frame, in parallel with the app bundle.
+      (() => {
+        const base = '%BASE_URL%'.replace(/\/$/, '');
+        let entered = false;
+        function prepare() {
+          if (entered || location.pathname.replace(/\/$/, '') !== base || window !== window.top) return;
+          entered = true;
+          try {
+            if (sessionStorage.getItem('yuson-iris-v1')) return;
+            sessionStorage.setItem('yuson-iris-v1', '1');
+          } catch {}
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const cut = innerHeight > innerWidth ? 'Mobile' : 'Wide';
+          const path = base + '/media/iris-v1/Yuson-Iris-' + cut + '-Intro';
+          const layer = document.createElement('div');
+          layer.id = 'iris';
+          layer.setAttribute('data-no-pull', '');
+          layer.style.background = '#301b17';
+          const video = document.createElement('video');
+          video.playsInline = true;
+          video.setAttribute('webkit-playsinline', '');
+          video.setAttribute('x5-playsinline', '');
+          video.preload = 'auto';
+          video.poster = path + '.webp';
+          video.src = path + '.mp4';
+          layer.append(video);
+          document.body.append(layer);
+          document.documentElement.setAttribute('data-iris', '');
+          document.getElementById('root').inert = true;
+        }
+        prepare();
+        window.addEventListener('yuson:navigate', prepare);
+      })();
+    </script>
     <script type="module" src="/preview-entry.tsx"></script>
   </body>
 </html>

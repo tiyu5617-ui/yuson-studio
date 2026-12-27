@@ -7,6 +7,7 @@ import { useHomeTheme } from '../home-v5-navigation';
 import { startMobileRhythm } from './rhythm.mjs';
 import { source, W, H } from './artwork';
 import { play } from './player';
+import { afterIris } from '@/lib/iris-intro';
 import './field06.css';
 
 let seen = false;
@@ -25,9 +26,13 @@ export function Field06Hero({ language, items, device, onFailure }: Props) {
 
   useLayoutEffect(() => {
     const item = control.current!;
-    const cleanup = startMobileRhythm(item.closest('main')!, {skip: seen || skip.current});
-    seen = true;
-    return cleanup;
+    const controller = new AbortController();
+    let cleanup: (() => void) | undefined;
+    afterIris(fromFilm => {
+      cleanup = startMobileRhythm(item.closest('main')!, {skip: seen || skip.current, fromFilm});
+      seen = true;
+    }, controller.signal);
+    return () => { controller.abort(); cleanup?.(); };
   }, [language]);
 
   useLayoutEffect(() => {
