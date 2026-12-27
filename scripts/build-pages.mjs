@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, readdir, stat, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, link, mkdir, readFile, readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -28,11 +28,34 @@ const slugs = projects.elements.map(project => {
   return id.initializer.text;
 });
 
+// Makers copies dist into .edgeone/assets on the same limited tmpfs as the
+// checkout. Avoid a third physical copy of the unmodified portfolio media.
+// Ordinary local builds keep independent, writable copies.
+const linkMedia = edgeone && (root.startsWith('/dev/shm/') || process.argv.includes('--link-media'));
 await build({
   configFile: path.join(root, 'vite.preview.config.ts'),
   mode: edgeone ? 'edgeone-pages' : 'github-pages',
-  build: { outDir: output, emptyOutDir: true },
+  build: { outDir: output, emptyOutDir: true, copyPublicDir: !linkMedia },
 });
+
+if (linkMedia) {
+  const assets = path.join(root, 'public');
+  for (const file of await readdir(assets, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue;
+    const src = path.join(file.parentPath, file.name);
+    const dest = path.join(output, path.relative(assets, src));
+    await mkdir(path.dirname(dest), { recursive: true });
+    if (/\.(mp4|webm|webp|jpe?g|png|avif|glb)$/i.test(file.name)) {
+      try {
+        await link(src, dest);
+        continue;
+      } catch (error) {
+        if (!['EXDEV', 'EPERM', 'ENOTSUP', 'EOPNOTSUPP'].includes(error.code)) throw error;
+      }
+    }
+    await copyFile(src, dest);
+  }
+}
 
 const routes = ['cases', 'archive', 'about', 'resume', 'contact', 'typography'];
 for (const slug of [...slugs, 'node']) routes.push(`project/${slug}`, `cases/${slug}`);
