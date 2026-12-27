@@ -25,15 +25,17 @@
         // Start one cut before CSS and the model compete for bandwidth.
         let entered = false;
         function prepare() {
-          if (entered || location.pathname.replace(/\/$/, '') !== base || window !== window.top) return;
+          if (entered || location.pathname.replace(/\/$/, '') !== base) return;
+          if (window !== window.top && new URLSearchParams(location.search).has('preview')) return;
           entered = true;
           try {
             const replay = new URLSearchParams(location.search).get('intro') === 'replay';
-            if (!replay && sessionStorage.getItem('yuson-iris-v1')) return;
+            if (!replay && sessionStorage.getItem('yuson-iris-v2')) return;
           } catch {}
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           const cut = innerHeight > innerWidth ? 'Mobile' : 'Wide';
-          const path = base + '/media/iris-v1/Yuson-Iris-' + cut + '-Intro';
+          const folder = base + '/media/iris-v2/';
+          const path = folder + 'Yuson-Iris-' + cut + '-Intro';
           const layer = document.createElement('div');
           layer.id = 'iris';
           layer.setAttribute('data-no-pull', '');
@@ -42,21 +44,32 @@
           video.playsInline = true;
           video.setAttribute('webkit-playsinline', '');
           video.setAttribute('x5-playsinline', '');
+          video.disablePictureInPicture = true;
           video.preload = 'auto';
-          video.poster = path + '.webp';
+          const still = new Image();
+          still.alt = '';
+          still.fetchPriority = 'high';
+          still.src = path + '.webp';
+          video.poster = still.src;
+          video.dataset.frames = folder + cut + '/';
           const src = new URL(path + '.mp4', location.href).href;
           video.dataset.src = src;
           // Share one request with the player, even on browsers which
           // discard an unconsumed preload while the JS bundle loads.
           const controller = new AbortController();
+          const transfer = new AbortController();
+          controller.signal.addEventListener('abort', () => transfer.abort(), { once: true });
           const download = async cache => {
             try {
-              const response = await fetch(src, { signal: controller.signal, cache });
-              if (response.ok) return await response.blob();
+              const response = await fetch(src, { signal: transfer.signal, cache, priority: 'high' });
+              if (response.ok) {
+                const data = await response.blob();
+                return data.type === 'video/mp4' ? data : data.slice(0, data.size, 'video/mp4');
+              }
             } catch {}
           };
-          video.iris = { controller, initial: download('default'), retry: () => download('reload') };
-          layer.append(video);
+          video.iris = { controller, transfer, initial: download('default'), retry: () => download('reload') };
+          layer.append(video, still);
           const mount = () => {
             document.body.append(layer);
             document.documentElement.setAttribute('data-iris', '');
@@ -84,7 +97,8 @@
         }
       })();
     </script>
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-608987c6.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/yuson-mark-64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/yuson-mark-180.png" />
     <meta name="description" content="YUSON. Industrial design, intelligent hardware and everyday products." />
     <title>YUSON | Industrial Design Portfolio</title>
   </head>
