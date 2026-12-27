@@ -6,19 +6,32 @@ export function afterIris(start: (fromFilm: boolean) => void, signal: AbortSigna
   document.addEventListener('iris:release', () => start(true), { once: true, signal });
 }
 
+type IrisVideo = HTMLVideoElement & {
+  iris: {
+    controller: AbortController;
+    initial: Promise<Blob | undefined>;
+    retry: () => Promise<Blob | undefined>;
+  };
+};
+
 function playIris() {
   const layer = document.getElementById('iris');
-  const video = layer?.querySelector('video');
+  const video = layer?.querySelector<IrisVideo>('video');
   if (!layer || !video || !document.documentElement.hasAttribute('data-iris')) return;
 
   const html = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const controller = new AbortController();
+  const { controller, initial, retry } = video.iris;
   const { signal } = controller;
   let callback = 0, timer = 0;
   let lastTime = 0;
-  const finish = (complete = false) => {
+  let objectUrl = '';
+  const finish = (reason: 'ended' | 'skip' | 'interrupted') => {
     if (signal.aborted) return;
+    const complete = reason === 'ended';
+    if (reason !== 'interrupted') {
+      try { sessionStorage.setItem('yuson-iris-v1', '1'); } catch {}
+    }
     controller.abort();
     clearTimeout(timer);
     if (callback) video.cancelVideoFrameCallback?.(callback);
@@ -32,6 +45,7 @@ function playIris() {
       layer.remove();
       video.removeAttribute('src');
       video.load();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
     if (motion.matches || document.hidden || !layer.animate) return dispose();
     // The player backing uses the site's own gradient. Reveal saved light
@@ -53,7 +67,8 @@ function playIris() {
     });
     void fade.finished.then(dispose, dispose);
   };
-  const skip = () => finish();
+  const skip = () => finish('skip');
+  const interrupt = () => finish('interrupted');
   const key = (event: KeyboardEvent) => {
     if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -66,14 +81,13 @@ function playIris() {
   layer.tabIndex = 0;
   layer.addEventListener('click', skip, { signal });
   document.addEventListener('keydown', key, { capture: true, signal });
-  window.addEventListener('pagehide', skip, { signal });
-  window.addEventListener('popstate', skip, { signal });
-  window.addEventListener('yuson:navigate', skip, { signal });
-  motion.addEventListener('change', skip, { signal });
-  video.addEventListener('error', skip, { signal });
+  window.addEventListener('pagehide', interrupt, { signal });
+  window.addEventListener('popstate', interrupt, { signal });
+  window.addEventListener('yuson:navigate', interrupt, { signal });
+  motion.addEventListener('change', interrupt, { signal });
   video.addEventListener('playing', () => layer.style.removeProperty('background'), { signal });
-  video.addEventListener('ended', () => finish(true), { signal });
-  if (motion.matches || video.error) return skip();
+  video.addEventListener('ended', () => finish('ended'), { signal });
+  if (motion.matches) return interrupt();
 
   // At 25 fps the iris is still visible at 4.40, the embedded mark is
   // gone at 4.52, and the last frame starts at 4.56. Never fade the site in
@@ -101,31 +115,55 @@ function playIris() {
   // Bound both initial buffering and mid-film stalls, even if play() never settles.
   const watchdog = (ms: number) => {
     clearTimeout(timer);
-    timer = window.setTimeout(skip, ms);
+    timer = window.setTimeout(interrupt, ms);
   };
   video.addEventListener('timeupdate', () => {
     if (video.currentTime <= lastTime) return;
     lastTime = video.currentTime;
     watchdog(1500);
   }, { signal });
-  watchdog(3000);
-  const play = async () => {
+  const src = video.dataset.src!;
+  // The cuts are under 4 MB. Consume the single request entirely before
+  // starting the clock so a fluctuation cannot freeze the eye mid-shot.
+  const buffer = async () => {
+    let file = await initial;
+    if (!file?.size && !signal.aborted) file = await retry();
+    if (!file?.size || signal.aborted) return;
+    try { objectUrl = URL.createObjectURL(file); }
+    catch { return src; }
+    return objectUrl;
+  };
+  watchdog(8000);
+  const file = buffer();
+  const play = async (url: string) => {
+    video.src = url;
+    watchdog(3000);
     try {
       await video.play();
     } catch {
-      if (signal.aborted) return;
+      if (signal.aborted || video.src !== url) return;
+      if (video.error) return mediaError();
       video.muted = true;
       video.autoplay = true;
-      await video.play();
+      try { await video.play(); }
+      catch { if (video.src === url) interrupt(); }
     }
   };
+  // Some embedded players accept only a native HTTPS source.
+  function mediaError() {
+    if (!signal.aborted && video?.src === objectUrl && objectUrl) void play(src);
+    else interrupt();
+  }
+  video.addEventListener('error', mediaError, { signal });
   // Let a warm graphics context settle before starting the media clock.
   // Never wait on a slow model download. The poster is frame zero.
-  const begin = () => {
+  const begin = async () => {
     clearTimeout(deadline);
     document.removeEventListener('iris:primed', begin);
+    const url = await file;
+    if (!url) return interrupt();
     if (!signal.aborted) requestAnimationFrame(() => {
-      if (!signal.aborted) void play().catch(skip);
+      if (!signal.aborted) void play(url);
     });
   };
   const deadline = window.setTimeout(begin, 360);

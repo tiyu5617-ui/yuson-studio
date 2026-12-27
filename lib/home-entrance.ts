@@ -322,7 +322,16 @@ export function playHomeEntrance(stage: HTMLElement, mobile: boolean) {
     if (seenInDocument) return stop();
     seenInDocument = true;
     whenVisible(() => {
-      timeout = window.setTimeout(useRecording, 2200);
+      // A slow GLB can still finish while the film is on screen. Keep the
+      // normal 2.2s fallback bound after an early skip or a non-film visit.
+      if (document.documentElement.hasAttribute('data-iris')) {
+        timeout = window.setTimeout(useRecording, 4300);
+        afterIris(() => {
+          if (realtimeReady || fallbackStarted) return;
+          window.clearTimeout(timeout);
+          timeout = window.setTimeout(useRecording, 2200);
+        }, signal);
+      } else timeout = window.setTimeout(useRecording, 2200);
       void startAssembly().catch(withoutRealtime);
     });
   });
