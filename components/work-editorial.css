@@ -41,6 +41,33 @@
 }
 .work-editorial [data-work-photo="eufy-c15"] { --work-photo-scale: .86; }
 .work-editorial [data-work-photo="hyperpet"] img { object-position: center 56%; }
+/* Centre both rollators, including the wheels, in the square mobile card. */
+.work-editorial .work-cover-link img[src$="/carebene/work-card.jpg"] {
+  object-position: 50% 68%;
+}
+@media (min-width: 761px) {
+  /* The 4:5 photograph is 130% of the 8:5 frame height at 65% width.
+     Extend just the empty studio margins, keeping the product to scale. */
+  .work-editorial .home-image-frame:has(> img[src$="/carebene/work-card.jpg"]) {
+    background: linear-gradient(to right, #ccc 76%, #bdbdbd);
+  }
+  .work-editorial .home-image-frame:has(> img[src$="/carebene/work-card.jpg"])::before {
+    content: "";
+    position: absolute;
+    inset: -19.5% 0 -10.5%;
+    border-image: url("/projects/carebene/work-card.jpg") 0 10% / 0 24% stretch;
+    /* Fade the cast shadow into the floor at the right edge. */
+    mask-image: radial-gradient(ellipse 25% 12% at 100% 80%, transparent 26%, #000);
+  }
+  .work-editorial .work-cover-link img[src$="/carebene/work-card.jpg"] {
+    position: absolute;
+    inset: -19.5% 0 auto;
+    margin-inline: auto;
+    width: 65%;
+    height: auto;
+    mask-image: linear-gradient(to right, transparent 4%, #000 9%, #000 91%, transparent 96%);
+  }
+}
 .work-editorial [data-work-photo="visoo"] .home-image-frame img {
   position: absolute;
   inset: 0;
