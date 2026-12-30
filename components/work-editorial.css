@@ -46,6 +46,22 @@
   object-position: 50% 68%;
 }
 @media (min-width: 761px) {
+  /* Keep the 4:5 HyperPet render proportional, extending only the empty
+     sides of its studio background to fill the 8:5 card. */
+  .work-editorial [data-work-photo="hyperpet"] .home-image-frame::before {
+    content: "";
+    position: absolute;
+    inset: -21% 0 -15%;
+    border-image: url("/projects/work-gallery/hyperpet.webp") 0 16% / 0 27% stretch;
+  }
+  .work-editorial [data-work-photo="hyperpet"] img {
+    position: absolute;
+    inset: -21% 0 auto;
+    margin-inline: auto;
+    width: 68%;
+    height: auto;
+    mask-image: linear-gradient(to right, transparent 6%, #000 15%, #000 85%, transparent 94%);
+  }
   /* The 4:5 photograph is 130% of the 8:5 frame height at 65% width.
      Extend just the empty studio margins, keeping the product to scale. */
   .work-editorial .home-image-frame:has(> img[src$="/carebene/work-card.jpg"]) {
